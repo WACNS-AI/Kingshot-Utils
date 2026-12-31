@@ -524,4 +524,34 @@ public class ApiKeyPoolTests
         pool.Abort(first);
         if (second is not null) pool.Abort(second);
     }
+
+    [Fact]
+    public async Task A_follow_up_of_a_queued_update_needs_no_room_for_the_whole_batch()
+    {
+        _store.Add(1);
+        using var pool = Pool();
+        var batch = new RequestCost(50);
+        var first = await pool.AcquireAsync("players:1,2", CallPriority.Background, 0, default, cost: batch);
+        Assert.NotNull(first);
+        Assert.Null(await pool.AcquireAsync("players:3,4", CallPriority.Background, 0, default, cost: batch)); // 100 of 60 a minute
+        pool.Report(first, MightPulseStatus.Ok, null, "players:1,2", updateQueued: true);
+
+        var followUp = await pool.AcquireAsync("players:1,2", CallPriority.Background, 0, default, cost: batch); // free at the API
+        Assert.NotNull(followUp);
+        pool.Report(followUp, MightPulseStatus.Ok, null, "players:1,2", freeCall: true);
+        Assert.Null(await pool.AcquireAsync("players:1,2", CallPriority.Background, 0, default, cost: batch)); // only the one after the update is free
+    }
+
+    [Fact]
+    public async Task A_background_batch_goes_to_an_account_that_can_pay_for_it_above_the_reserve()
+    {
+        _store.Add(1, accountGroup: "a").Add(2, accountGroup: "b");
+        using var pool = Pool();
+        await pool.ReloadAsync();
+        var reset = _time.GetUtcNow().AddHours(5);
+        pool.LeaseOf(1)!.Governor.Observe(new(60, 60, _time.GetUtcNow().AddMinutes(1), 5000, 3_020, reset));
+        pool.LeaseOf(2)!.Governor.Observe(new(60, 60, _time.GetUtcNow().AddMinutes(1), 5000, 3_010, reset));
+        Assert.Null(await pool.AcquireAsync("players:2", CallPriority.Background, 3_000, default, cost: new RequestCost(50)));
+        Assert.Equal(1, (await pool.AcquireAsync("players:3", CallPriority.Background, 3_000, default, cost: new RequestCost(15)))?.KeyId);
+    }
 }

@@ -328,10 +328,11 @@ public class QuotaCalculatorTests
         var site = new SiteSettings { CrawlerEnabled = true, CrawlerAutoScale = true, CrawlerMaxCallsPerDay = 1_234 };
         var crawler = new Kingshot_Utils.Crawler.CrawlerQuotaConsumer();
         var auto = Plan([crawler], Facts(background: 8_000), site).Consumers[0];
-        Assert.Equal(8_000, auto.Normal.Lines.Sum(l => l.Line.CallsPerDay), 6);
+        Assert.Equal(8_000, auto.Normal.Charged, 6); // the budget is in billed requests: a list of players takes 50 of them
+        Assert.True(auto.Normal.Lines.Sum(l => l.Line.CallsPerDay) < 8_000);
         Assert.All(auto.Normal.Lines, l => Assert.True(l.Line.FillsRemaining));
         var capped = Plan([crawler], Facts(background: 8_000), site with { CrawlerAutoScale = false }).Consumers[0];
-        Assert.Equal(1_234, capped.Normal.Lines.Sum(l => l.Line.CallsPerDay), 6);
+        Assert.Equal(1_234, capped.Normal.Charged, 6);
         Assert.All(capped.Normal.Lines, l => Assert.False(l.Line.FillsRemaining));
     }
 

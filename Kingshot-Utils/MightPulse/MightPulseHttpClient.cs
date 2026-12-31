@@ -250,7 +250,7 @@ public sealed class MightPulseHttpClient : IMightPulseClient
                             ? (int)Math.Clamp(age, 0, int.MaxValue)
                             : null,
                         RetryAfter: retryAfter,
-                        UpdateQueued: Bool(root, "fresh") == false,
+                        UpdateQueued: UpdateOnItsWay(root),
                         FreeCall: freeCall
                     );
                 }
@@ -270,6 +270,15 @@ public sealed class MightPulseHttpClient : IMightPulseClient
             }
         }
     }
+
+    /// <summary>
+    /// Whether the same call would bring newer data in a moment (and is free then). An older copy alone does not say so: its update may
+    /// have been refused or failed (<c>cooldown</c>, <c>skipped</c>, <c>failed</c>, <c>expired</c>). A list of players counts its states instead.
+    /// </summary>
+    private static bool UpdateOnItsWay(JsonElement? root) =>
+        root is { } o && o.TryGetProperty("refresh", out var counts) && counts.ValueKind == JsonValueKind.Object
+            ? Envelope.RunningStates.Any(state => Num(counts, state) > 0)
+            : Envelope.IsUpdateOnItsWay(Str(root, "refresh"), Bool(root, "fresh"));
 
     private static bool IsFreeFollowup(HttpResponseMessage resp) =>
         resp.Headers.TryGetValues(FreeFollowupHeader, out var v) && v.Any(x => x.Trim() == "1");

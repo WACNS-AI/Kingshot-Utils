@@ -1209,8 +1209,8 @@
   <data name="Admin.Crawler.Set.PriorityAfterOverdue" xml:space="preserve"><value>أولوية لإعادة الجلب المتأخرة (بالساعات)</value></data>
   <data name="Admin.Crawler.Set.PriorityAfterFetch" xml:space="preserve"><value>أولوية لإعادة الجلب منذ آخر جلب ناجح (بالساعات)</value></data>
   <data name="Admin.Crawler.Set.PriorityHelp" xml:space="preserve"><value>تُعالَج متابعات التحديث المجانية أولاً، ثم العناصر التي لم تُجرَّب، إلا إذا بلغت إعادة جلب مستحقة أحد الحدّين. اضبط الحد على 0 لتعطيله. تغيير القيم لا يعيد ضبط قائمة الانتظار.</value></data>
-  <data name="Admin.Crawler.Set.PerDay" xml:space="preserve"><value>الحد الأقصى للطلبات يوميًا</value></data>
-  <data name="Admin.Crawler.Set.PerMinute" xml:space="preserve"><value>الحد الأقصى للطلبات في الدقيقة</value></data>
+  <data name="Admin.Crawler.Set.PerDay" xml:space="preserve"><value>الحد الأقصى لطلبات API يوميًا (قائمة اللاعبين تُحسب طلبًا لكل لاعب)</value></data>
+  <data name="Admin.Crawler.Set.PerMinute" xml:space="preserve"><value>الحد الأقصى لطلبات API في الدقيقة</value></data>
   <data name="Admin.Crawler.Set.Tick" xml:space="preserve"><value>التشغيل كل (ثانية)</value></data>
   <data name="Admin.Crawler.Set.Alliances" xml:space="preserve"><value>أقوى التحالفات لكل مملكة، من كل لوحة تحالفات (0–100)</value></data>
   <data name="Admin.Crawler.Set.Retry" xml:space="preserve"><value>إعادة محاولة الجلب الفاشل بعد (دقائق، تتضاعف كل مرة)</value></data>
@@ -1219,9 +1219,9 @@
   <data name="Admin.Crawler.Set.FollowUp" xml:space="preserve"><value>إذا استغرق التحديث أطول من مهلة الانتظار، يُعاد جلبه حين يجهز (مجانًا خلال 10 دقائق)</value></data>
   <data name="Admin.Crawler.Set.RefreshStored" xml:space="preserve"><value>إعادة جلب كل ما هو مخزّن أيضًا عندما يصبح أقدم من الفترة (غير ضروري عادةً: التحديث عند العرض يُبقي ما يفتحه الناس حديثًا بجزء بسيط من الطلبات)</value></data>
   <data name="Admin.Crawler.Set.TopPlayers" xml:space="preserve"><value>الاحتفاظ أيضًا بلوحة أقوى اللاعبين لكل مملكة</value></data>
-  <data name="Admin.Crawler.Set.MembersFull" xml:space="preserve"><value>جلب هذه التفاصيل مع التحالف نفسه: طلب واحد للتحالف كله بدلًا من طلب لكل 50 عضوًا</value></data>
+  <data name="Admin.Crawler.Set.MembersFull" xml:space="preserve"><value>جلب هذه التفاصيل مع التحالف نفسه في استدعاء واحد. لا يُستخدم إلا ما دام مخطط الحصة يحسب هذا الاستدعاء طلبًا واحدًا. يحسبه MightPulse الآن طلبًا لكل عضو ويستهلك دقيقة الحساب كاملة، لذلك يُجلب الأعضاء كقوائم لاعبين بدلًا من ذلك، وبعدد الطلبات نفسه.</value></data>
   <data name="Admin.Crawler.Set.PlayerDetails" xml:space="preserve"><value>جلب التفاصيل الكاملة (الأبطال والعتاد) لكل عضو في التحالف أيضًا</value></data>
-  <data name="Admin.Crawler.Set.Cost" xml:space="preserve"><value>التكلفة: نحو طلب واحد لكل مملكة، وطلب لكل تحالف (يفهرس أيضًا نحو 90 عضوًا بأسمائهم)، وطلب لكل لوحة، وطلب لكل 50 لاعبًا للتفاصيل الكاملة. يسمح مفتاحك بـ 10,000 طلب يوميًا و120 في الدقيقة؛ وتزيد المفاتيح الإضافية هذا الحد.</value></data>
+  <data name="Admin.Crawler.Set.Cost" xml:space="preserve"><value>التكلفة: نحو طلب واحد لكل مملكة، وطلب لكل تحالف (يفهرس أيضًا نحو 90 عضوًا بأسمائهم)، وطلب لكل لوحة، وطلب لكل لاعب للتفاصيل الكاملة (يُرسل حتى 50 لاعبًا في الاستدعاء الواحد، ويُحسب كل منهم). يسمح MightPulse لحساب Discord بـ 5,000 طلب يوميًا و60 في الدقيقة، أو 30,000 و360 لداعمي Mighty. المفاتيح الإضافية للحساب نفسه لا تزيد شيئًا، أما مفاتيح حساب آخر فتزيد الحد.</value></data>
   <data name="Admin.Crawler.Set.MinChars" xml:space="preserve"><value>أقصر اسم يمكن البحث عنه</value></data>
   <data name="Admin.Crawler.Set.MaxResults" xml:space="preserve"><value>عدد النتائج في كل بحث</value></data>
   <data name="Admin.Crawler.Done.saved" xml:space="preserve"><value>تم حفظ إعدادات الزاحف.</value></data>
@@ -1256,8 +1256,8 @@
   <data name="Admin.Crawler.Error.PerMinute" xml:space="preserve"><value>يجب أن تكون الطلبات في الدقيقة من 1 إلى 1000.</value></data>
   <data name="Admin.Crawler.Error.Tick" xml:space="preserve"><value>التشغيل كل 5 إلى 3600 ثانية.</value></data>
   <data name="Admin.Crawler.Error.Alliances" xml:space="preserve"><value>يجب أن يكون عدد التحالفات لكل مملكة من 0 إلى 100.</value></data>
-  <data name="Admin.Crawler.Set.PageSize" xml:space="preserve"><value>عدد الممالك في كل صفحة من القائمة، لنطاق "كل الممالك" (1–100)</value></data>
-  <data name="Admin.Crawler.Error.PageSize" xml:space="preserve"><value>يجب أن يكون عدد الممالك في الصفحة من 1 إلى 100.</value></data>
+  <data name="Admin.Crawler.Set.PageSize" xml:space="preserve"><value>عدد الممالك في كل صفحة من القائمة، لنطاق "كل الممالك" (1–96)</value></data>
+  <data name="Admin.Crawler.Error.PageSize" xml:space="preserve"><value>يجب أن يكون عدد الممالك في الصفحة من 1 إلى 96.</value></data>
   <data name="Admin.Crawler.Set.AutoScale" xml:space="preserve"><value>التوسّع حسب مفاتيح API (بأقصى سرعة تسمح بها المفاتيح)</value></data>
   <data name="Admin.Crawler.Set.AutoScaleHelp" xml:space="preserve"><value>يضبط سرعة الزاحف عبر حسابات Discord المحددة، مع إبقاء جزء من حدّ كل حساب للزوار. المفاتيح الإضافية للحساب نفسه لا تزيد السعة. الحدود الثابتة أدناه لا تُطبَّق إلا عند إيقاف هذا الخيار.</value></data>
   <data name="Admin.Crawler.Set.KeyShare" xml:space="preserve"><value>حصة الزاحف من حدّ كل مجموعة حساب في الدقيقة (%)</value></data>
@@ -4192,7 +4192,7 @@
   <data name="Admin.Quota.History.Observed" xml:space="preserve"><value>الاستدعاءات المرصودة</value></data>
   <data name="Admin.Quota.History.Charged" xml:space="preserve"><value>المرصود المحتسب</value></data>
   <data name="Admin.Quota.Settings" xml:space="preserve"><value>إعدادات المخطط</value></data>
-  <data name="Admin.Quota.Settings.Help" xml:space="preserve"><value>تحدد هذه الإعدادات العتبات وطريقة قراءة التكاليف. ولا تغيّر طريقة صرف الاستدعاءات (هذا في صفحة استهلاك API). يمكن للمالك وحده حفظها.</value></data>
+  <data name="Admin.Quota.Settings.Help" xml:space="preserve"><value>تحدد هذه الإعدادات العتبات وطريقة قراءة التكاليف. وتحدد إعدادات التكلفة أيضًا كيف تحسب مفاتيح API والزاحف كل استدعاء، أما القيم الأخرى فلا تغيّر طريقة صرف الاستدعاءات (هذا في صفحة استهلاك API). يمكن للمالك وحده حفظها.</value></data>
   <data name="Admin.Quota.Freq.EveryMinutes" xml:space="preserve"><value>كل {0} دقيقة</value></data>
   <data name="Admin.Quota.Freq.KvkScores" xml:space="preserve"><value>كل {0} دقيقة أثناء يوم المعركة، وكل {1} دقيقة في غير ذلك</value></data>
   <data name="Admin.Quota.Freq.OnceADay" xml:space="preserve"><value>مرة في اليوم</value></data>
@@ -4233,7 +4233,7 @@
   <data name="Settings.Quota.DataSourceCurrency.Invalid" xml:space="preserve"><value>يجب أن يكون رمز العملة ثلاثة أحرف لاتينية، مثل USD.</value></data>
   <data name="Settings.Quota.CostDaysPerMonth.Label" xml:space="preserve"><value>أيام الشهر لحساب التكلفة اليومية</value></data>
   <data name="Settings.Quota.CostDaysPerMonth.Help" xml:space="preserve"><value>يُقسم المبلغ الشهري على هذا العدد من الأيام لينتج تكلفة اليوم الواحد.</value></data>
-  <data name="Settings.Quota.Cost.Help" xml:space="preserve"><value>كم استدعاءً من الحصة اليومية يُحتسب الطلب الواحد: PerCall (واحد)، PerId (واحد لكل معرّف في الدفعة)، PerMember (واحد لكل عضو في التحالف). تحل التكلفة المرصودة محل هذا عند توفر سجل كافٍ.</value></data>
+  <data name="Settings.Quota.Cost.Help" xml:space="preserve"><value>كم استدعاءً من الحصة اليومية يُحتسب الطلب الواحد: PerCall (واحد)، PerId (واحد لكل معرّف في الدفعة)، PerMember (واحد لكل عضو في التحالف). تحسب مفاتيح API والزاحف استدعاءاتها بهذه الطريقة. وفي الخطة تحل التكلفة المرصودة محل هذا عند توفر سجل كافٍ.</value></data>
   <data name="Settings.Quota.Cost.player.Label" xml:space="preserve"><value>تكلفة قراءات اللاعبين</value></data>
   <data name="Settings.Quota.Cost.players.Label" xml:space="preserve"><value>تكلفة قراءات دفعات اللاعبين</value></data>
   <data name="Settings.Quota.Cost.alliance.Label" xml:space="preserve"><value>تكلفة قراءات التحالفات</value></data>

@@ -8,9 +8,9 @@ public static class QuotaKinds
     public static readonly IReadOnlyList<(string Kind, string DefaultMode)> All =
     [
         ("player", CostMode.PerCall),
-        ("players", CostMode.PerId), // the safe assumption until a batch's charge is measured, not a measurement
+        ("players", CostMode.PerId), // API docs, 2026-12-30: one request per ID
         ("alliance", CostMode.PerCall),
-        ("alliancefull", CostMode.PerCall), // recorded 2026-11-16: one request for the whole alliance; the observed cost guards it
+        ("alliancefull", CostMode.PerMember), // API docs, 2026-12-30: one per member and the rest of the minute (a check on 2026-11-16 saw one per call)
         ("kingdom", CostMode.PerCall),
         ("kingdoms", CostMode.PerCall),
         ("ranks", CostMode.PerCall),

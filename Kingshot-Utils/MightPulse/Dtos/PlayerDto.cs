@@ -20,7 +20,7 @@ public record PlayerDto : Envelope
     public PlayerRanksDto? Ranks { get; init; }
     public GovGearDto? GovGear { get; init; }
 
-    /// <summary>The <c>troops</c> block, kept raw: its exact shape is not recorded yet (see <see cref="TroopsDto"/>).</summary>
+    /// <summary>The <c>troops</c> block, kept raw (see <see cref="TroopsDto"/>).</summary>
     public TroopsDto? Troops { get; init; }
 
     [JsonIgnore]
@@ -182,6 +182,8 @@ public record GovGearDto
 /// GET /players?ids=. Top-level keys: ok, id_type, include, requested, count, players[] (each a full
 /// <see cref="PlayerDto"/>), not_found[], pending[], failed[], refresh (an OBJECT here, {"queued":n}, unlike
 /// the string on a single player), retry_after. Therefore this is not an <see cref="Envelope"/>.
+/// not_found: no such player. pending: new players still being looked up, call again after retry_after. failed: not looked up this
+/// time. Every ID asked for costs one request.
 /// </summary>
 public record PlayersBatchDto
 {
@@ -196,4 +198,22 @@ public record PlayersBatchDto
     public IReadOnlyList<JsonElement>? Failed { get; init; }
     public JsonElement? Refresh { get; init; }
     public int? RetryAfter { get; init; }
+
+    /// <summary>The IDs in one of the lists above, as text. The docs show no example, so numbers, texts and objects naming the ID are read.</summary>
+    public static IReadOnlySet<string> IdsOf(IReadOnlyList<JsonElement>? list)
+    {
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var item in list ?? [])
+        {
+            var id = item.ValueKind == JsonValueKind.Object
+                ? item.TryGetProperty("governor_id", out var governor) ? governor
+                    : item.TryGetProperty("id", out var plain) ? plain
+                    : default
+                : item;
+            if (id.ValueKind is JsonValueKind.Number or JsonValueKind.String)
+                ids.Add(id.ToString());
+        }
+
+        return ids;
+    }
 }

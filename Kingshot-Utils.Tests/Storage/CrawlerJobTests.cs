@@ -86,6 +86,7 @@ public class CrawlerJobTests
         public FaultyMySqlDb? Faulty { get; }
         public MightPulseCache Cache { get; } = new(new FixedTimeProvider());
         public IMySqlDb Db => Site.Services.GetRequiredService<IMySqlDb>();
+        public ISettings Catalog => Site.Services.GetRequiredService<ISettings>();
         public ISiteSettingsService Settings => Site.Services.GetRequiredService<ISiteSettingsService>();
         public StoredResourceStore Store => Site.Services.GetRequiredService<StoredResourceStore>();
 
@@ -105,7 +106,7 @@ public class CrawlerJobTests
             if (Faulty is not null && fault is not null)
                 Faulty.Fault = fault;
             var jobDb = Faulty ?? Db;
-            Job = new CrawlerJob(Refresher, Store, Settings, jobDb, clock ?? new FixedTimeProvider(), new SummaryCache(TimeProvider.System), pool: pool, mightPulseCache: Cache, jobStatus: Status);
+            Job = new CrawlerJob(Refresher, Store, Settings, jobDb, clock ?? new FixedTimeProvider(), new SummaryCache(TimeProvider.System), pool: pool, mightPulseCache: Cache, jobStatus: Status, catalog: Catalog);
         }
 
         public async Task Configure(Func<SiteSettings, SiteSettings> change) => await Settings.SaveAsync(change(await Settings.GetAsync()));
@@ -196,8 +197,8 @@ public class CrawlerJobTests
     public async Task Reports_failed_with_an_actionable_error_when_the_kingdom_list_cannot_be_read(MightPulseStatus answer, string problem)
     {
         using var e = new Env(track: true);
-        await e.Configure(s => Home(s) with { CrawlerScope = CrawlerScope.All, CrawlerKingdomPageSize = 100 });
-        e.Refresher.Rule = key => key == "kingdoms:1:100" ? new(answer, null) : null;
+        await e.Configure(s => Home(s) with { CrawlerScope = CrawlerScope.All, CrawlerKingdomPageSize = 100 }); // saved before the API said 96 is the most
+        e.Refresher.Rule = key => key == "kingdoms:1:96" ? new(answer, null) : null;
 
         await e.Job.RunOnceAsync(T0, default);
 
@@ -396,9 +397,10 @@ public class CrawlerJobTests
     }
 
     [Fact]
-    public async Task With_members_full_an_alliance_and_all_its_members_cost_one_call()
+    public async Task With_members_full_billed_as_one_request_an_alliance_and_all_its_members_cost_one_call()
     {
         using var e = new Env();
+        Assert.True((await e.Catalog.SetAsync("quota.cost.alliancefull", "\"PerCall\"", null)).Ok);
         await e.Configure(s =>
             Home(s) with
             {
@@ -457,7 +459,7 @@ public class CrawlerJobTests
         );
 
         Assert.Equal(4, await e.Job.RunOnceAsync(T0, default)); // kingdom + 3 alliances, well within 2 × 30 a minute
-        Assert.Equal(new CrawlerCapacity(2, 30, 5_000, 12), e.Job.LastCapacity);
+        Assert.Equal(new CrawlerCapacity(2, 30, 5_000, 12, 7), e.Job.LastCapacity);
 
         using var none = new Env(new Kingshot_Utils.MightPulse.Keys.ApiKeyPool(new FakeApiKeyStore(), TimeProvider.System));
         await none.Configure(s => Home(s) with { CrawlerAutoScale = true });
@@ -480,7 +482,7 @@ public class CrawlerJobTests
             }
         );
 
-        Assert.Equal(1 + 1, await e.Job.RunOnceAsync(T0, default)); // kingdom + the 23 players in no alliance in one batch
+        Assert.Equal(1 + 23, await e.Job.RunOnceAsync(T0, default)); // kingdom + the 23 players in no alliance: one call, billed per ID
         var batch = Assert.Single(e.Refresher.Calls, c => c.StartsWith("players:", StringComparison.Ordinal));
         Assert.Equal(23, batch["players:".Length..].Split(',').Length);
 
@@ -498,7 +500,7 @@ public class CrawlerJobTests
     }
 
     [Fact]
-    public async Task Player_details_come_50_per_call_and_are_stored_per_player()
+    public async Task Player_details_come_50_per_call_are_billed_per_player_and_stored_per_player()
     {
         using var e = new Env();
         await e.Configure(s =>
@@ -507,15 +509,16 @@ public class CrawlerJobTests
                 CrawlerAlliancesPerKingdom = 1,
                 CrawlerTopPlayers = false,
                 CrawlerPlayerDetails = true,
-                CrawlerAllianceMembersFull = false,
-                CrawlerUnaffiliatedPlayers = false,
+                CrawlerUnaffiliatedPlayers = false, // members with the alliance is on: billed per member it is not used
             }
         );
 
         var calls = await e.Job.RunOnceAsync(T0, default);
         var batches = e.Refresher.Calls.Where(c => c.StartsWith("players:", StringComparison.Ordinal)).ToList();
         Assert.Equal(2, batches.Count); // 97 members: 50 + 47
-        Assert.Equal(1 + 1 + 2, calls);
+        Assert.DoesNotContain(e.Refresher.Calls, c => c.StartsWith("alliancefull:", StringComparison.Ordinal));
+        Assert.Equal(1 + 1 + 97, calls);
+        Assert.Equal(99, await e.Db.ExecuteScalarAsync<int>("SELECT calls FROM crawl_calls"));
         Assert.NotNull(await e.Store.GetAsync("player:governor:134423818"));
         Assert.Equal(0, await e.Db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM stored_resources WHERE kind = 'players'"));
         Assert.Equal(T0.AddHours(24).UtcDateTime, await e.DueOf("player:governor:134423818"));
@@ -606,12 +609,12 @@ public class CrawlerJobTests
     public async Task All_scope_uses_the_page_size_setting_and_reports_a_refused_list()
     {
         using var e = new Env();
-        await e.Configure(s => Home(s) with { CrawlerScope = CrawlerScope.All, CrawlerKingdomPageSize = 100 });
-        e.Refresher.Rule = key => key == "kingdoms:1:100" ? new(MightPulseStatus.InvalidRequest, null) : null;
+        await e.Configure(s => Home(s) with { CrawlerScope = CrawlerScope.All, CrawlerKingdomPageSize = 100 }); // saved before the API said 96 is the most
+        e.Refresher.Rule = key => key == "kingdoms:1:96" ? new(MightPulseStatus.InvalidRequest, null) : null;
 
         await e.Job.RunOnceAsync(T0, default);
 
-        Assert.Equal(["kingdoms:1:100"], e.Refresher.Calls);
+        Assert.Equal(["kingdoms:1:96"], e.Refresher.Calls);
         Assert.Equal("list_rejected", (await e.Job.StatsAsync()).LastStop);
         Assert.Equal(1, (await e.Job.StatsAsync()).AllKingdomsNextPage ?? 1);
     }
@@ -736,7 +739,7 @@ public class CrawlerJobTests
         {
             CrawlerScope = CrawlerScope.List,
             CrawlerKingdoms = [],
-            CrawlerMaxCallsPerMinute = 1,
+            CrawlerMaxCallsPerMinute = 2,
         });
         const string batchKey = "players:10001,10002";
         var calls = 0;
@@ -751,11 +754,97 @@ public class CrawlerJobTests
             }, FreeCall: ++calls > 1);
 
         await e.Job.EnqueueAsync(["player:governor:10001", "player:governor:10002"], T0);
-        Assert.Equal(1, await e.Job.RunOnceAsync(T0, default));
+        Assert.Equal(2, await e.Job.RunOnceAsync(T0, default));
         await e.Job.EnqueueAsync(["player:governor:10003"], T0.AddSeconds(1));
 
         Assert.Equal(1, await e.Job.RunOnceAsync(T0.AddSeconds(20), default));
         Assert.Equal([batchKey, batchKey, "players:10003"], e.Refresher.Calls);
+    }
+
+    private static SiteSettings PlayersOnly(SiteSettings s) =>
+        Home(s) with { CrawlerScope = CrawlerScope.List, CrawlerKingdoms = [] };
+
+    private static List<string> PlayerKeys(int count) => [.. Enumerable.Range(10_001, count).Select(i => $"player:governor:{i}")];
+
+    [Fact]
+    public async Task A_list_of_players_is_cut_to_the_budget_left_unless_it_is_billed_as_one_request()
+    {
+        using var e = new Env();
+        await e.Configure(s => PlayersOnly(s) with { CrawlerMaxCallsPerMinute = 30 });
+        await e.Job.EnqueueAsync(PlayerKeys(60), T0);
+
+        Assert.Equal(30, await e.Job.RunOnceAsync(T0, default));
+        Assert.Equal(30, Assert.Single(e.Refresher.Calls)["players:".Length..].Split(',').Length);
+
+        Assert.True((await e.Catalog.SetAsync("quota.cost.players", "\"PerCall\"", null)).Ok);
+        await e.Job.EnqueueAsync([.. PlayerKeys(160).Skip(60)], T0);
+        e.Refresher.Calls.Clear();
+        Assert.Equal(3, await e.Job.RunOnceAsync(T0.AddMinutes(1), default)); // 130 players, 50 to a call
+    }
+
+    [Fact]
+    public async Task Players_the_answer_leaves_out_are_scheduled_by_the_reason_it_gives()
+    {
+        using var e = new Env();
+        await e.Configure(s => PlayersOnly(s) with { CrawlerRetryMinutes = 10, CrawlerFollowUp = false });
+        e.Refresher.Rule = _ => new MightPulseResult<object>(
+            MightPulseStatus.Ok,
+            JsonSerializer.Deserialize<PlayersBatchDto>(
+                """{"ok":true,"players":[{"governor_id":10001}],"not_found":[10002],"pending":[10003],"failed":["10004"],"refresh":{},"retry_after":20}""",
+                MightPulseJson.Options
+            )
+        );
+        await e.Job.EnqueueAsync(PlayerKeys(4), T0);
+
+        await e.Job.RunOnceAsync(T0, default);
+        Assert.Equal(T0.AddHours(24).UtcDateTime, await e.DueOf("player:governor:10001"));
+        Assert.Equal(T0.AddHours(24).UtcDateTime, await e.DueOf("player:governor:10002")); // no such player: not every few minutes for ever
+        Assert.Equal(T0.AddMinutes(10).UtcDateTime, await e.DueOf("player:governor:10003"));
+        Assert.Equal(T0.AddMinutes(10).UtcDateTime, await e.DueOf("player:governor:10004"));
+
+        await e.Job.RunOnceAsync(T0.AddMinutes(10), default);
+        await e.Job.RunOnceAsync(T0.AddMinutes(20), default);
+        Assert.Equal(T0.AddMinutes(20 + 20).UtcDateTime, await e.DueOf("player:governor:10003")); // still pending: waits longer each time
+        Assert.Equal(T0.AddMinutes(10 + 20).UtcDateTime, await e.DueOf("player:governor:10004"));
+    }
+
+    [Fact]
+    public async Task Only_players_with_an_update_on_its_way_are_followed_up()
+    {
+        using var e = new Env();
+        await e.Configure(PlayersOnly);
+        e.Refresher.Rule = _ => new MightPulseResult<object>(MightPulseStatus.Ok, new PlayersBatchDto
+        {
+            Players =
+            [
+                new PlayerDto { GovernorId = 10001, Fresh = false, Refresh = "queued", RetryAfter = 20 },
+                new PlayerDto { GovernorId = 10002, Fresh = false, Refresh = "cooldown" },
+            ],
+        }, UpdateQueued: true);
+        await e.Job.EnqueueAsync(PlayerKeys(2), T0);
+
+        await e.Job.RunOnceAsync(T0, default);
+        Assert.Equal(T0.AddSeconds(20).UtcDateTime, await e.DueOf("player:governor:10001"));
+        Assert.Equal(T0.AddHours(24).UtcDateTime, await e.DueOf("player:governor:10002")); // asking again brings nothing and is charged
+    }
+
+    [Fact]
+    public async Task An_alliance_with_all_its_members_is_never_followed_up()
+    {
+        using var e = new Env();
+        Assert.True((await e.Catalog.SetAsync("quota.cost.alliancefull", "\"PerCall\"", null)).Ok);
+        await e.Configure(s => PlayersOnly(s) with { CrawlerPlayerDetails = true });
+        e.Refresher.Rule = _ => new MightPulseResult<object>(
+            MightPulseStatus.Ok,
+            Fixture<AllianceMembersDto>("alliance_members_full.json"),
+            RetryAfter: TimeSpan.FromSeconds(20),
+            UpdateQueued: true
+        );
+        await e.Job.EnqueueAsync(["alliance:1241:NAM"], T0);
+
+        await e.Job.RunOnceAsync(T0, default);
+        Assert.Equal(["alliancefull:1241:NAM"], e.Refresher.Calls);
+        Assert.Equal(T0.AddHours(24).UtcDateTime, await e.DueOf("alliance:1241:NAM")); // that call is always charged in full
     }
 
     [Fact]

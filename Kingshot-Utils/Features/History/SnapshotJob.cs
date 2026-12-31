@@ -10,7 +10,7 @@ namespace Kingshot_Utils.Features.History;
 /// today: the home alliance, watched alliances, then watched players and members who left the home or a watched alliance
 /// within <see cref="SiteSettings.DepartedTrackDays"/>, in batches of <see cref="PlayerBatch.MaxIds"/>. Anything already
 /// recorded today (passively, from a visitor's lookup) is skipped, and so is anything already tried today, so a tick
-/// that stops at the background budget resumes where it left off. A finished day is remembered in <c>crawl_state</c>, then
+/// that stops at the background budget resumes where it left off, and players no key had room for are asked for again on the next tick. A finished day is remembered in <c>crawl_state</c>, then
 /// history older than <see cref="SiteSettings.SnapshotRetentionDays"/> is pruned (0 keeps it).
 /// </summary>
 public sealed class SnapshotJob(
@@ -178,6 +178,7 @@ public sealed class SnapshotJob(
                 due.Add(id);
         }
 
+        var waiting = false;
         foreach (var chunk in due.Chunk(PlayerBatch.MaxIds))
         {
             ct.ThrowIfCancellationRequested();
@@ -187,7 +188,14 @@ public sealed class SnapshotJob(
                 _tried.Add("player:" + id);
             try
             {
-                await PlayerBatch.RefreshAsync(refresher, store, chunk, now, ct).ConfigureAwait(false);
+                var sent = await PlayerBatch.RefreshAsync(refresher, store, chunk, now, ct).ConfigureAwait(false);
+                if (sent.NotSent.Count > 0)
+                {
+                    foreach (var id in sent.NotSent)
+                        _tried.Remove("player:" + id);
+                    waiting = true;
+                    break; // the other lists would be refused too
+                }
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -229,6 +237,8 @@ public sealed class SnapshotJob(
         }
 
         await ScanKingdomAlertsAsync(today, ct).ConfigureAwait(false);
+        if (waiting)
+            return; // the day is not finished: the next tick asks for the players left
         await history.SetLastJobDayAsync(today, now, ct).ConfigureAwait(false);
         if (s.SnapshotRetentionDays > 0)
         {

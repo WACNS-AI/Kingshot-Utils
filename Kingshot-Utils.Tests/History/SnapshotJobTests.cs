@@ -29,10 +29,19 @@ public class SnapshotJobTests : IClassFixture<SiteFactory>
     {
         public List<MightPulseResource> Asked { get; } = [];
 
+        /// <summary>How many more players the keys have room for this minute; a longer list is refused without a call.</summary>
+        public int PlayerRoom { get; set; } = int.MaxValue;
+
         public Task<MightPulseResult<object>> FetchMissAsync(MightPulseResource r, CancellationToken ct) => throw new NotSupportedException();
 
         public async Task<MightPulseResult<object>> RefreshAsync(MightPulseResource r, CallPriority p, long? userId, CancellationToken ct)
         {
+            if (r is PlayersBatchResource batch)
+            {
+                if (batch.Ids.Count > PlayerRoom)
+                    return new MightPulseResult<object>(MightPulseStatus.QuotaExhausted, ErrorCode: "no_key");
+                PlayerRoom -= batch.Ids.Count;
+            }
             Asked.Add(r);
             await db.ExecuteAsync(
                 "INSERT INTO api_calls (utc, source, kind, resource_key, status) VALUES (UTC_TIMESTAMP(6), @source, 'x', @key, 'NotFound')",
@@ -128,6 +137,25 @@ public class SnapshotJobTests : IClassFixture<SiteFactory>
         await _job.RunOnceAsync(Nov14At3, default);
 
         Assert.Equal(["70"], BatchIds);
+    }
+
+    [Fact]
+    public async Task Players_no_key_has_room_for_go_out_in_smaller_lists_and_the_rest_on_the_next_tick()
+    {
+        var watchlist = new WatchlistStore(_db, TimeProvider.System);
+        for (var id = 71; id <= 80; id++)
+            await watchlist.AddPlayerAsync(id, null, null);
+        _settings.Current = _settings.Current with { HomeAllianceTag = null };
+
+        _refresher.PlayerRoom = 6;
+        await _job.RunOnceAsync(Nov14At3, default);
+        Assert.Equal(6, BatchIds.Count());
+        Assert.Null(await new HistoryStore(_db).LastJobDayAsync(default)); // four players are still missing
+
+        _refresher.PlayerRoom = 60;
+        await _job.RunOnceAsync(Nov14At3.AddMinutes(1), default);
+        Assert.Equal(Enumerable.Range(71, 10).Select(i => i.ToString(System.Globalization.CultureInfo.InvariantCulture)), BatchIds.Order());
+        Assert.Equal(new DateOnly(2026, 11, 14), await new HistoryStore(_db).LastJobDayAsync(default));
     }
 
     [Fact]

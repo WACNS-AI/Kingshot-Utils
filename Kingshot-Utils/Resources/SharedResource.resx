@@ -1209,8 +1209,8 @@
   <data name="Admin.Crawler.Set.PriorityAfterOverdue" xml:space="preserve"><value>Prioritize revisits overdue by (hours)</value></data>
   <data name="Admin.Crawler.Set.PriorityAfterFetch" xml:space="preserve"><value>Prioritize revisits last fetched (hours ago)</value></data>
   <data name="Admin.Crawler.Set.PriorityHelp" xml:space="preserve"><value>Free update follow-ups go first, then never-attempted items unless a due revisit reaches either threshold. Set a threshold to 0 to disable that override. Changing these values does not reset the queue.</value></data>
-  <data name="Admin.Crawler.Set.PerDay" xml:space="preserve"><value>Calls per day at most</value></data>
-  <data name="Admin.Crawler.Set.PerMinute" xml:space="preserve"><value>Calls per minute at most</value></data>
+  <data name="Admin.Crawler.Set.PerDay" xml:space="preserve"><value>API requests per day at most (a list of players counts one per player)</value></data>
+  <data name="Admin.Crawler.Set.PerMinute" xml:space="preserve"><value>API requests per minute at most</value></data>
   <data name="Admin.Crawler.Set.Tick" xml:space="preserve"><value>Run every (seconds)</value></data>
   <data name="Admin.Crawler.Set.Alliances" xml:space="preserve"><value>Top alliances per kingdom, from each alliance board (0–100)</value></data>
   <data name="Admin.Crawler.Set.Retry" xml:space="preserve"><value>Retry a failed fetch after (minutes, doubles each time)</value></data>
@@ -1219,9 +1219,9 @@
   <data name="Admin.Crawler.Set.FollowUp" xml:space="preserve"><value>If the update takes longer than the wait, fetch it again once it is ready (free within 10 minutes)</value></data>
   <data name="Admin.Crawler.Set.RefreshStored" xml:space="preserve"><value>Also re-fetch everything already stored once it is older than the interval (usually not needed: refresh on view keeps what people open fresh, at a fraction of the calls)</value></data>
   <data name="Admin.Crawler.Set.TopPlayers" xml:space="preserve"><value>Also keep each kingdom's top-players board</value></data>
-  <data name="Admin.Crawler.Set.MembersFull" xml:space="preserve"><value>Fetch those details together with the alliance: one request for the whole alliance instead of one per 50 members</value></data>
+  <data name="Admin.Crawler.Set.MembersFull" xml:space="preserve"><value>Fetch those details together with the alliance in one call. Used only while the quota planner counts that call as one request. MightPulse now bills it one request per member and it uses up the account's whole minute, so members are fetched as lists of players instead, for the same number of requests.</value></data>
   <data name="Admin.Crawler.Set.PlayerDetails" xml:space="preserve"><value>Also fetch full details (heroes, gear) of every alliance member</value></data>
-  <data name="Admin.Crawler.Set.Cost" xml:space="preserve"><value>Cost: about 1 call per kingdom, 1 per alliance (which also indexes its ~90 members by name), 1 per board, and 1 per 50 players for full details. Your key allows 10,000 calls a day and 120 a minute; more keys in the key pool raise that.</value></data>
+  <data name="Admin.Crawler.Set.Cost" xml:space="preserve"><value>Cost: about 1 request per kingdom, 1 per alliance (which also indexes its ~90 members by name), 1 per board, and 1 per player for full details (up to 50 players go in one call, each still counts). MightPulse allows a Discord account 5,000 requests a day and 60 a minute, or 30,000 and 360 for a Mighty patron. More keys on the same account add nothing; keys of another account do.</value></data>
   <data name="Admin.Crawler.Set.MinChars" xml:space="preserve"><value>Shortest name people can search for</value></data>
   <data name="Admin.Crawler.Set.MaxResults" xml:space="preserve"><value>Results shown per search</value></data>
   <data name="Admin.Crawler.Done.saved" xml:space="preserve"><value>Crawler settings saved.</value></data>
@@ -1256,8 +1256,8 @@
   <data name="Admin.Crawler.Error.PerMinute" xml:space="preserve"><value>Calls per minute must be 1 to 1000.</value></data>
   <data name="Admin.Crawler.Error.Tick" xml:space="preserve"><value>Run every 5 to 3600 seconds.</value></data>
   <data name="Admin.Crawler.Error.Alliances" xml:space="preserve"><value>Alliances per kingdom must be 0 to 100.</value></data>
-  <data name="Admin.Crawler.Set.PageSize" xml:space="preserve"><value>Kingdoms per list page, "every kingdom" scope (1–100)</value></data>
-  <data name="Admin.Crawler.Error.PageSize" xml:space="preserve"><value>Kingdoms per list page must be 1 to 100.</value></data>
+  <data name="Admin.Crawler.Set.PageSize" xml:space="preserve"><value>Kingdoms per list page, "every kingdom" scope (1–96)</value></data>
+  <data name="Admin.Crawler.Error.PageSize" xml:space="preserve"><value>Kingdoms per list page must be 1 to 96.</value></data>
   <data name="Admin.Crawler.Set.AutoScale" xml:space="preserve"><value>Scale with the API keys (as fast as the keys allow)</value></data>
   <data name="Admin.Crawler.Set.AutoScaleHelp" xml:space="preserve"><value>Scale across configured Discord accounts, reserving part of each minute and daily allowance for visitors. Extra keys on the same account do not increase capacity. The fixed limits below apply only when this is off.</value></data>
   <data name="Admin.Crawler.Set.KeyShare" xml:space="preserve"><value>Share of each account group's per-minute limit for the crawler (%)</value></data>
@@ -4192,7 +4192,7 @@
   <data name="Admin.Quota.History.Observed" xml:space="preserve"><value>Observed calls</value></data>
   <data name="Admin.Quota.History.Charged" xml:space="preserve"><value>Observed charged</value></data>
   <data name="Admin.Quota.Settings" xml:space="preserve"><value>Planner settings</value></data>
-  <data name="Admin.Quota.Settings.Help" xml:space="preserve"><value>These set the thresholds and how costs are read. They do not change how calls are spent (that is on the API usage page). Only the owner can save them.</value></data>
+  <data name="Admin.Quota.Settings.Help" xml:space="preserve"><value>These set the thresholds and how costs are read. The cost settings also decide how the API keys and the crawler count each call; the other values do not change how calls are spent (that is on the API usage page). Only the owner can save them.</value></data>
   <data name="Admin.Quota.Freq.EveryMinutes" xml:space="preserve"><value>every {0} min</value></data>
   <data name="Admin.Quota.Freq.KvkScores" xml:space="preserve"><value>every {0} min while a battle day runs, every {1} min otherwise</value></data>
   <data name="Admin.Quota.Freq.OnceADay" xml:space="preserve"><value>once a day</value></data>
@@ -4233,7 +4233,7 @@
   <data name="Settings.Quota.DataSourceCurrency.Invalid" xml:space="preserve"><value>The currency must be three Latin letters, such as USD.</value></data>
   <data name="Settings.Quota.CostDaysPerMonth.Label" xml:space="preserve"><value>Days a month for the daily cost</value></data>
   <data name="Settings.Quota.CostDaysPerMonth.Help" xml:space="preserve"><value>The monthly amount is divided by this many days to give the cost of one day.</value></data>
-  <data name="Settings.Quota.Cost.Help" xml:space="preserve"><value>How many calls of daily quota one request counts as: PerCall (one), PerId (one per id in a batch), PerMember (one per alliance member). The observed cost replaces this once there is enough history.</value></data>
+  <data name="Settings.Quota.Cost.Help" xml:space="preserve"><value>How many calls of daily quota one request counts as: PerCall (one), PerId (one per id in a batch), PerMember (one per alliance member). The API keys and the crawler count their calls this way. In the plan, the observed cost replaces this once there is enough history.</value></data>
   <data name="Settings.Quota.Cost.player.Label" xml:space="preserve"><value>Cost of player reads</value></data>
   <data name="Settings.Quota.Cost.players.Label" xml:space="preserve"><value>Cost of player batch reads</value></data>
   <data name="Settings.Quota.Cost.alliance.Label" xml:space="preserve"><value>Cost of alliance reads</value></data>

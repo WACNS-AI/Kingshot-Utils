@@ -58,7 +58,7 @@ public record RosterMemberDto
 /// <summary>
 /// GET /alliances/{kid}/{tag}?include=info,members_full (recorded 2026-11-16): the alliance envelope with the info under
 /// <c>alliance</c>, and under <c>members</c> one full player answer per member (the same shape as a single player call)
-/// plus the member's <c>alliance_rank</c>. One request for the whole alliance.
+/// plus the member's <c>alliance_rank</c>. One call, billed as one request per member plus the rest of the minute.
 /// </summary>
 public record AllianceMembersDto : Envelope
 {

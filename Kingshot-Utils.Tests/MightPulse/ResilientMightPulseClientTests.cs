@@ -450,8 +450,26 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
         Assert.IsType<AllianceMembersDto>(r.Value);
         Assert.Equal(0, (await _stored.StatsAsync()).Count);
         Assert.Equal(0, _cache.Count);
+        _time.Advance(TimeSpan.FromMinutes(1)); // the call uses up the account's minute
         await _client.RefreshAsync(res, CallPriority.Background, null, default);
         Assert.Equal(2, _inner.AllianceMembers.Calls); // nothing kept, so each fetch is a call
+    }
+
+    [Fact]
+    public async Task A_list_of_players_takes_one_request_per_player_from_the_account_and_its_free_follow_up_does_not()
+    {
+        static PlayersBatchResource List(int from) =>
+            new([.. Enumerable.Range(from, 50).Select(i => i.ToString(System.Globalization.CultureInfo.InvariantCulture))]);
+        _inner.PlayersBatch.Result = new(MightPulseStatus.Ok, new PlayersBatchDto(), UpdateQueued: true);
+
+        Assert.Equal(MightPulseStatus.Ok, (await _client.RefreshAsync(List(10_000), CallPriority.Background, null, default)).Status);
+        var other = await _client.RefreshAsync(List(20_000), CallPriority.Background, null, default); // 100 of 60 a minute
+        Assert.Equal((MightPulseStatus.QuotaExhausted, "no_key"), (other.Status, other.ErrorCode));
+        Assert.Null(Gov.BlockedUntil); // refused here, so the account is not blocked for everyone else
+        Assert.Equal(1, _inner.PlayersBatch.Calls);
+
+        Assert.Equal(MightPulseStatus.Ok, (await _client.RefreshAsync(List(10_000), CallPriority.Background, null, default)).Status);
+        Assert.Equal(2, _inner.PlayersBatch.Calls);
     }
 
     [Fact]

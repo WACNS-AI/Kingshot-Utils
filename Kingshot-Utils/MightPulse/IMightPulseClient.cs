@@ -28,7 +28,7 @@ public interface IMightPulseClient
         CancellationToken ct = default
     );
 
-    /// <summary>An alliance with every member's full details (include=info,members_full), one request for the whole alliance.</summary>
+    /// <summary>An alliance with every member's full details (include=info,members_full) in one call. MightPulse bills one request per member and the rest of the account's minute.</summary>
     Task<MightPulseResult<AllianceMembersDto>> GetAllianceMembersAsync(
         int kid,
         string tag,

@@ -25,6 +25,25 @@ public class TroopsMapperTests
     }
 
     [Fact]
+    public void The_shape_in_the_api_docs_is_read_with_its_truegold_levels()
+    {
+        // The example of api.mightpulse.com (Player, troops), 2026-12-30: "truegold" is a yes/no, the level is "truegold_level".
+        var t = Map(
+            """
+            {
+              "updated_at": 1796385600.0,
+              "infantry": { "tier": 11, "truegold": true, "truegold_level": 4 },
+              "cavalry":  { "tier": 11, "truegold": true, "truegold_level": 3 },
+              "archer":   { "tier": 10, "truegold": false, "truegold_level": 5 }
+            }
+            """
+        )!;
+        Assert.Equal(new TroopType(11, 4), t.Infantry);
+        Assert.Equal(new TroopType(11, 3), t.Cavalry);
+        Assert.Equal(new TroopType(10, 5), t.Archer);
+    }
+
+    [Fact]
     public void A_wrapper_and_plural_names_are_read()
     {
         var t = Map("""{"troops":{"Infantry":{"level":"T8"},"archers":7}}""")!;

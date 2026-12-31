@@ -7,7 +7,8 @@ namespace Kingshot_Utils.Crawler;
 /// <summary>
 /// The crawler runs under a budget of its own, not the shared background one. On auto-scale it takes whatever room the visitors' reserve leaves
 /// (the planner clips it to the room the other lines leave); otherwise it spends up to <c>CrawlerMaxCallsPerDay</c>. The split by kind follows
-/// what it did over the last days, or its settings until there is history.
+/// what it did over the last days, or its settings until there is history. The budget is in requests as MightPulse bills them, so a kind
+/// whose calls cost more gets fewer calls out of it.
 /// </summary>
 public sealed class CrawlerQuotaConsumer : IQuotaConsumer
 {
@@ -34,11 +35,18 @@ public sealed class CrawlerQuotaConsumer : IQuotaConsumer
                 ("kingdom", 1),
                 ("ranks", 2),
                 ("alliance", 3),
-                ("alliancefull", s.CrawlerPlayerDetails && s.CrawlerAllianceMembersFull ? 1 : 0),
+                ("alliancefull", s.CrawlerPlayerDetails && s.CrawlerAllianceMembersFull && ctx.Settings.Get(QuotaSettings.Cost("alliancefull")) == CostMode.PerCall ? 1 : 0),
                 ("player", s.CrawlerPlayerDetails ? 3 : 0),
                 ("players", s.CrawlerTopPlayers ? 3 : 0),
             ];
-        var sum = weights.Sum(w => w.W);
+        static double UnitsOf(string kind) =>
+            kind switch
+            {
+                "players" => CrawlerJob.PlayerBatchSize,
+                "alliancefull" => RequestCosts.AssumedMembers,
+                _ => 1,
+            };
+        var billed = weights.Sum(w => w.W * QuotaCalculator.CostFactor(w.Kind, UnitsOf(w.Kind), ctx.Settings, f).Factor);
         return weights
             .Where(w => w.W > 0)
             .Select(w =>
@@ -46,11 +54,12 @@ public sealed class CrawlerQuotaConsumer : IQuotaConsumer
                     QuotaKinds.Endpoint(w.Kind),
                     "max_age, follow-up",
                     fills ? "Admin.Quota.Freq.CrawlerAuto" : "Admin.Quota.Freq.CrawlerCap",
-                    total * (w.W / sum),
+                    total * (w.W / billed),
                     CostClass.Charged,
                     burst,
                     false,
                     w.Kind,
+                    UnitsOf(w.Kind),
                     FillsRemaining: fills,
                     FrequencyArgs: [total.ToString(inv)]
                 )

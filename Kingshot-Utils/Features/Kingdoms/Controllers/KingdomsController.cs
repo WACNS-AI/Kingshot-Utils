@@ -61,8 +61,9 @@ public sealed class KingdomsController(
             return View(nameof(Index), new KingdomsIndexVm(null, Home: home, Stored: Paged<KingdomRowVm>.Of(items, slice.Total, request), Filter: filter, StoredDay: stored.Max(r => r.Day)));
         }
 
-        // Too few stored kingdoms for sorting and filters: the live API page, as before (the view says so).
-        var list = await kingdoms.ListAsync(request, ct);
+        // Too few stored kingdoms for sorting and filters: the live API page, as before (the view says so). The API's pages are a little
+        // shorter than the longest list page allowed here.
+        var list = await kingdoms.ListAsync(PageRequest.From(page, Math.Min(request.Size, MightPulse.Storage.KingdomsPageResource.MaxSize)), ct);
         // A page past the last one goes to the last page, so a stale link still lands on rows.
         if (list.Model is { } apiRows && apiRows.IsEmpty && apiRows.Total > 0 && apiRows.Page > 1)
             return Redirect($"/kingdoms?page={apiRows.Pages}");

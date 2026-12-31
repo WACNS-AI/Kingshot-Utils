@@ -126,20 +126,20 @@ public static class QuotaCalculator
 
     public static QuotaLineCost CostLine(QuotaLine line, SiteSettings site, ISettingsView settings, QuotaFacts facts)
     {
-        var mode = CostModeOf(settings, line.CostKind);
-        var assumed = mode == CostMode.PerCall ? 1d : Math.Max(1d, line.UnitsPerCall);
-        var factor = assumed;
-        var source = "assumed";
-        if (settings.Get(QuotaSettings.UseObservedCost) && facts.Observed.TryGetValue(line.CostKind, out var o) && o.Calls >= settings.Get(QuotaSettings.ObservedMinCalls) && o.CostFactor > 0)
-        {
-            factor = o.CostFactor;
-            source = "observed";
-        }
-
+        var (factor, source, mode) = CostFactor(line.CostKind, line.UnitsPerCall, settings, facts);
         // An estimate built from observed API-only calls already leaves out what the website answered: no second discount.
         var hit = line.ApiOnly ? 0 : SiteHit(line.CostKind, site, settings, facts);
         var requests = line.Cost == CostClass.Charged ? Math.Max(0, line.CallsPerDay) * (1 - hit) : 0;
         return new QuotaLineCost(line, factor, source, mode, hit, requests * factor, false, requests);
+    }
+
+    /// <summary>The requests one call of a kind is billed as: observed when enough calls were seen, else what its cost setting says.</summary>
+    public static (double Factor, string Source, string Mode) CostFactor(string kind, double unitsPerCall, ISettingsView settings, QuotaFacts facts)
+    {
+        var mode = CostModeOf(settings, kind);
+        if (settings.Get(QuotaSettings.UseObservedCost) && facts.Observed.TryGetValue(kind, out var o) && o.Calls >= settings.Get(QuotaSettings.ObservedMinCalls) && o.CostFactor > 0)
+            return (o.CostFactor, "observed", mode);
+        return (mode == CostMode.PerCall ? 1d : Math.Max(1d, unitsPerCall), "assumed", mode);
     }
 
     private static string CostModeOf(ISettingsView settings, string kind)

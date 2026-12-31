@@ -475,6 +475,7 @@ public sealed class ResilientMightPulseClient(
                 return new MightPulseResult<T>(MightPulseStatus.Unavailable, ErrorCode: "api_off", ResourceKey: key);
 
             var fromSite = result is not null;
+            var cost = Features.Quota.RequestCosts.Current(catalog).Of(resource);
             for (var attempt = 0; !fromSite && attempt < MaxAttempts; attempt++)
             {
                 var crawler = ApiCallSource.Now == ApiCallSource.Crawler && s.CrawlerAutoScale;
@@ -488,7 +489,8 @@ public sealed class ResilientMightPulseClient(
                 var lease = await pool.AcquireAsync(
                     key, priority, s.InteractiveDailyReserve, token,
                     crawler ? Math.Clamp(s.CrawlerParallelPerKey, 1, 64) : int.MaxValue,
-                    crawler ? s.CrawlerKeySharePercent : 100
+                    crawler ? s.CrawlerKeySharePercent : 100,
+                    cost
                 ).ConfigureAwait(false);
                 if (lease is null)
                 {
@@ -517,7 +519,15 @@ public sealed class ResilientMightPulseClient(
                     throw;
                 }
 
-                pool.Report(lease, result.Status, result.RetryAfter, key, result.ErrorCode, result.FreeCall);
+                pool.Report(
+                    lease,
+                    result.Status,
+                    result.RetryAfter,
+                    key,
+                    result.ErrorCode,
+                    result.FreeCall,
+                    resource.HasFreeFollowUp && (result.UpdateQueued || result.Status == MightPulseStatus.Pending)
+                );
                 callLog?.Record(
                     new ApiCall(
                         time.GetUtcNow().UtcDateTime,

@@ -50,7 +50,7 @@ public sealed class CrawlerForm
         ["PerMinute"] = (1, 1000),
         ["Tick"] = (5, 3600),
         ["Alliances"] = (0, 100),
-        ["PageSize"] = (1, 100),
+        ["PageSize"] = (1, KingdomsPageResource.MaxSize),
         ["Parallelism"] = (1, CrawlerJob.MaxParallelism),
         ["Reserve"] = (0, 1_000_000),
         ["Retry"] = (1, 1440),

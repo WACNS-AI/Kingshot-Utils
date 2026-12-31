@@ -37,6 +37,8 @@ public record KingdomDto
     // The snake-case policy writes a name with a digit without its underscore (Active7d -> "active7d"), so these carry the API's names.
     [System.Text.Json.Serialization.JsonPropertyName("active_7d")]
     public long? Active7d { get; init; }
+    [System.Text.Json.Serialization.JsonPropertyName("active_14d")]
+    public long? Active14d { get; init; }
     [System.Text.Json.Serialization.JsonPropertyName("active_30d")]
     public long? Active30d { get; init; }
     public long? AllianceCount { get; init; }
