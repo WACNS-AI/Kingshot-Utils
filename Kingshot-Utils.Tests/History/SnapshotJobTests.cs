@@ -32,14 +32,19 @@ public class SnapshotJobTests : IClassFixture<SiteFactory>
         /// <summary>How many more players the keys have room for this minute; a longer list is refused without a call.</summary>
         public int PlayerRoom { get; set; } = int.MaxValue;
 
+        /// <summary>Refuses everything with this code, as the client does without a key, at the daily reserve or in cached-only mode.</summary>
+        public string? RefuseAll { get; set; }
+
         public Task<MightPulseResult<object>> FetchMissAsync(MightPulseResource r, CancellationToken ct) => throw new NotSupportedException();
 
         public async Task<MightPulseResult<object>> RefreshAsync(MightPulseResource r, CallPriority p, long? userId, CancellationToken ct)
         {
+            if (RefuseAll is { } code)
+                return new MightPulseResult<object>(MightPulseStatus.QuotaExhausted, ErrorCode: code);
             if (r is PlayersBatchResource batch)
             {
                 if (batch.Ids.Count > PlayerRoom)
-                    return new MightPulseResult<object>(MightPulseStatus.QuotaExhausted, ErrorCode: "no_key");
+                    return new MightPulseResult<object>(MightPulseStatus.QuotaExhausted, ErrorCode: batch.Ids.Count > 1 ? "no_room" : "no_key");
                 PlayerRoom -= batch.Ids.Count;
             }
             Asked.Add(r);
@@ -155,6 +160,19 @@ public class SnapshotJobTests : IClassFixture<SiteFactory>
         _refresher.PlayerRoom = 60;
         await _job.RunOnceAsync(Nov14At3.AddMinutes(1), default);
         Assert.Equal(Enumerable.Range(71, 10).Select(i => i.ToString(System.Globalization.CultureInfo.InvariantCulture)), BatchIds.Order());
+        Assert.Equal(new DateOnly(2026, 11, 14), await new HistoryStore(_db).LastJobDayAsync(default));
+    }
+
+    [Theory]
+    [InlineData("cached_only")]
+    [InlineData("no_key")]
+    public async Task A_day_with_no_calls_allowed_at_all_is_finished_not_retried_every_minute(string code)
+    {
+        await new WatchlistStore(_db, TimeProvider.System).AddPlayerAsync(70, null, null);
+        await new WatchlistStore(_db, TimeProvider.System).AddPlayerAsync(71, null, null);
+        _refresher.RefuseAll = code;
+
+        await _job.RunOnceAsync(Nov14At3, default);
         Assert.Equal(new DateOnly(2026, 11, 14), await new HistoryStore(_db).LastJobDayAsync(default));
     }
 

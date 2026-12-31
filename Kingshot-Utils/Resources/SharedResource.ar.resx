@@ -1190,6 +1190,7 @@
   <data name="Admin.Crawler.Stop.budget" xml:space="preserve"><value>توقف: نفدت الحصة</value></data>
   <data name="Admin.Crawler.Stop.quota" xml:space="preserve"><value>توقف: بلغ حد الحصة في API</value></data>
   <data name="Admin.Crawler.Stop.no_key" xml:space="preserve"><value>توقف: لا يوجد مفتاح API متاح</value></data>
+  <data name="Admin.Crawler.Stop.no_room" xml:space="preserve"><value>توقف: لا متسع لقائمة لاعبين في هذه الدقيقة، بانتظار الدقيقة التالية</value></data>
   <data name="Admin.Crawler.Stop.circuit_open" xml:space="preserve"><value>توقف: واجهة API تتعطل، بانتظار التعافي</value></data>
   <data name="Admin.Crawler.Stop.cached_only" xml:space="preserve"><value>توقف: وضع البيانات المخزّنة فقط مفعّل</value></data>
   <data name="Admin.Crawler.RunNow" xml:space="preserve"><value>تشغيل الآن</value></data>

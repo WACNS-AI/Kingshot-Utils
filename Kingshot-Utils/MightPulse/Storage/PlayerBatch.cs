@@ -16,7 +16,10 @@ public static class PlayerBatch
     /// A list costs one request per player, so no key may have room for all of them this minute. It then goes out in smaller parts
     /// (the cost is the same) until nothing more fits.
     /// </summary>
-    /// <returns>The last call's result, the governor ids returned, and the ids no key had room to ask for.</returns>
+    /// <returns>
+    /// The last call's result, the governor ids returned, and the ids left for lack of room this minute (worth asking for again soon;
+    /// none when the calls were refused for another reason, such as no key, the daily reserve or cached-only mode).
+    /// </returns>
     public static async Task<(MightPulseResult<object> Result, IReadOnlySet<string> Found, IReadOnlyList<string> NotSent)> RefreshAsync(
         IMightPulseRefresher refresher,
         StoredResourceStore store,
@@ -29,14 +32,16 @@ public static class PlayerBatch
             throw new ArgumentOutOfRangeException(nameof(ids), $"1 to {MaxIds} ids per batch.");
         var found = new HashSet<string>(StringComparer.Ordinal);
         int at = 0, size = ids.Count;
+        var split = false;
         while (true)
         {
             var part = ids.Skip(at).Take(size).ToList();
             var result = await OneAsync(refresher, store, part, found, now, ct).ConfigureAwait(false);
             if (result.Status == MightPulseStatus.QuotaExhausted)
             {
-                if (result.ErrorCode != NoRoom || part.Count == 1)
-                    return (result, found, ids.Skip(at).ToList());
+                if (result.ErrorCode != ResilientMightPulseClient.NoRoomCode || part.Count == 1)
+                    return (result, found, split ? ids.Skip(at).ToList() : []);
+                split = true;
                 size = part.Count / 2;
                 continue;
             }
@@ -46,9 +51,6 @@ public static class PlayerBatch
                 return (result, found, []);
         }
     }
-
-    /// <summary>The key pool's answer when no key may make the call now: nothing was sent.</summary>
-    private const string NoRoom = "no_key";
 
     private static async Task<MightPulseResult<object>> OneAsync(
         IMightPulseRefresher refresher,

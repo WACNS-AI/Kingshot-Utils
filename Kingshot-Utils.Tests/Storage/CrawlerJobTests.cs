@@ -847,6 +847,25 @@ public class CrawlerJobTests
         Assert.Equal(T0.AddHours(24).UtcDateTime, await e.DueOf("alliance:1241:NAM")); // that call is always charged in full
     }
 
+    [Theory]
+    [InlineData("kingdom:1241", "kingdom:1241")] // only players and alliances are updated on request
+    [InlineData("alliance:1241:FUP", "alliancefull:1241:FUP")] // booked before that call was known to be charged in full
+    public async Task A_booked_follow_up_that_would_be_charged_is_left_to_expire(string row, string followUp)
+    {
+        using var e = new Env();
+        await e.Configure(PlayersOnly);
+        await e.Job.EnqueueAsync([row], T0.AddMinutes(-1));
+        await e.Db.ExecuteAsync(
+            "UPDATE crawl_queue SET queue_class = 2, last_outcome = 'queued', followup_resource = @followUp, followup_until_utc = @expires WHERE resource_key = @row",
+            new { followUp, expires = T0.AddMinutes(8).UtcDateTime, row }
+        );
+
+        Assert.Equal(0, await e.Job.RunOnceAsync(T0, default));
+        Assert.Empty(e.Refresher.Calls);
+        await e.Job.RunOnceAsync(T0.AddMinutes(8), default);
+        Assert.Equal(row, e.Refresher.Calls[0]); // paid for from the budget, as itself
+    }
+
     [Fact]
     public async Task Due_free_follow_up_precedes_never_attempted_work()
     {

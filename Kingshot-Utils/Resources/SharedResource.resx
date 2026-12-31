@@ -1190,6 +1190,7 @@
   <data name="Admin.Crawler.Stop.budget" xml:space="preserve"><value>stopped: budget used up</value></data>
   <data name="Admin.Crawler.Stop.quota" xml:space="preserve"><value>stopped: API quota reached</value></data>
   <data name="Admin.Crawler.Stop.no_key" xml:space="preserve"><value>stopped: no API key available</value></data>
+  <data name="Admin.Crawler.Stop.no_room" xml:space="preserve"><value>stopped: no room for a list of players this minute, waiting</value></data>
   <data name="Admin.Crawler.Stop.circuit_open" xml:space="preserve"><value>stopped: the API is failing, waiting</value></data>
   <data name="Admin.Crawler.Stop.cached_only" xml:space="preserve"><value>stopped: cached-only mode is on</value></data>
   <data name="Admin.Crawler.RunNow" xml:space="preserve"><value>Run now</value></data>

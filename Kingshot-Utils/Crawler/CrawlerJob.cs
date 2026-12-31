@@ -68,7 +68,7 @@ public sealed class CrawlerJob(
     private const int BackgroundPoolHeadroom = 6;
 
     // Errors that mean "no call was made and none can be made right now": the tick stops without spending budget.
-    private static readonly HashSet<string> NoCallErrors = new(StringComparer.Ordinal) { "no_key", "circuit_open", "cached_only" };
+    private static readonly HashSet<string> NoCallErrors = new(StringComparer.Ordinal) { "no_key", ResilientMightPulseClient.NoRoomCode, "circuit_open", "cached_only" };
 
     private readonly SemaphoreSlim _wake = new(0, 1);
     private readonly SemaphoreSlim _tickGate = new(1, 1);
@@ -520,6 +520,8 @@ public sealed class CrawlerJob(
                 continue;
             if (!MightPulseResource.TryParse(group.Key, out var resource) || resource is null)
                 continue;
+            if (!resource.HasFreeFollowUp)
+                continue; // booked before that call was known to be charged in full: it expires and joins the paid work
 
             if (resource is PlayersBatchResource batch)
                 await PlayersAsync(t, group.ToList(), ct, batch).ConfigureAwait(false);

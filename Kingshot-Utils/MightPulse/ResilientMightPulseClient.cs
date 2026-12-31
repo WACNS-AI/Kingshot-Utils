@@ -68,6 +68,12 @@ public sealed class ResilientMightPulseClient(
     public static readonly TimeSpan DefaultBlock = ApiKeyPool.DefaultBlock;
 
     /// <summary>
+    /// The error code of a list of players no key has room for right now, although smaller calls still go out. Nothing was sent. Not
+    /// the same as <c>no_key</c>, which a smaller list would not get past.
+    /// </summary>
+    public const string NoRoomCode = "no_room";
+
+    /// <summary>
     /// How long a NotFound (unknown player, unpublished KvK scores) is remembered, so repeated views and the
     /// compare retry loop do not spend a live call each. It is never stored; a later success replaces it.
     /// </summary>
@@ -496,7 +502,9 @@ public sealed class ResilientMightPulseClient(
                 {
                     if (result is not null)
                         break; // the previous key's verdict is the answer
-                    return NoKey<T>(key);
+                    return cost.Requests > 1 && !pool.RefusedEverywhere(key) && pool.AnyAvailable(priority, s.InteractiveDailyReserve)
+                        ? new MightPulseResult<T>(MightPulseStatus.QuotaExhausted, ErrorCode: NoRoomCode, ResourceKey: key)
+                        : NoKey<T>(key);
                 }
 
                 keyId = lease.KeyId;

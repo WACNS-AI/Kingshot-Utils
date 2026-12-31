@@ -464,7 +464,7 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
 
         Assert.Equal(MightPulseStatus.Ok, (await _client.RefreshAsync(List(10_000), CallPriority.Background, null, default)).Status);
         var other = await _client.RefreshAsync(List(20_000), CallPriority.Background, null, default); // 100 of 60 a minute
-        Assert.Equal((MightPulseStatus.QuotaExhausted, "no_key"), (other.Status, other.ErrorCode));
+        Assert.Equal((MightPulseStatus.QuotaExhausted, "no_room"), (other.Status, other.ErrorCode));
         Assert.Null(Gov.BlockedUntil); // refused here, so the account is not blocked for everyone else
         Assert.Equal(1, _inner.PlayersBatch.Calls);
 

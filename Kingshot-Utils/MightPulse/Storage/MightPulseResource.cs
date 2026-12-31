@@ -22,10 +22,10 @@ public abstract record MightPulseResource
     public virtual bool Transient => false;
 
     /// <summary>
-    /// Whether asking again for an update that was on its way is free (once, within 10 minutes). Not for an alliance with all its
-    /// members: that call is always charged in full.
+    /// Whether asking again for an update that was on its way is free (once, within 10 minutes). Only players and alliances are
+    /// updated on request; an alliance with all its members is too, but that call is always charged in full.
     /// </summary>
-    public virtual bool HasFreeFollowUp => true;
+    public virtual bool HasFreeFollowUp => false;
 
     /// <summary>The key prefix, stored in the <c>kind</c> column.</summary>
     public string Kind => Key.Split(':', 2)[0];
@@ -114,16 +114,22 @@ public abstract record MightPulseResource
 public sealed record PlayerResource(string Id, PlayerIdType IdType) : MightPulseResource
 {
     public override string Key => $"player:{(IdType == PlayerIdType.Uid ? "uid" : "governor")}:{Id}";
+
+    public override bool HasFreeFollowUp => true;
 }
 
 public sealed record PlayersBatchResource(IReadOnlyList<string> Ids) : MightPulseResource
 {
     public override string Key => "players:" + string.Join(',', Ids.Order(StringComparer.Ordinal));
+
+    public override bool HasFreeFollowUp => true;
 }
 
 public sealed record AllianceResource(int Kid, string Tag) : MightPulseResource
 {
     public override string Key => $"alliance:{Kid.ToString(CultureInfo.InvariantCulture)}:{Tag}";
+
+    public override bool HasFreeFollowUp => true;
 }
 
 /// <summary>
@@ -136,8 +142,6 @@ public sealed record AllianceMembersResource(int Kid, string Tag) : MightPulseRe
     public override string Key => $"alliancefull:{Kid.ToString(CultureInfo.InvariantCulture)}:{Tag}";
 
     public override bool Transient => true;
-
-    public override bool HasFreeFollowUp => false;
 }
 
 /// <summary>A kingdom, always fetched with its boards.</summary>

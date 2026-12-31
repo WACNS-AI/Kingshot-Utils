@@ -157,8 +157,8 @@ All under **Admin** (in the top menu for owners). Every setting below lives on i
   on view, home job, crawler, admin), estimated charged calls, calls per hour, and every setting that spends quota:
   - *Refresh on view*: nothing is refreshed unless someone views it. A viewed copy is refreshed in the background when
     older than its popularity allows (popular: 1 h, recently viewed: 6 h, rarely viewed: 72 h, all configurable).
-    Waiting players are fetched 50 per call.
-  - *Freshness*: background work accepts a MightPulse-side copy up to 30 minutes old (free when MightPulse has one);
+    Waiting players are fetched up to 50 per call (each player counts as one request).
+  - *Freshness*: background work accepts a MightPulse-side copy up to 30 minutes old (it still counts as a request);
     only the Refresh button asks for live data.
   - *Home job*: KvK scores every 5 minutes only while a KvK battle day runs, every 6 hours otherwise.
   - *Budgets*: a daily cap for background work, a reserve kept for visitors, and the crawler's own budget.
@@ -172,9 +172,12 @@ All under **Admin** (in the top menu for owners). Every setting below lives on i
   details, to fill name search (weekly by default). It can also re-fetch everything stored once it is older than the
   interval, but that is off by default: refresh on view keeps what people open fresh at a fraction of the calls. It works through a queue in MySQL
   (restarts resume), within a per-day and per-minute call budget, at background priority (the visitors' daily reserve is
-  never used). Cost: ~1 call per kingdom, 1 per alliance (which also indexes its ~90 members by name), 1 per board, 1 per
-  50 players for details. One key allows 10,000 calls a day, so "every kingdom" (≈ 2,600 kingdoms, ~300k calls) takes
-  weeks per pass with one key; add keys to the pool to go faster.
+  never used). Cost in requests, as the API bills them: 1 per kingdom, 1 per alliance (which also indexes its ~90 members
+  by name), 1 per board, 1 per player for details, however many players share a call. Limits belong to the Discord account
+  behind the keys: 5,000 requests a day free, 30,000 for Mighty members. "Every kingdom" (≈ 2,600 kingdoms, ~300k requests
+  without player details) takes about 10 days per pass with one Mighty account; player details cost ~90 times more, so limit
+  them to the alliances that matter. A key of another account goes faster; a second key of the same account does not. If the
+  API bills a call differently than its docs say, the owner corrects it under Quota planner (`quota.cost.*`).
 - **Name search**: the players box takes a governor ID or a name; alliances can be found by name or tag. It searches
   everything stored (by visitors or the crawler), through ngram full-text indexes, so any part of a name matches in any
   script.
