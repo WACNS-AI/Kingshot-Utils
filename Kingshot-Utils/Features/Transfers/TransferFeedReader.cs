@@ -52,7 +52,7 @@ public sealed class TransferFeedReader(
             return result with { Status = MightPulseStatus.Unavailable, Value = null, ErrorCode = NoMovesCode };
 
         var moves = await privacy
-            .FilterAsync(TransferRows.From(answer.Transfers), m => Ref(m), PrivacySurface.Feed, ct)
+            .FilterAsync(TransferRows.From(answer.Transfers), m => TransferRows.Ref(m), PrivacySurface.Feed, ct)
             .ConfigureAwait(false);
         var changed = await store
             .SaveGroupAsync(month, group, moves, TransferRows.Utc(answer.UpdatedAt), started, ct)
@@ -66,9 +66,6 @@ public sealed class TransferFeedReader(
         );
         return result;
     }
-
-    private static PlayerRef Ref(TransferMove m) =>
-        new(m.GovernorId.ToString(CultureInfo.InvariantCulture), m.Uid.ToString(CultureInfo.InvariantCulture));
 
     /// <summary>An entry without a month, or a group without a number or a range, cannot be asked for: it is skipped.</summary>
     private static IReadOnlyList<TransferWindow> Windows(TransferIndexDto index) =>

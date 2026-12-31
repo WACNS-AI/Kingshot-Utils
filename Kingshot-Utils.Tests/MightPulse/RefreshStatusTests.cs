@@ -553,7 +553,7 @@ public class RefreshStatusTests
         e.Site.Services.GetRequiredService<IHttpContextAccessor>().HttpContext = new DefaultHttpContext { RequestServices = scope.ServiceProvider };
 
         var load = await e.Site.Services.GetRequiredService<FeedPageLoader>()
-            .LoadAsync(resource, new FeedLoadRules(ApiCallSource.TransfersPage, true, 10, 10), (_, _) => Task.CompletedTask, true, default);
+            .LoadAsync(resource, new FeedLoadRules(ApiCallSource.TransfersPage, true, 10, 10), (_, _) => Task.FromResult(true), true, default);
 
         Assert.Equal(FeedLoadState.Loaded, load.State);
         Assert.Equal("ready", (await e.StatusAsync(resource.Key)).State);

@@ -23,7 +23,8 @@ public sealed record FeedLoad(FeedLoadState State, string? Reason = null, string
 /// <summary>
 /// The only way a page asks a feed's source (kingdom feeds spec §3). The read runs in the visitor lane, one for all who ask for the
 /// same resource at once, and is saved even when the visitor leaves; <c>save</c> runs inside the lane's work, before anyone waiting
-/// goes on. The site cap is counted from the API call log, so a restart does not reset it; the visitor cap is kept in memory.
+/// goes on, and says whether the answer was usable (stored as data or as "not recorded"). The site cap is counted from the API call
+/// log, so a restart does not reset it; the visitor cap is kept in memory. Both are per source, so per feed.
 /// </summary>
 public sealed class FeedPageLoader(
     VisitorFetchLane lane,
@@ -45,13 +46,13 @@ public sealed class FeedPageLoader(
     private readonly SemaphoreSlim _gate = new(1, 1);
 
     private readonly Dictionary<string, Running> _running = new(StringComparer.Ordinal); // by resource key
-    private readonly Dictionary<string, int> _perVisitor = new(StringComparer.Ordinal); // reads started on _day
+    private readonly Dictionary<(string Source, string Visitor), int> _perVisitor = []; // reads started on _day
     private DateTime _day;
 
     public async Task<FeedLoad> LoadAsync(
         MightPulseResource resource,
         FeedLoadRules rules,
-        Func<MightPulseResult<object>, CancellationToken, Task> save,
+        Func<MightPulseResult<object>, CancellationToken, Task<bool>> save,
         bool wait,
         CancellationToken ct
     )
@@ -84,11 +85,12 @@ public sealed class FeedPageLoader(
                     return Refused(reason);
 
                 var visitor = VisitorKey.For(request);
+                // Feed resources are started only here: TryStart would hand back a read someone else queued, whose save never runs.
                 var fetch = lane.TryStart(resource, (x, stop) => ReadAsync(x, resource, save, stop), rules.Source, visitor);
                 if (fetch is null)
                     return Refused("busy");
                 if (visitor is not null)
-                    _perVisitor[visitor] = _perVisitor.GetValueOrDefault(visitor) + 1;
+                    _perVisitor[(rules.Source, visitor)] = _perVisitor.GetValueOrDefault((rules.Source, visitor)) + 1;
                 read = RemoveWhenDoneAsync(resource.Key, fetch);
                 _running.Add(resource.Key, new Running(rules.Source, read));
             }
@@ -132,7 +134,7 @@ public sealed class FeedPageLoader(
         var running = _running.Values.Count(r => r.Source == rules.Source);
         if (await callLog.CallsTodayAsync([rules.Source], ct).ConfigureAwait(false) + running >= rules.MaxPerDay)
             return "site_cap";
-        if (VisitorKey.For(request) is { } visitor && _perVisitor.GetValueOrDefault(visitor) >= rules.MaxPerVisitor)
+        if (VisitorKey.For(request) is { } visitor && _perVisitor.GetValueOrDefault((rules.Source, visitor)) >= rules.MaxPerVisitor)
             return "visitor_cap";
 
         await pool.EnsureLoadedAsync(ct).ConfigureAwait(false);
@@ -140,13 +142,13 @@ public sealed class FeedPageLoader(
     }
 
     /// <summary>
-    /// The lane's work: read, save, then hand the answer to the poller. It holds nothing of the request, which may be long gone. A
-    /// read that throws is a failed result and is saved too; a save that throws makes the whole load a failure.
+    /// The lane's work: read, save, then hand a usable answer to the poller. It holds nothing of the request, which may be long gone.
+    /// A read that throws is a failed result and is saved too; a save that throws or refuses the answer makes the load a failure.
     /// </summary>
     private async Task<MightPulseResult<object>> ReadAsync(
         IMightPulseRefresher refresher,
         MightPulseResource resource,
-        Func<MightPulseResult<object>, CancellationToken, Task> save,
+        Func<MightPulseResult<object>, CancellationToken, Task<bool>> save,
         CancellationToken stop
     )
     {
@@ -161,19 +163,29 @@ public sealed class FeedPageLoader(
             result = new MightPulseResult<object>(MightPulseStatus.Unavailable, ErrorCode: "error", ResourceKey: resource.Key);
         }
 
+        var answered = result.Status is MightPulseStatus.Ok or MightPulseStatus.NotFound;
+        var errorCode = "unusable";
+        var usable = false;
         try
         {
-            await save(result, stop).ConfigureAwait(false);
+            usable = await save(result, stop).ConfigureAwait(false);
         }
         catch (Exception ex) when (!stop.IsCancellationRequested)
         {
             logger?.LogWarning(ex, "Saving {ResourceKey} failed", resource.Key);
-            return new MightPulseResult<object>(MightPulseStatus.Unavailable, ErrorCode: "save_failed", ResourceKey: resource.Key);
+            errorCode = "save_failed";
         }
 
-        if (result.Status is MightPulseStatus.Ok or MightPulseStatus.NotFound)
+        if (answered && usable)
+        {
             client.HandOver(resource.Key, result);
-        return result;
+            return result;
+        }
+
+        if (!answered)
+            return result; // already a failure, with its own reason
+        client.Withdraw(resource.Key);
+        return new MightPulseResult<object>(MightPulseStatus.Unavailable, ErrorCode: errorCode, ResourceKey: resource.Key);
     }
 
     /// <summary>The lane has already dropped the key when its task ends, so a new view after this starts a read of its own.</summary>

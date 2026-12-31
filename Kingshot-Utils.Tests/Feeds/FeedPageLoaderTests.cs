@@ -24,18 +24,18 @@ public sealed class FeedPageLoaderTests : IDisposable
 
     public void Dispose() => _e.Dispose();
 
-    private Task Save(MightPulseResult<object> result, CancellationToken ct)
+    private Task<bool> Save(MightPulseResult<object> result, CancellationToken ct)
     {
         lock (_saved)
             _saved.Add(result);
-        return Task.CompletedTask;
+        return Task.FromResult(true); // "usable", even for a failed result: the loader must not take that on its word
     }
 
     private Task<FeedLoad> LoadAsync(
         FeedTestSite e,
         KingdomTransfersResource? resource = null,
         FeedLoadRules? rules = null,
-        Func<MightPulseResult<object>, CancellationToken, Task>? save = null,
+        Func<MightPulseResult<object>, CancellationToken, Task<bool>>? save = null,
         bool wait = true,
         string ip = "10.0.0.1",
         string? userAgent = null,
@@ -52,7 +52,7 @@ public sealed class FeedPageLoaderTests : IDisposable
     private Task<FeedLoad> Load(
         KingdomTransfersResource? resource = null,
         FeedLoadRules? rules = null,
-        Func<MightPulseResult<object>, CancellationToken, Task>? save = null,
+        Func<MightPulseResult<object>, CancellationToken, Task<bool>>? save = null,
         bool wait = true,
         string ip = "10.0.0.1",
         string? userAgent = null,
@@ -66,7 +66,7 @@ public sealed class FeedPageLoaderTests : IDisposable
     /// </summary>
     private async Task<Task<FeedLoad>> JoinAsync(
         FeedLoadRules? rules = null,
-        Func<MightPulseResult<object>, CancellationToken, Task>? save = null
+        Func<MightPulseResult<object>, CancellationToken, Task<bool>>? save = null
     )
     {
         HttpContext? request = null;
@@ -218,6 +218,19 @@ public sealed class FeedPageLoaderTests : IDisposable
         Assert.Equal(MightPulseStatus.Unavailable, Assert.Single(_saved).Status);
     }
 
+    [Theory]
+    [InlineData(MightPulseStatus.Ok)]
+    [InlineData(MightPulseStatus.NotFound)]
+    public async Task An_answer_save_calls_unusable_is_failed_and_not_handed_over(MightPulseStatus status)
+    {
+        _e.Fake.KingdomTransfers.Result = new(status, status == MightPulseStatus.Ok ? new KingdomTransfersDto { Ok = true } : null);
+
+        var load = await Load(save: (_, _) => Task.FromResult(false));
+
+        Assert.Equal(FeedLoadState.Failed, load.State);
+        Assert.Equal(FetchState.Unavailable, await _e.Get<ResilientMightPulseClient>().StateOfAsync(Resource.Key, default));
+    }
+
     [Fact]
     public async Task A_read_that_throws_is_a_failed_result_that_is_saved()
     {
@@ -231,7 +244,7 @@ public sealed class FeedPageLoaderTests : IDisposable
     [Fact]
     public async Task A_throwing_save_is_a_failure()
     {
-        Task Broken(MightPulseResult<object> r, CancellationToken ct) => throw new InvalidOperationException("no database");
+        Task<bool> Broken(MightPulseResult<object> r, CancellationToken ct) => throw new InvalidOperationException("no database");
 
         Assert.Equal(FeedLoadState.Failed, (await Load(save: Broken)).State);
 
@@ -281,10 +294,11 @@ public sealed class FeedPageLoaderTests : IDisposable
         var one = Rules with { MaxPerDay = 1 };
         var saving = FeedTestSite.Gate();
         var held = FeedTestSite.Gate();
-        async Task Slow(MightPulseResult<object> r, CancellationToken ct)
+        async Task<bool> Slow(MightPulseResult<object> r, CancellationToken ct)
         {
             saving.TrySetResult();
             await held.Task;
+            return true;
         }
 
         var first = Load(rules: one, save: Slow);
@@ -338,6 +352,19 @@ public sealed class FeedPageLoaderTests : IDisposable
         Assert.Equal(FeedLoadState.Loaded, (await Load(Other, one, ip: "10.0.0.2")).State);
         Assert.Equal("visitor_cap", (await Load(rules: one, ip: "10.0.0.2")).Reason);
         Assert.Equal("visitor_cap", (await Load(Other, one)).Reason);
+    }
+
+    [Fact]
+    public async Task Each_feed_has_its_own_cap_per_visitor()
+    {
+        var one = Rules with { MaxPerVisitor = 1 };
+        Assert.Equal(FeedLoadState.Loaded, (await Load(rules: one)).State);
+        Assert.Equal("visitor_cap", (await Load(Other, one)).Reason);
+
+        var otherFeed = await Load(Other, one with { Source = "appointments-page" });
+
+        Assert.Equal(FeedLoadState.Loaded, otherFeed.State);
+        Assert.Equal("visitor_cap", (await Load(rules: one with { Source = "appointments-page" })).Reason);
     }
 
     [Fact]

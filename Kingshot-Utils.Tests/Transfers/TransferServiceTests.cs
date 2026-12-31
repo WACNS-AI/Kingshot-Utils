@@ -4,6 +4,7 @@ using Kingshot_Utils.Features.SitePages;
 using Kingshot_Utils.Features.Transfers;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
+using Kingshot_Utils.MightPulse.Storage;
 using Kingshot_Utils.Tests.Feeds;
 using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
@@ -134,7 +135,7 @@ public sealed class TransferServiceTests : IDisposable
         Assert.Equal(1505, Assert.Single(vm.In).OtherKid);
         Assert.Equal(Now, vm.ReadUtc);
         Assert.False(vm.Final);
-        Assert.Equal(0, _e.Fake.TotalCalls);
+        Assert.Equal(0, Calls); // the page's own call: the job, a hosted service, wakes when the clock moves
     }
 
     [Fact]
@@ -204,7 +205,8 @@ public sealed class TransferServiceTests : IDisposable
         await SeedLiveAsync();
         _e.Fake.KingdomTransfers.Returns(MightPulseStatus.Unavailable);
 
-        Assert.Equal(FeedLoadState.Failed, (await Kingdom())!.Load!.State);
+        var first = await Kingdom();
+        Assert.Equal((FeedLoadState.Failed, TransferLoadOutcome.Failed), (first!.Load!.State, first.Outcome));
         Later(TimeSpan.FromMinutes(9));
         var waiting = await Kingdom();
         Assert.Equal((TransferLoadOutcome.Failed, 1), (waiting!.Outcome, Calls));
@@ -306,19 +308,21 @@ public sealed class TransferServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task An_answer_without_its_lists_keeps_the_stored_moves()
+    public async Task An_answer_without_its_lists_is_a_failure_that_keeps_the_stored_moves()
     {
         await SeedLiveAsync();
         await Kingdom();
         Later(TimeSpan.FromHours(2));
         _e.Fake.KingdomTransfers.Returns(new KingdomTransfersDto { Ok = true, Totals = new TransferTotalsDto { In = 1, Out = 1 } });
 
-        await Kingdom();
         var vm = await Kingdom();
 
-        Assert.Equal(TransferLoadOutcome.Failed, vm!.Outcome);
+        Assert.Equal((FeedLoadState.Failed, TransferLoadOutcome.Failed), (vm!.Load!.State, vm.Outcome));
         Assert.Single(vm.In);
         Assert.Single(vm.Out);
+        Assert.True(await Eventually.UntilAsync(() => _e.Lane.PendingCount == 0));
+        var key = new KingdomTransfersResource(Kid, Month).Key;
+        Assert.Equal(FetchState.Unavailable, await _e.Get<ResilientMightPulseClient>().StateOfAsync(key, default));
     }
 
     [Fact]

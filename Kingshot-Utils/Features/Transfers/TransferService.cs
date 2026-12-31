@@ -57,11 +57,11 @@ public sealed class TransferService(
             // A read counts from when it started, as the job's do.
             var save = Save(store, privacy, window.Month, kid, time.GetUtcNow().UtcDateTime);
             load = await loader.LoadAsync(new KingdomTransfersResource(kid, window.Month), rules, save, wait, ct);
-            if (load.State == FeedLoadState.Loaded)
+            if (load.State is FeedLoadState.Loaded or FeedLoadState.Failed)
                 coverage = await store.CoverageAsync(window.Month, kid, ct);
         }
 
-        var moves = await privacy.FilterAsync(await store.MovesOfAsync(window.Month, kid, ct), m => Ref(m), PrivacySurface.Feed, ct);
+        var moves = await privacy.FilterAsync(await store.MovesOfAsync(window.Month, kid, ct), m => TransferRows.Ref(m), PrivacySurface.Feed, ct);
         IReadOnlyList<TransferMoveVm> arrivals = [.. moves.Where(m => m.ToKid == kid).Select(m => Vm(m, m.FromKid))];
         IReadOnlyList<TransferMoveVm> departures = [.. moves.Where(m => m.FromKid == kid).Select(m => Vm(m, m.ToKid))];
         return new KingdomTransfersVm(
@@ -123,9 +123,10 @@ public sealed class TransferService(
 
     /// <summary>
     /// What becomes of a load's answer. It runs after the request may be gone, so it is static and holds singletons only. A refusal
-    /// that is soon over spent no request and stores nothing: the next view asks again.
+    /// that is soon over spent no request and stores nothing: the next view asks again. True when the answer was stored, as moves or
+    /// as "not recorded".
     /// </summary>
-    private static Func<MightPulseResult<object>, CancellationToken, Task> Save(
+    private static Func<MightPulseResult<object>, CancellationToken, Task<bool>> Save(
         TransferStore store,
         IPlayerPrivacy privacy,
         string month,
@@ -135,29 +136,27 @@ public sealed class TransferService(
         async (result, ct) =>
         {
             if (ResilientMightPulseClient.CanRetrySoon(result))
-                return;
+                return false;
             // A list that is missing although players moved is no answer: saving it would delete the stored moves.
             if (result is { Status: MightPulseStatus.Ok, Value: KingdomTransfersDto answer } && !Lacks(answer))
             {
                 var moves = await privacy.FilterAsync(
                     TransferRows.From((answer.In ?? []).Concat(answer.Out ?? [])),
-                    m => Ref(m),
+                    m => TransferRows.Ref(m),
                     PrivacySurface.Feed,
                     ct
                 );
                 await store.SaveKingdomAsync(month, kid, moves, TransferRows.Utc(answer.UpdatedAt), started, ct);
-                return;
+                return true;
             }
 
             var outcome = result.Status == MightPulseStatus.NotFound ? TransferLoadOutcome.NotFound : TransferLoadOutcome.Failed;
             await store.SaveLoadResultAsync(month, kid, outcome, started, ct);
+            return outcome == TransferLoadOutcome.NotFound;
         };
 
     private static bool Lacks(KingdomTransfersDto answer) =>
         answer.In is null && answer.Totals?.In != 0 || answer.Out is null && answer.Totals?.Out != 0;
-
-    private static PlayerRef Ref(TransferMove m) =>
-        new(m.GovernorId.ToString(CultureInfo.InvariantCulture), m.Uid.ToString(CultureInfo.InvariantCulture));
 
     private static TransferMoveVm Vm(TransferMove m, int other) =>
         new(m.GovernorId.ToString(CultureInfo.InvariantCulture), m.Name, m.Tag, m.Power, m.TownCenter, other, m.SeenUtc);

@@ -285,6 +285,16 @@ public sealed class ResilientMightPulseClient(
         _ = Task.Delay(HandOffTtl, time).ContinueWith(_ => cache.Remove(HandOffKey(key)), TaskScheduler.Default);
     }
 
+    /// <summary>
+    /// Takes back what a fetch left in memory for <paramref name="key"/> (the hand-over, a remembered "not found"), for an answer
+    /// that turned out unusable: <see cref="StateOfAsync"/> then reports it as unavailable.
+    /// </summary>
+    public void Withdraw(string key)
+    {
+        cache.Remove(HandOffKey(key));
+        cache.Remove(NegativeKey(key));
+    }
+
     private static MightPulseResult<object> Box<T>(MightPulseResult<T> r) =>
         new(r.Status, r.Value, r.IsStale, r.AgeSeconds, r.RetryAfter, r.ErrorCode, r.ResourceKey, r.DataTime, r.UpdateQueued, r.FreeCall);
 

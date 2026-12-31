@@ -1,3 +1,5 @@
+using System.Globalization;
+using Kingshot_Utils.Features.Privacy;
 using Kingshot_Utils.MightPulse.Dtos;
 
 namespace Kingshot_Utils.Features.Transfers;
@@ -36,6 +38,10 @@ public static class TransferRows
 
         return [.. moves.Values];
     }
+
+    /// <summary>The player a move is about, as the privacy check asks for it.</summary>
+    public static PlayerRef Ref(TransferMove m) =>
+        new(m.GovernorId.ToString(CultureInfo.InvariantCulture), m.Uid.ToString(CultureInfo.InvariantCulture));
 
     /// <summary>The API's Unix seconds as UTC; null when there is no usable time.</summary>
     public static DateTime? Utc(double? unixSeconds) =>
