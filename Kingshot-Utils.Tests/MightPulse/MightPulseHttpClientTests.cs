@@ -119,6 +119,22 @@ public class MightPulseHttpClientTests
         Assert.True(second.FreeCall);
     }
 
+    [Theory]
+    [InlineData("queued", true)]
+    [InlineData("running", true)]
+    [InlineData("cooldown", false)] // updated too recently: this copy is the answer
+    [InlineData("skipped", false)]
+    [InlineData("failed", false)]
+    [InlineData("expired", false)]
+    public async Task An_older_copy_counts_as_updating_only_while_an_update_is_on_its_way(string refresh, bool queued)
+    {
+        var (c, h) = Create();
+        h.Enqueue(HttpStatusCode.OK, $$"""{"ok":true,"fresh":false,"refresh":"{{refresh}}"}""");
+        var r = await c.GetAllianceAsync(5, "AbC");
+        Assert.True(r.IsStale);
+        Assert.Equal(queued, r.UpdateQueued);
+    }
+
     [Fact]
     public async Task Without_force_fresh_no_max_age_is_sent()
     {

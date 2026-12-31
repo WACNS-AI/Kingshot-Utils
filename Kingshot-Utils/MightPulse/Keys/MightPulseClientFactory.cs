@@ -18,7 +18,7 @@ public sealed class MightPulseClientFactory(IHttpClientFactory httpFactory, IOpt
     public IMightPulseClient ForLease(ApiKeyLease lease, int? maxAgeSeconds, int? waitSeconds = null)
     {
         var client = new MightPulseHttpClient(httpFactory.CreateClient(HttpClientName), options, lease.Secret, maxAgeSeconds, waitSeconds);
-        client.RateLimitObserved += lease.Governor.Observe;
+        client.RateLimitObserved += s => lease.Governor.Observe(s, lease.ReservationId);
         return client;
     }
 }

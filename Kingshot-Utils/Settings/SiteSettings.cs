@@ -358,7 +358,7 @@ public sealed record SiteSettings
     public int CrawlerParallelism { get; init; } = 4;
 
     /// <summary>Kingdoms per page when the crawler reads the whole kingdom list ("every kingdom" scope). MightPulse
-    /// refuses sizes it does not allow (422); 24 is the size the site's own kingdom pages use.</summary>
+    /// refuses sizes it does not allow (at most 96); 24 is the size the site's own kingdom pages use.</summary>
     public int CrawlerKingdomPageSize { get; init; } = 24;
 
     /// <summary>How many alliances of each kingdom's alliance-power board are crawled (the board holds at most 100).</summary>
@@ -367,18 +367,19 @@ public sealed record SiteSettings
     /// <summary>Also keep each kingdom's top-players board (fetched separately only when the kingdom answer lacks it).</summary>
     public bool CrawlerTopPlayers { get; init; } = true;
 
-    /// <summary>Also fetch full details (heroes, gear) of every alliance member, 50 per call.</summary>
+    /// <summary>Also fetch full details (heroes, gear) of every alliance member, up to 50 per call. MightPulse bills one request per member.</summary>
     public bool CrawlerPlayerDetails { get; init; } = false;
 
     /// <summary>
-    /// With <see cref="CrawlerPlayerDetails"/>: fetch each alliance with every member's full details in one request
-    /// (include=members_full) instead of the roster plus one request per 50 members.
+    /// With <see cref="CrawlerPlayerDetails"/>: fetch each alliance with every member's full details in one call
+    /// (include=members_full) instead of the roster plus lists of players. Used only while <c>quota.cost.alliancefull</c> says that call
+    /// is billed as one request: billed per member it saves nothing and uses up the account's minute.
     /// </summary>
     public bool CrawlerAllianceMembersFull { get; init; } = true;
 
     /// <summary>
     /// With <see cref="CrawlerPlayerDetails"/>: also fetch players on the kingdom's player boards who are in no alliance
-    /// (an alliance's roster never reaches them), 50 to a request.
+    /// (an alliance's roster never reaches them), up to 50 to a call.
     /// </summary>
     public bool CrawlerUnaffiliatedPlayers { get; init; } = true;
 

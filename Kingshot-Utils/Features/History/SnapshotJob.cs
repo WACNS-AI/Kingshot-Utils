@@ -10,8 +10,9 @@ namespace Kingshot_Utils.Features.History;
 /// today: the home alliance, watched alliances, then watched players and members who left the home or a watched alliance
 /// within <see cref="SiteSettings.DepartedTrackDays"/>, in batches of <see cref="PlayerBatch.MaxIds"/>. Anything already
 /// recorded today (passively, from a visitor's lookup) is skipped, and so is anything already tried today, so a tick
-/// that stops at the background budget resumes where it left off. A finished day is remembered in <c>crawl_state</c>, then
-/// history older than <see cref="SiteSettings.SnapshotRetentionDays"/> is pruned (0 keeps it).
+/// that stops at the background budget resumes where it left off, and what no key could take right now (this minute's requests are
+/// used up, or the keys are resting after failures) is asked for again on the next tick. A finished day is remembered in
+/// <c>crawl_state</c>, then history older than <see cref="SiteSettings.SnapshotRetentionDays"/> is pruned (0 keeps it).
 /// </summary>
 public sealed class SnapshotJob(
     IMightPulseRefresher refresher,
@@ -124,15 +125,8 @@ public sealed class SnapshotJob(
                 continue;
             if (await BudgetUsedUpAsync(s, ct).ConfigureAwait(false))
                 return;
-            _tried.Add(resource.Key);
-            try
-            {
-                await refresher.RefreshAsync(resource, CallPriority.Background, null, ct).ConfigureAwait(false);
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                logger?.LogWarning(ex, "Snapshot of {ResourceKey} failed", resource.Key);
-            }
+            if (!await ReadAsync(resource, ct).ConfigureAwait(false))
+                return; // nothing more can be fetched right now: the next tick goes on from here
 
             if (aid is null && followDeparted && await history.AidOfAsync(kid, tag, ct).ConfigureAwait(false) is { } fetched)
                 trackedAids.Add(fetched);
@@ -178,6 +172,7 @@ public sealed class SnapshotJob(
                 due.Add(id);
         }
 
+        var waiting = false;
         foreach (var chunk in due.Chunk(PlayerBatch.MaxIds))
         {
             ct.ThrowIfCancellationRequested();
@@ -187,7 +182,14 @@ public sealed class SnapshotJob(
                 _tried.Add("player:" + id);
             try
             {
-                await PlayerBatch.RefreshAsync(refresher, store, chunk, now, ct).ConfigureAwait(false);
+                var sent = await PlayerBatch.RefreshAsync(refresher, store, chunk, now, ct, logger).ConfigureAwait(false);
+                if (sent.NotSent.Count > 0)
+                {
+                    foreach (var id in sent.NotSent)
+                        _tried.Remove("player:" + id);
+                    waiting = true;
+                    break; // the other lists would most likely fare the same
+                }
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -217,17 +219,15 @@ public sealed class SnapshotJob(
                 continue;
             if (await BudgetUsedUpAsync(s, ct).ConfigureAwait(false))
                 return;
-            _tried.Add(resource.Key);
-            try
+            if (!await ReadAsync(resource, ct).ConfigureAwait(false))
             {
-                await refresher.RefreshAsync(resource, CallPriority.Background, null, ct).ConfigureAwait(false);
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                logger?.LogWarning(ex, "Snapshot of {ResourceKey} failed", resource.Key);
+                waiting = true;
+                break;
             }
         }
 
+        if (waiting)
+            return; // the day is not finished: the next tick asks for what is left
         await ScanKingdomAlertsAsync(today, ct).ConfigureAwait(false);
         await history.SetLastJobDayAsync(today, now, ct).ConfigureAwait(false);
         if (s.SnapshotRetentionDays > 0)
@@ -246,6 +246,28 @@ public sealed class SnapshotJob(
             var prunedEvents = await changes.PruneAsync(today.AddDays(-keep), 5000, ct).ConfigureAwait(false);
             if (prunedEvents > 0)
                 logger?.LogInformation("Pruned {Rows} change events older than {Days} days", prunedEvents, keep);
+        }
+    }
+
+    /// <summary>
+    /// Reads one resource and marks it tried for today. False when this minute's requests are used up or every key is resting after
+    /// failures: nothing was read, and it stays to be asked for on the next tick.
+    /// </summary>
+    private async Task<bool> ReadAsync(MightPulseResource resource, CancellationToken ct)
+    {
+        _tried.Add(resource.Key);
+        try
+        {
+            var result = await refresher.RefreshAsync(resource, CallPriority.Background, null, ct).ConfigureAwait(false);
+            if (!ResilientMightPulseClient.CanRetrySoon(result))
+                return true;
+            _tried.Remove(resource.Key);
+            return false;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger?.LogWarning(ex, "Snapshot of {ResourceKey} failed", resource.Key);
+            return true;
         }
     }
 

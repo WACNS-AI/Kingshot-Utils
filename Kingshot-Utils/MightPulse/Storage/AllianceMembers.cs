@@ -7,7 +7,7 @@ namespace Kingshot_Utils.MightPulse.Storage;
 /// <summary>
 /// Stores a members_full answer (<see cref="AllianceMembersResource"/>) the way pages read it: the alliance's roster copy
 /// (<c>alliance:{kid}:{tag}</c>, in the light roster shape) and one full copy per member (<c>player:governor:{id}</c>).
-/// The whole alliance costs one request instead of one for the roster plus one per 50 members.
+/// One call for the whole alliance; MightPulse bills it one request per member and the rest of the account's minute.
 /// </summary>
 public static class AllianceMembers
 {

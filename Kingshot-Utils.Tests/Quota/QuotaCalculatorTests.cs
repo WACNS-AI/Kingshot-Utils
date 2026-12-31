@@ -325,14 +325,27 @@ public class QuotaCalculatorTests
     [Fact]
     public void The_crawler_consumer_scales_with_the_keys_or_uses_its_own_daily_cap()
     {
-        var site = new SiteSettings { CrawlerEnabled = true, CrawlerAutoScale = true, CrawlerMaxCallsPerDay = 1_234 };
+        var site = new SiteSettings { CrawlerEnabled = true, CrawlerAutoScale = true, CrawlerMaxCallsPerDay = 1_234, CrawlerPlayerDetails = true };
         var crawler = new Kingshot_Utils.Crawler.CrawlerQuotaConsumer();
         var auto = Plan([crawler], Facts(background: 8_000), site).Consumers[0];
-        Assert.Equal(8_000, auto.Normal.Lines.Sum(l => l.Line.CallsPerDay), 6);
+        Assert.Equal(8_000, auto.Normal.Charged, 6); // the budget is in billed requests: a list of players takes 50 of them
+        Assert.True(auto.Normal.Lines.Sum(l => l.Line.CallsPerDay) < 8_000);
         Assert.All(auto.Normal.Lines, l => Assert.True(l.Line.FillsRemaining));
         var capped = Plan([crawler], Facts(background: 8_000), site with { CrawlerAutoScale = false }).Consumers[0];
-        Assert.Equal(1_234, capped.Normal.Lines.Sum(l => l.Line.CallsPerDay), 6);
+        Assert.Equal(1_234, capped.Normal.Charged, 6);
         Assert.All(capped.Normal.Lines, l => Assert.False(l.Line.FillsRemaining));
+    }
+
+    [Fact]
+    public void Without_history_the_crawler_plans_player_lists_only_when_it_fetches_players()
+    {
+        var crawler = new Kingshot_Utils.Crawler.CrawlerQuotaConsumer();
+        string?[] Kinds(SiteSettings site) => [.. Plan([crawler], Facts(background: 8_000), site).Consumers[0].Normal.Lines.Select(l => l.Line.CostKind)];
+
+        Assert.DoesNotContain("players", Kinds(new SiteSettings { CrawlerEnabled = true })); // the shipped settings: player boards, no details
+        var withDetails = Kinds(new SiteSettings { CrawlerEnabled = true, CrawlerPlayerDetails = true, CrawlerTopPlayers = false });
+        Assert.Contains("players", withDetails);
+        Assert.DoesNotContain("player", withDetails); // never one at a time
     }
 
     [Fact]

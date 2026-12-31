@@ -61,6 +61,16 @@ public class CrawlerCapacityTests
     }
 
     [Fact]
+    public void Lists_of_players_are_short_enough_for_the_smallest_account()
+    {
+        var free = Key(1, Quota(60, 5_000, 1_000), accountGroup: "a");
+        var mighty = Key(2, Quota(360, 30_000, 20_000), accountGroup: "b");
+        Assert.Equal(7, CrawlerCapacity.From([free, mighty], S, Now).PlayersPerCall); // a quarter of 30 a minute
+        Assert.Equal(45, CrawlerCapacity.From([mighty], S, Now).PlayersPerCall);
+        Assert.Equal(50, CrawlerCapacity.From([mighty], S with { CrawlerKeySharePercent = 80 }, Now).PlayersPerCall);
+    }
+
+    [Fact]
     public void A_key_that_has_not_answered_yet_counts_as_a_free_plan_key()
     {
         var c = CrawlerCapacity.From([Key(1)], S, Now);

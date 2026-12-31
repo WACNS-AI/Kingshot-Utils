@@ -21,6 +21,12 @@ public abstract record MightPulseResource
     /// </summary>
     public virtual bool Transient => false;
 
+    /// <summary>
+    /// Whether asking again for an update that was on its way is free (once, within 10 minutes). Only players and alliances are
+    /// updated on request; an alliance with all its members is too, but that call is always charged in full.
+    /// </summary>
+    public virtual bool HasFreeFollowUp => false;
+
     /// <summary>The key prefix, stored in the <c>kind</c> column.</summary>
     public string Kind => Key.Split(':', 2)[0];
 
@@ -108,21 +114,28 @@ public abstract record MightPulseResource
 public sealed record PlayerResource(string Id, PlayerIdType IdType) : MightPulseResource
 {
     public override string Key => $"player:{(IdType == PlayerIdType.Uid ? "uid" : "governor")}:{Id}";
+
+    public override bool HasFreeFollowUp => true;
 }
 
 public sealed record PlayersBatchResource(IReadOnlyList<string> Ids) : MightPulseResource
 {
     public override string Key => "players:" + string.Join(',', Ids.Order(StringComparer.Ordinal));
+
+    public override bool HasFreeFollowUp => true;
 }
 
 public sealed record AllianceResource(int Kid, string Tag) : MightPulseResource
 {
     public override string Key => $"alliance:{Kid.ToString(CultureInfo.InvariantCulture)}:{Tag}";
+
+    public override bool HasFreeFollowUp => true;
 }
 
 /// <summary>
-/// An alliance with every member's full details in one request (include=info,members_full). Transient: the crawler
-/// stores it as the alliance's roster copy plus one copy per player (<see cref="AllianceMembers"/>).
+/// An alliance with every member's full details in one call (include=info,members_full). Transient: the crawler
+/// stores it as the alliance's roster copy plus one copy per player (<see cref="AllianceMembers"/>). MightPulse charges one request
+/// per member and the rest of the account's minute.
 /// </summary>
 public sealed record AllianceMembersResource(int Kid, string Tag) : MightPulseResource
 {
@@ -165,7 +178,9 @@ public sealed record KvkMatchupsResource : MightPulseResource
 public sealed record KingdomsPageResource(int Page, int Size) : MightPulseResource
 {
     public const int MaxPage = 10_000;
-    public const int MaxSize = 100;
+
+    /// <summary>The largest page the API gives.</summary>
+    public const int MaxSize = 96;
 
     public override string Key => $"kingdoms:{Page.ToString(CultureInfo.InvariantCulture)}:{Size.ToString(CultureInfo.InvariantCulture)}";
 }

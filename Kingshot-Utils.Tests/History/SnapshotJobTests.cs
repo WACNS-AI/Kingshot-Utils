@@ -29,10 +29,40 @@ public class SnapshotJobTests : IClassFixture<SiteFactory>
     {
         public List<MightPulseResource> Asked { get; } = [];
 
+        /// <summary>How many more players the keys have room for this minute; a longer list is refused without a call.</summary>
+        public int PlayerRoom { get; set; } = int.MaxValue;
+
+        /// <summary>Refuses everything with this code, as the client does without a key, at the daily reserve or in cached-only mode.</summary>
+        public string? RefuseAll { get; set; }
+
+        /// <summary>The next list that has room fails with an exception, as when its answer cannot be saved.</summary>
+        public bool FailNextList { get; set; }
+
+        /// <summary>The kind of resource there is no request left for this minute.</summary>
+        public Type? NoRoomFor { get; set; }
+
         public Task<MightPulseResult<object>> FetchMissAsync(MightPulseResource r, CancellationToken ct) => throw new NotSupportedException();
 
         public async Task<MightPulseResult<object>> RefreshAsync(MightPulseResource r, CallPriority p, long? userId, CancellationToken ct)
         {
+            if (RefuseAll is { } code)
+                return new MightPulseResult<object>(
+                    code == "circuit_open" ? MightPulseStatus.Unavailable : MightPulseStatus.QuotaExhausted,
+                    ErrorCode: code
+                );
+            if (r.GetType() == NoRoomFor)
+                return new MightPulseResult<object>(MightPulseStatus.QuotaExhausted, ErrorCode: "no_room");
+            if (r is PlayersBatchResource batch)
+            {
+                if (batch.Ids.Count > PlayerRoom)
+                    return new MightPulseResult<object>(MightPulseStatus.QuotaExhausted, ErrorCode: "no_room");
+                PlayerRoom -= batch.Ids.Count;
+                if (FailNextList)
+                {
+                    FailNextList = false;
+                    throw new InvalidOperationException("The answer could not be saved.");
+                }
+            }
             Asked.Add(r);
             await db.ExecuteAsync(
                 "INSERT INTO api_calls (utc, source, kind, resource_key, status) VALUES (UTC_TIMESTAMP(6), @source, 'x', @key, 'NotFound')",
@@ -47,6 +77,7 @@ public class SnapshotJobTests : IClassFixture<SiteFactory>
     private const long HomeAid = 100;
 
     private readonly IMySqlDb _db;
+    private readonly ISettings _catalog;
     private readonly FakeSettings _settings = new()
     {
         Current = new SiteSettings { HomeKingdomId = 1241, HomeAllianceTag = "NAM" },
@@ -57,6 +88,7 @@ public class SnapshotJobTests : IClassFixture<SiteFactory>
     public SnapshotJobTests(SiteFactory f)
     {
         _db = f.Services.GetRequiredService<IMySqlDb>();
+        _catalog = f.Services.GetRequiredService<ISettings>();
         foreach (var t in SnapshotRecorderTests.Tables.Append("watchlist").Append("api_calls").Append("stored_resources"))
             _db.ExecuteAsync($"DELETE FROM {t}").GetAwaiter().GetResult();
         _db.ExecuteAsync("DELETE FROM crawl_state WHERE name LIKE 'snapshot.%'").GetAwaiter().GetResult();
@@ -128,6 +160,105 @@ public class SnapshotJobTests : IClassFixture<SiteFactory>
         await _job.RunOnceAsync(Nov14At3, default);
 
         Assert.Equal(["70"], BatchIds);
+    }
+
+    [Fact]
+    public async Task Players_no_key_has_room_for_go_out_in_smaller_lists_and_the_rest_on_the_next_tick()
+    {
+        var watchlist = new WatchlistStore(_db, TimeProvider.System);
+        for (var id = 71; id <= 80; id++)
+            await watchlist.AddPlayerAsync(id, null, null);
+        _settings.Current = _settings.Current with { HomeAllianceTag = null };
+
+        _refresher.PlayerRoom = 6;
+        await _job.RunOnceAsync(Nov14At3, default);
+        Assert.Equal(6, BatchIds.Count());
+        Assert.Null(await new HistoryStore(_db).LastJobDayAsync(default)); // four players are still missing
+
+        _refresher.PlayerRoom = 60;
+        await _job.RunOnceAsync(Nov14At3.AddMinutes(1), default);
+        Assert.Equal(Enumerable.Range(71, 10).Select(i => i.ToString(System.Globalization.CultureInfo.InvariantCulture)), BatchIds.Order());
+        Assert.Equal(new DateOnly(2026, 11, 14), await new HistoryStore(_db).LastJobDayAsync(default));
+    }
+
+    [Fact]
+    public async Task An_alliance_or_kingdom_with_no_request_left_this_minute_is_asked_for_on_the_next_tick()
+    {
+        var job = new SnapshotJob(
+            _refresher,
+            new StoredResourceStore(_db),
+            new HistoryStore(_db),
+            new WatchlistStore(_db, TimeProvider.System),
+            _settings,
+            new FakeTimeProvider(Nov14At3),
+            catalog: _catalog,
+            targets: new Kingshot_Utils.Features.Intel.Targets.TargetStore(_db, new FakeTimeProvider(Nov14At3))
+        );
+
+        _refresher.NoRoomFor = typeof(AllianceResource);
+        await job.RunOnceAsync(Nov14At3, default);
+        Assert.Empty(_refresher.Asked);
+
+        _refresher.NoRoomFor = typeof(KingdomResource);
+        await job.RunOnceAsync(Nov14At3.AddMinutes(1), default);
+        Assert.Equal(["alliance:1241:NAM"], _refresher.Asked.Select(r => r.Key));
+        Assert.Null(await new HistoryStore(_db).LastJobDayAsync(default));
+
+        _refresher.NoRoomFor = null;
+        await job.RunOnceAsync(Nov14At3.AddMinutes(2), default);
+        Assert.Equal(["alliance:1241:NAM", "kingdom:1241"], _refresher.Asked.Select(r => r.Key));
+        Assert.Equal(new DateOnly(2026, 11, 14), await new HistoryStore(_db).LastJobDayAsync(default));
+    }
+
+    [Fact]
+    public async Task Players_after_a_list_that_failed_are_still_asked_for_the_same_day()
+    {
+        var watchlist = new WatchlistStore(_db, TimeProvider.System);
+        for (var id = 71; id <= 80; id++)
+            await watchlist.AddPlayerAsync(id, null, null);
+        _settings.Current = _settings.Current with { HomeAllianceTag = null };
+
+        _refresher.PlayerRoom = 6; // two lists of five
+        _refresher.FailNextList = true;
+        await _job.RunOnceAsync(Nov14At3, default);
+        Assert.Null(await new HistoryStore(_db).LastJobDayAsync(default));
+
+        _refresher.PlayerRoom = 60;
+        await _job.RunOnceAsync(Nov14At3.AddMinutes(1), default);
+        Assert.Equal(5, BatchIds.Count()); // the failed list was paid for and is not sent again
+        Assert.Equal(new DateOnly(2026, 11, 14), await new HistoryStore(_db).LastJobDayAsync(default));
+    }
+
+    [Theory]
+    [InlineData("NAM")]
+    [InlineData(null)]
+    public async Task A_short_pause_of_the_api_does_not_end_the_day(string? homeAlliance)
+    {
+        await new WatchlistStore(_db, TimeProvider.System).AddPlayerAsync(70, null, null);
+        await new WatchlistStore(_db, TimeProvider.System).AddPlayerAsync(71, null, null);
+        _settings.Current = _settings.Current with { HomeAllianceTag = homeAlliance };
+
+        _refresher.RefuseAll = "circuit_open"; // every key rests for two minutes after five failures in a row
+        await _job.RunOnceAsync(Nov14At3, default);
+        Assert.Null(await new HistoryStore(_db).LastJobDayAsync(default));
+
+        _refresher.RefuseAll = null;
+        await _job.RunOnceAsync(Nov14At3.AddMinutes(2), default);
+        Assert.Equal(["70", "71"], BatchIds.Order());
+        Assert.Equal(new DateOnly(2026, 11, 14), await new HistoryStore(_db).LastJobDayAsync(default));
+    }
+
+    [Theory]
+    [InlineData("cached_only")]
+    [InlineData("no_key")]
+    public async Task A_day_with_no_calls_allowed_at_all_is_finished_not_retried_every_minute(string code)
+    {
+        await new WatchlistStore(_db, TimeProvider.System).AddPlayerAsync(70, null, null);
+        await new WatchlistStore(_db, TimeProvider.System).AddPlayerAsync(71, null, null);
+        _refresher.RefuseAll = code;
+
+        await _job.RunOnceAsync(Nov14At3, default);
+        Assert.Equal(new DateOnly(2026, 11, 14), await new HistoryStore(_db).LastJobDayAsync(default));
     }
 
     [Fact]

@@ -524,4 +524,93 @@ public class ApiKeyPoolTests
         pool.Abort(first);
         if (second is not null) pool.Abort(second);
     }
+
+    [Fact]
+    public async Task A_follow_up_of_a_queued_update_needs_no_room_for_the_whole_batch()
+    {
+        _store.Add(1);
+        using var pool = Pool();
+        var batch = new RequestCost(50);
+        var first = await pool.AcquireAsync("players:1,2", CallPriority.Background, 0, default, cost: batch);
+        Assert.NotNull(first);
+        Assert.Null(await pool.AcquireAsync("players:3,4", CallPriority.Background, 0, default, cost: batch)); // 100 of 60 a minute
+        pool.Report(first, MightPulseStatus.Ok, null, "players:1,2", updateQueued: true);
+
+        var followUp = await pool.AcquireAsync("players:1,2", CallPriority.Background, 0, default, cost: batch); // free at the API
+        Assert.NotNull(followUp);
+        pool.Report(followUp, MightPulseStatus.Ok, null, "players:1,2", freeCall: true);
+        Assert.Null(await pool.AcquireAsync("players:1,2", CallPriority.Background, 0, default, cost: batch)); // only the one after the update is free
+    }
+
+    [Fact]
+    public async Task A_background_batch_goes_to_an_account_that_can_pay_for_it_above_the_reserve()
+    {
+        _store.Add(1, accountGroup: "a").Add(2, accountGroup: "b");
+        using var pool = Pool();
+        await pool.ReloadAsync();
+        var reset = _time.GetUtcNow().AddHours(5);
+        pool.LeaseOf(1)!.Governor.Observe(new(60, 60, _time.GetUtcNow().AddMinutes(1), 5000, 3_020, reset));
+        pool.LeaseOf(2)!.Governor.Observe(new(60, 60, _time.GetUtcNow().AddMinutes(1), 5000, 3_010, reset));
+        Assert.Null(await pool.AcquireAsync("players:2", CallPriority.Background, 3_000, default, cost: new RequestCost(50)));
+
+        // Key 2 answered this list before, so it is asked first; it cannot pay for the list, and that must not end the search.
+        pool.LeaseOf(1)!.Governor.Block(TimeSpan.FromSeconds(1));
+        Assert.Equal(2, (await pool.AcquireAsync("players:3", CallPriority.Background, 3_000, default))?.KeyId);
+        _time.Advance(TimeSpan.FromSeconds(1));
+        Assert.Equal(1, (await pool.AcquireAsync("players:3", CallPriority.Background, 3_000, default, cost: new RequestCost(15)))?.KeyId);
+    }
+
+    [Fact]
+    public async Task A_free_second_look_waits_for_the_account_that_owes_it()
+    {
+        _store.Add(1, accountGroup: "a").Add(2, accountGroup: "b");
+        using var pool = Pool();
+        var list = new RequestCost(12);
+        var first = await pool.AcquireAsync("players:1,2", CallPriority.Background, 0, default, cost: list);
+        pool.Report(first!, MightPulseStatus.Ok, null, "players:1,2", updateQueued: true);
+        pool.LeaseOf(first!.KeyId)!.Governor.Block(TimeSpan.FromSeconds(10));
+
+        Assert.Null(await pool.AcquireAsync("players:1,2", CallPriority.Background, 0, default, cost: list)); // the other account would charge 12
+        Assert.True(pool.OnlyWaitsForTheMinute("players:1,2", CallPriority.Background, 0));
+        _time.Advance(TimeSpan.FromSeconds(10));
+        Assert.Equal(first.KeyId, (await pool.AcquireAsync("players:1,2", CallPriority.Background, 0, default, cost: list))?.KeyId);
+    }
+
+    [Fact]
+    public async Task A_free_second_look_is_not_held_back_by_the_share_paid_lists_may_use()
+    {
+        _store.Add(1);
+        using var pool = Pool();
+        Task<ApiKeyLease?> List(string key, int requests) =>
+            pool.AcquireAsync(key, CallPriority.Background, 0, default, minuteSharePercent: 80, cost: new RequestCost(requests));
+        var first = await List("players:1,2", 12);
+        pool.Report(first!, MightPulseStatus.Ok, null, "players:1,2", updateQueued: true);
+        Assert.NotNull(await List("players:3,4", 36)); // 48 of the 60 a minute, 80 %
+
+        Assert.Null(await List("players:5", 1));
+        Assert.NotNull(await List("players:1,2", 12)); // the paid work would otherwise keep it waiting until it is no longer free
+    }
+
+    [Fact]
+    public async Task A_free_second_look_answered_with_a_429_is_still_owed_by_the_same_account_while_it_is_free()
+    {
+        _store.Add(1, accountGroup: "a").Add(2, accountGroup: "b");
+        using var pool = Pool();
+        Task<ApiKeyLease?> List() => pool.AcquireAsync("players:1,2", CallPriority.Background, 0, default, cost: new RequestCost(12));
+        var first = await List();
+        pool.Report(first!, MightPulseStatus.Ok, null, "players:1,2", updateQueued: true);
+
+        _time.Advance(TimeSpan.FromMinutes(8));
+        var second = await List();
+        Assert.Equal(first!.KeyId, second?.KeyId);
+        pool.Report(second!, MightPulseStatus.QuotaExhausted, TimeSpan.FromSeconds(10), "players:1,2");
+        Assert.Null(await List()); // the other account would charge 12
+        _time.Advance(TimeSpan.FromSeconds(10));
+        var third = await List();
+        Assert.Equal(first.KeyId, third?.KeyId);
+        pool.Report(third!, MightPulseStatus.QuotaExhausted, TimeSpan.FromHours(1), "players:1,2");
+
+        _time.Advance(TimeSpan.FromMinutes(2)); // ten minutes after the first call nothing is owed any more
+        Assert.NotEqual(first.KeyId, (await List())!.KeyId);
+    }
 }

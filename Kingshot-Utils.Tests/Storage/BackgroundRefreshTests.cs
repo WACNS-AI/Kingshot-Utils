@@ -32,10 +32,20 @@ public class BackgroundRefreshTests : IClassFixture<SiteFactory>
         public TaskCompletionSource<bool> Done { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public MightPulseStatus Status { get; init; } = MightPulseStatus.Ok;
 
+        /// <summary>How many more players fit this minute; more than that is refused without a call. Null: everything fits.</summary>
+        public int? Room { get; set; }
+
         public Task<MightPulseResult<object>> FetchMissAsync(MightPulseResource r, CancellationToken ct) => throw new NotSupportedException();
 
         public Task<MightPulseResult<object>> RefreshAsync(MightPulseResource r, CallPriority p, long? userId, CancellationToken ct)
         {
+            if (Room is { } room && r is PlayersBatchResource or PlayerResource)
+            {
+                var players = r is PlayersBatchResource b ? b.Ids.Count : 1;
+                if (players > room)
+                    return Task.FromResult(new MightPulseResult<object>(MightPulseStatus.QuotaExhausted, ErrorCode: "no_room"));
+                Room = room - players;
+            }
             lock (Calls)
                 Calls.Add((r.Key, p, userId));
             Done.TrySetResult(true);
@@ -193,6 +203,32 @@ public class BackgroundRefreshTests : IClassFixture<SiteFactory>
             Assert.True(q.TryEnqueue(new KingdomResource(kid)));
         Assert.False(q.TryEnqueue(new KingdomResource(501)));
         Assert.Equal(500, q.PendingCount);
+    }
+
+    [Theory]
+    [InlineData(4, 1)]
+    [InlineData(1, 0)]
+    public async Task Players_there_was_no_room_for_are_queued_again_by_the_next_view(int count, int room)
+    {
+        var refresher = new RecordingRefresher { Room = room };
+        var q = new BackgroundRefreshQueue(() => refresher, null, _time, _settings, _stored);
+        var players = Enumerable.Range(1, count).Select(i => new PlayerResource($"900{i}", PlayerIdType.GovernorId)).ToList();
+        foreach (var p in players)
+            Assert.True(q.TryEnqueue(p, TimeSpan.FromHours(72)));
+        await q.StartAsync(default);
+        try
+        {
+            Assert.True(await Eventually.UntilAsync(() => q.PendingCount == 0));
+        }
+        finally
+        {
+            await q.StopAsync(default);
+        }
+
+        var asked = refresher.Calls.SelectMany(c => c.Key.Split(':')[^1].Split(',')).ToHashSet();
+        Assert.Equal(room, asked.Count);
+        foreach (var p in players)
+            Assert.Equal(!asked.Contains(p.Id), q.TryEnqueue(p, TimeSpan.FromHours(72))); // only what was really asked for has to wait
     }
 
     [Fact]

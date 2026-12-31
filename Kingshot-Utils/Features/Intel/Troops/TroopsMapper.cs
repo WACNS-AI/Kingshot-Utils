@@ -32,21 +32,22 @@ public sealed record PlayerTroops(TroopType Infantry, TroopType Cavalry, TroopTy
 }
 
 /// <summary>
-/// Reads the raw <c>troops</c> block defensively. The exact JSON shape of <c>include=troops</c> is NOT recorded in the repo yet, so this reads by name,
-/// accepting the plausible forms, and skips anything it cannot read (a missing or unreadable block gives <c>null</c>, never zeros):
+/// Reads the raw <c>troops</c> block defensively. The API docs show the first form below; no real answer is recorded in the repo yet, so this reads by
+/// name, accepting the plausible forms, and skips anything it cannot read (a missing or unreadable block gives <c>null</c>, never zeros):
 /// <list type="bullet">
 /// <item>an object keyed by type (<c>{"infantry": {...}, "cavalry": {...}}</c>), possibly wrapped under <c>troops</c>, <c>tiers</c>, <c>types</c>, <c>by_type</c> or <c>data</c>;</item>
 /// <item>an array of objects naming their type (<c>type</c>, <c>name</c>, <c>key</c> or <c>troop</c>);</item>
 /// <item>a type's value as a number (the tier), a text such as "T11", or an object with the tier under <c>tier</c>/<c>level</c>/<c>troop_tier</c>/<c>max_tier</c>/<c>highest_tier</c>
-/// and the Truegold level under <c>truegold</c>/<c>tg</c>/<c>truegold_level</c>/<c>tg_level</c>.</item>
+/// and the Truegold level under <c>truegold_level</c>/<c>tg_level</c>, else <c>truegold</c>/<c>tg</c> (in the docs <c>truegold</c> only says yes or no).</item>
 /// </list>
-/// Counts are never read. Before <c>api.include_troops</c> is switched on, a real response must be saved as a fixture and these names confirmed.
+/// Counts are never read. Before <c>api.include_troops</c> is switched on, a real response must be saved as a fixture.
 /// </summary>
 public static class TroopsMapper
 {
     private static readonly string[] Wrappers = ["troops", "tiers", "types", "by_type", "data"];
     private static readonly string[] TierNames = ["tier", "troop_tier", "max_tier", "highest_tier", "level"];
-    private static readonly string[] TruegoldNames = ["truegold", "tg", "truegold_level", "tg_level", "true_gold"];
+    private static readonly string[] TruegoldLevelNames = ["truegold_level", "tg_level"];
+    private static readonly string[] TruegoldNames = ["truegold", "tg", "true_gold"];
     private static readonly string[] TypeNames = ["type", "name", "key", "troop", "troop_type"];
 
     /// <summary>The tiers read from a block, or null when it carries none (absent, hidden, unreadable).</summary>
@@ -135,7 +136,7 @@ public static class TroopsMapper
             JsonValueKind.Number or JsonValueKind.String => new TroopType(Tier(v), null),
             JsonValueKind.Object => new TroopType(
                 Find(v, TierNames) is { } t ? Tier(t) : null,
-                Find(v, TruegoldNames) is { } g ? Level(g) : null
+                (Find(v, TruegoldLevelNames) ?? Find(v, TruegoldNames)) is { } g ? Level(g) : null
             ),
             _ => null,
         };

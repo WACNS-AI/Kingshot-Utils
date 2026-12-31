@@ -8,9 +8,9 @@ public static class QuotaKinds
     public static readonly IReadOnlyList<(string Kind, string DefaultMode)> All =
     [
         ("player", CostMode.PerCall),
-        ("players", CostMode.PerId), // the safe assumption until a batch's charge is measured, not a measurement
+        ("players", CostMode.PerId), // API docs, 2026-12-30: one request per ID
         ("alliance", CostMode.PerCall),
-        ("alliancefull", CostMode.PerCall), // recorded 2026-11-16: one request for the whole alliance; the observed cost guards it
+        ("alliancefull", CostMode.PerMember), // API docs, 2026-12-30: one per member and the rest of the minute (a check on 2026-11-16 saw one per call)
         ("kingdom", CostMode.PerCall),
         ("kingdoms", CostMode.PerCall),
         ("ranks", CostMode.PerCall),
@@ -59,6 +59,7 @@ public static class QuotaSettings
     public static readonly SettingKey<int> HeadroomPercent = new("quota.headroom_percent");
     public static readonly SettingKey<int> BurstSharePercent = new("quota.burst_share_percent");
     public static readonly SettingKey<int> VisitorFloor = new("quota.visitor_floor");
+    public static readonly SettingKey<int> BackgroundListMinutePercent = new("quota.background_list_minute_percent");
     public static readonly SettingKey<bool> UseObservedCost = new("quota.use_observed_cost");
     public static readonly SettingKey<int> ObservedMinCalls = new("quota.observed_min_calls");
     public static readonly SettingKey<int> AssumeSiteHitPercent = new("quota.assume_site_hit_percent");
@@ -67,6 +68,12 @@ public static class QuotaSettings
     public static readonly SettingKey<decimal> DataSourceCostAmount = new("quota.data_source_cost_amount");
     public static readonly SettingKey<string> DataSourceCostCurrency = new("quota.data_source_cost_currency");
     public static readonly SettingKey<int> CostDaysPerMonth = new("quota.cost_days_per_month");
+
+    /// <summary>
+    /// How much of an account's minute lists of players fetched in the background may fill, so visitors are not locked out. The
+    /// auto-scaled crawler has its own, lower share, which leaves these lists something to work with.
+    /// </summary>
+    public const int DefaultBackgroundListMinutePercent = 90;
 
     public static SettingKey<string> Cost(string kind) => new("quota.cost." + kind);
 
@@ -77,6 +84,7 @@ public static class QuotaSettings
         yield return Int(HeadroomPercent.Key, 85, 10, 100, "HeadroomPercent", "%");
         yield return Int(BurstSharePercent.Key, 50, 5, 100, "BurstSharePercent", "%");
         yield return Int(VisitorFloor.Key, 500, 0, 1_000_000, "VisitorFloor", null);
+        yield return Int(BackgroundListMinutePercent.Key, DefaultBackgroundListMinutePercent, 10, 100, "BackgroundListMinutePercent", "%");
         yield return new SettingDef(UseObservedCost.Key, SettingType.Bool, true, Group, "Settings.Quota.UseObservedCost.Label", "Settings.Quota.UseObservedCost.Help");
         yield return Int(ObservedMinCalls.Key, 20, 1, 1000, "ObservedMinCalls", null);
         yield return Int(AssumeSiteHitPercent.Key, 0, 0, 100, "AssumeSiteHitPercent", "%");

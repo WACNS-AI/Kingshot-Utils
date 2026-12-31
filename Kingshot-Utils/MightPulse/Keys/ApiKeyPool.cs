@@ -7,6 +7,9 @@ public sealed record ApiKeyLease(int KeyId, string Secret, QuotaGovernor Governo
 {
     public string AccountGroup { get; init; } = "default";
     internal long ReservationId { get; init; }
+
+    /// <summary>Until when the call this lease is for is a free second look; null for a call that is charged.</summary>
+    internal DateTimeOffset? FreeUntil { get; init; }
     public override string ToString() => $"ApiKeyLease {{ KeyId = {KeyId} }}";
 }
 
@@ -27,7 +30,7 @@ public sealed record ApiKeyHealth(
 /// <summary>
 /// Spreads calls over keys while enforcing one quota per configured Discord-account group. Keys retain individual circuit breakers,
 /// but adding or rotating a key within a group cannot create another allowance. A resource sticks to its key for ten minutes so
-/// MightPulse can recognize a free follow-up.
+/// MightPulse can recognize a free follow-up; when an update was on its way, that follow-up is counted as one request, not in full.
 /// Thread-safe singleton.
 /// </summary>
 public sealed class ApiKeyPool : IDisposable
@@ -60,7 +63,7 @@ public sealed class ApiKeyPool : IDisposable
     private readonly Dictionary<string, QuotaGovernor> _accountGovernors = new(StringComparer.OrdinalIgnoreCase);
     private readonly SemaphoreSlim _reload = new(1, 1);
     private readonly object _gate = new(); // guards _entries swaps and the sticky map pruning
-    private readonly ConcurrentDictionary<string, (int KeyId, DateTimeOffset Until)> _sticky = new();
+    private readonly ConcurrentDictionary<string, (int KeyId, DateTimeOffset Until, bool UpdateQueued)> _sticky = new();
     private readonly Dictionary<(string Group, long Reservation), int> _activeKeyByReservation = new();
     private volatile Entry[] _entries = [];
     private volatile bool _loaded;
@@ -161,7 +164,8 @@ public sealed class ApiKeyPool : IDisposable
         int interactiveDailyReserve,
         CancellationToken ct,
         int maxConcurrentPerKey = int.MaxValue,
-        int minuteSharePercent = 100
+        int minuteSharePercent = 100,
+        RequestCost? cost = null
     )
     {
         await EnsureLoadedAsync(ct).ConfigureAwait(false);
@@ -173,16 +177,28 @@ public sealed class ApiKeyPool : IDisposable
         IEnumerable<Entry> ordered = candidates
             .OrderByDescending(e => AccountRoom(e.Governor, now))
             .ThenBy(e => e.Record.Id);
+        QuotaGovernor? freeFor = null;
         if (
             _sticky.TryGetValue(resourceKey, out var s)
             && s.Until > now
-            && candidates.FirstOrDefault(e => e.Record.Id == s.KeyId) is { } sticky
+            && _entries.FirstOrDefault(e => e.Record.Id == s.KeyId) is { } sticky
         )
-            ordered = ordered.Prepend(sticky);
+        {
+            if (candidates.Contains(sticky))
+                ordered = ordered.Prepend(sticky);
+            if (s.UpdateQueued)
+                freeFor = sticky.Governor; // the account that asked for the update gets it free
+        }
+        // Any other account would charge the whole list again for that second look, so background work waits for the one that asked,
+        // also while it is blocked.
+        if (freeFor is not null && priority == CallPriority.Background && cost?.Requests > 1)
+            ordered = ordered.Where(e => ReferenceEquals(e.Governor, freeFor));
 
         foreach (var e in ordered)
         {
-            if (priority == CallPriority.Background && AccountRoom(e.Governor, now) <= interactiveDailyReserve)
+            var free = ReferenceEquals(e.Governor, freeFor);
+            var price = free ? RequestCost.One : cost ?? RequestCost.One;
+            if (priority == CallPriority.Background && AccountRoom(e.Governor, now) - Math.Max(1, price.Requests) < interactiveDailyReserve)
                 continue;
             if (!e.Breaker.TryAcquire())
                 continue; // consumes the half-open trial only for the key actually used
@@ -193,7 +209,9 @@ public sealed class ApiKeyPool : IDisposable
                 reservation = maxConcurrentPerKey != int.MaxValue
                     && _activeKeyByReservation.Values.Count(id => id == e.Record.Id) >= maxConcurrentPerKey
                     ? null
-                    : e.Governor.TryReserve(priority, int.MaxValue, minuteSharePercent, interactiveDailyReserve);
+                    // A caller's share of the minute is for what it pays for. Its paid calls may keep that share full, and a second
+                    // look held back by it would not go out before it stops being free.
+                    : e.Governor.TryReserve(priority, int.MaxValue, free ? 100 : minuteSharePercent, interactiveDailyReserve, price);
                 if (reservation is { } id)
                     _activeKeyByReservation[(group, id)] = e.Record.Id;
             }
@@ -203,7 +221,7 @@ public sealed class ApiKeyPool : IDisposable
                 continue;
             }
             Remember(resourceKey, e.Record.Id, now);
-            return e.Lease with { ReservationId = reservation.Value };
+            return e.Lease with { ReservationId = reservation.Value, FreeUntil = free ? s.Until : null };
         }
 
         return null;
@@ -226,19 +244,29 @@ public sealed class ApiKeyPool : IDisposable
         return usable.Count > 0 && usable.All(e => e.RefusedKinds.ContainsKey(kind));
     }
 
-    /// <summary>Records the outcome of a call made with <paramref name="lease"/> for <paramref name="resourceKey"/>.</summary>
+    /// <summary>
+    /// Records the outcome of a call made with <paramref name="lease"/> for <paramref name="resourceKey"/>. With
+    /// <paramref name="updateQueued"/> the same call is free once more within ten minutes.
+    /// </summary>
     public void Report(
         ApiKeyLease lease,
         MightPulseStatus status,
         TimeSpan? retryAfter,
         string? resourceKey = null,
         string? errorCode = null,
-        bool freeCall = false
+        bool freeCall = false,
+        bool updateQueued = false
     )
     {
         lock (_gate)
             _activeKeyByReservation.Remove((lease.AccountGroup, lease.ReservationId));
         lease.Governor.Complete(lease.ReservationId, freeCall);
+        if (updateQueued && !freeCall && resourceKey is not null && _sticky.TryGetValue(resourceKey, out var asked) && asked.KeyId == lease.KeyId)
+            _sticky.TryUpdate(resourceKey, asked with { UpdateQueued = true }, asked);
+        // Refused, so the free second look was not used: the same account still owes it, no longer than before.
+        if (status == MightPulseStatus.QuotaExhausted && lease.FreeUntil is { } until && resourceKey is not null
+            && _sticky.TryGetValue(resourceKey, out var owed) && owed.KeyId == lease.KeyId)
+            _sticky.TryUpdate(resourceKey, (lease.KeyId, until, true), owed);
         switch (status)
         {
             case MightPulseStatus.QuotaExhausted:
@@ -311,6 +339,26 @@ public sealed class ApiKeyPool : IDisposable
         return candidates.Count > 0 && (p != CallPriority.Background || candidates.Any(e => AccountRoom(e.Governor, _time.GetUtcNow()) > reserve));
     }
 
+    /// <summary>
+    /// True when a working key's account still has requests today for this caller, so a call refused now only waits for the minute
+    /// to pass. False when there is no usable key, or only the visitors' daily reserve is left.
+    /// </summary>
+    public bool OnlyWaitsForTheMinute(string resourceKey, CallPriority p, int reserve) => HasRoomToday(resourceKey, p, reserve, resting: false);
+
+    /// <summary>The same for a key that is resting after failures in a row: it is tried again within two minutes.</summary>
+    public bool OnlyRests(string resourceKey, CallPriority p, int reserve) => HasRoomToday(resourceKey, p, reserve, resting: true);
+
+    private bool HasRoomToday(string resourceKey, CallPriority p, int reserve, bool resting)
+    {
+        var kind = KindOf(resourceKey);
+        return _entries.Any(e =>
+            e is { Record: { Enabled: true, Invalid: false } }
+            && e.Breaker.IsOpen == resting
+            && !e.RefusedKinds.ContainsKey(kind)
+            && e.Governor.HasRoomToday(p, reserve)
+        );
+    }
+
     private List<Entry> Selectable(Entry[] entries) =>
         entries
             .Where(e =>
@@ -328,7 +376,7 @@ public sealed class ApiKeyPool : IDisposable
 
     private void Remember(string resourceKey, int keyId, DateTimeOffset now)
     {
-        _sticky[resourceKey] = (keyId, now + StickyFor);
+        _sticky[resourceKey] = (keyId, now + StickyFor, false); // a free follow-up is used once
         if (_sticky.Count <= StickyLimit)
             return;
         lock (_gate)

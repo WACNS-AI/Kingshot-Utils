@@ -16,6 +16,12 @@ public record Envelope
     public int? RetryAfter { get; init; }
     public bool? Pending { get; init; }
 
+    /// <summary>The <c>refresh</c> values that mean new data is coming; every other one is final for this copy.</summary>
+    internal static readonly IReadOnlyList<string> RunningStates = ["queued", "running"];
+
+    /// <summary>Whether an update of this copy is on its way at MightPulse. Without a <c>refresh</c> value an older copy is taken to be updating.</summary>
+    internal static bool IsUpdateOnItsWay(string? refresh, bool? fresh) => refresh is null ? fresh == false : RunningStates.Contains(refresh);
+
     [JsonIgnore]
     public DateTime? CachedAtUtc => CachedAt is { } s ? DateTime.UnixEpoch.AddSeconds(s) : null;
 }

@@ -575,7 +575,9 @@ public class PageWaitTests
         Assert.NotNull(result.Value);
         Assert.Null(await e.Site.Services.GetRequiredService<StoredResourceStore>().GetAsync(resource.Key));
 
-        // Never kept: the next view fetches again.
+        // Never kept: the next view fetches again. The call uses up the account's minute, so that view comes a minute later.
+        e.Clock.Advance(TimeSpan.FromMinutes(1));
+        InARequest(e);
         await client.GetAllianceMembersAsync(1241, "ABC");
         Assert.Equal(2, e.Fake.AllianceMembers.Calls);
 

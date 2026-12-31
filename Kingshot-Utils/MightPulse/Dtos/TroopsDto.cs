@@ -4,9 +4,10 @@ using System.Text.Json.Serialization;
 namespace Kingshot_Utils.MightPulse.Dtos;
 
 /// <summary>
-/// The <c>troops</c> block of a player read with <c>include=troops</c>. No real response is recorded in the repo yet, so the block is kept as the raw
-/// JSON it arrived as (whatever its shape: object, array, text, null) and read by name in <c>TroopsMapper</c>, which skips what it cannot read.
-/// A real response must be saved as a test fixture and the mapper's names confirmed against it before <c>api.include_troops</c> is switched on.
+/// The <c>troops</c> block of a player read with <c>include=troops</c>. The API docs (2026-12-30) show an object per type,
+/// <c>{"tier":11,"truegold":true,"truegold_level":4}</c>, but no real response is recorded in the repo yet, so the block is kept as the raw JSON it
+/// arrived as and read by name in <c>TroopsMapper</c>, which skips what it cannot read.
+/// A real response must be saved as a test fixture before <c>api.include_troops</c> is switched on.
 /// </summary>
 [JsonConverter(typeof(TroopsDtoConverter))]
 public sealed record TroopsDto(JsonElement Raw);
