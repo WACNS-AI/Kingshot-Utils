@@ -6536,6 +6536,10 @@
   <data name="Privacy.Store.player_troops.What" xml:space="preserve"><value>أعداد القوات التي تظهرها بيانات اللاعب العامة.</value></data>
   <data name="Privacy.Store.player_troops.Why" xml:space="preserve"><value>لإظهار تفاصيل القوات في صفحة اللاعب.</value></data>
   <data name="Privacy.Store.player_troops.Remove" xml:space="preserve"><value>اطلب الإزالة (النموذج أدناه).</value></data>
+  <data name="Privacy.Store.transfer_moves.Name" xml:space="preserve"><value>انتقالات الممالك</value></data>
+  <data name="Privacy.Store.transfer_moves.What" xml:space="preserve"><value>لكل انتقال مسجّل، اللاعب الذي انتقل: معرّف اللاعب ومعرّف الحاكم والاسم ووسم التحالف والقوة ومركز المدينة والمملكة التي غادرها والمملكة التي انضم إليها ووقت رصد الانتقال.</value></data>
+  <data name="Privacy.Store.transfer_moves.Why" xml:space="preserve"><value>لإظهار من انتقل إلى كل مملكة ومن غادرها.</value></data>
+  <data name="Privacy.Store.transfer_moves.Remove" xml:space="preserve"><value>اطلب الإزالة (النموذج أدناه).</value></data>
   <data name="Privacy.Store.change_events.Name" xml:space="preserve"><value>التغييرات المرصودة</value></data>
   <data name="Privacy.Store.change_events.What" xml:space="preserve"><value>تغييرات لاحظها الموقع مثل اسم جديد أو انتقال إلى تحالف آخر.</value></data>
   <data name="Privacy.Store.change_events.Why" xml:space="preserve"><value>لإظهار ما تغيّر ومتى.</value></data>
@@ -6706,6 +6710,7 @@
   <data name="Privacy.Retention.Text.LoginFailures" xml:space="preserve"><value>بضعة أيام ثم يزيلها الموقع</value></data>
   <data name="Privacy.Retention.Text.IpBlocks" xml:space="preserve"><value>حتى ينتهي الحظر أو يُرفع</value></data>
   <data name="Privacy.Retention.Text.WithRun" xml:space="preserve"><value>بقدر مدة عمليته</value></data>
+  <data name="Privacy.Retention.Text.TransferMonths" xml:space="preserve"><value>لعدد الأشهر الذي يحدده المالك، وهو 12 افتراضيًا</value></data>
   <data name="MyData.Title" xml:space="preserve"><value>ما نحتفظ به عنك</value></data>
   <data name="MyData.Intro" xml:space="preserve"><value>كل مكان يحتفظ فيه الموقع بشيء مرتبط بحسابك مع عدد الصفوف وآخر تغيير.</value></data>
   <data name="MyData.Cleared.One" xml:space="preserve"><value>مُسح عنصر واحد.</value></data>

@@ -70,6 +70,7 @@ Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Me.Use
     Singleton factory
 Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.SitePages.PlayerOptedOut>
     Singleton Kingshot_Utils.Features.Intel.Changes.IntelOptOutHandler
+    Singleton Kingshot_Utils.Features.Transfers.TransferOptOutHandler
 Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.SitePages.RemovalRequested>
     Scoped Kingshot_Utils.Features.Notifications.Handlers.NotifyOnRemovalRequested
     Scoped Kingshot_Utils.Features.AdminSite.QueueInvalidation
@@ -567,6 +568,8 @@ Kingshot_Utils.Features.Theming.IThemeResolver
     Singleton Kingshot_Utils.Features.Theming.ThemeResolver
 Kingshot_Utils.Features.Theming.IUserPreferenceStore
     Singleton Kingshot_Utils.Features.Theming.UserPreferenceStore
+Kingshot_Utils.Features.Transfers.TransferStore
+    Singleton Kingshot_Utils.Features.Transfers.TransferStore
 Kingshot_Utils.Features.Verification.IVerificationService
     Singleton Kingshot_Utils.Features.Verification.VerificationService
 Kingshot_Utils.Features.Verification.VerificationAttemptStore

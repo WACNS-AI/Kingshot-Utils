@@ -28,6 +28,7 @@ using Kingshot_Utils.Features.Plans;
 using Kingshot_Utils.Features.Quota;
 using Kingshot_Utils.Features.Refresh;
 using Kingshot_Utils.Features.Schedule;
+using Kingshot_Utils.Features.Transfers;
 using Kingshot_Utils.Features.Verification;
 using Kingshot_Utils.Features.AllianceAccents;
 using Kingshot_Utils.Features.ShareCards;
@@ -97,6 +98,7 @@ services.AddChanges();
 services.AddTroops();
 services.AddTargets();
 services.AddProfile();
+services.AddTransfers();
 services.AddSiteJobs();
 services.AddSiteTraffic();
 
