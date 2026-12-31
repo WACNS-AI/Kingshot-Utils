@@ -183,7 +183,10 @@ public sealed class ResilientMightPulseClient(
         CancellationToken ct = default
     ) => KvkMatchups(new KvkMatchupsResource(), priority, false, null, ct);
 
-    /// <summary>The three transfer reads are always live calls (transient answers): the feature stores their rows itself.</summary>
+    /// <summary>
+    /// The three transfer answers are transient (never kept or stored: the feature stores their rows itself), so each read is a live
+    /// call, except that a NotFound is remembered and repeated for <see cref="NegativeTtl"/>.
+    /// </summary>
     public Task<MightPulseResult<TransferIndexDto>> GetTransfersAsync(
         CallPriority priority = CallPriority.Interactive,
         CancellationToken ct = default

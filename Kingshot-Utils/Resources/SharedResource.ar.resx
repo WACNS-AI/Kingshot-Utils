@@ -6996,7 +6996,7 @@
   <data name="Quota.Consumer.ScheduleFetch" xml:space="preserve"><value>الجدول: تحميل تقويم مملكة أخرى</value></data>
   <data name="Quota.Consumer.Transfers" xml:space="preserve"><value>انتقالات الممالك</value></data>
   <data name="Quota.Consumer.TransfersPage" xml:space="preserve"><value>الانتقالات: تحميل مملكة عند فتح صفحتها</value></data>
-  <data name="Quota.Transfers.Freq.LiveGroups" xml:space="preserve"><value>كل {0} دقيقة أثناء الانتقال، لعدد {1} من المجموعات</value></data>
+  <data name="Quota.Transfers.Freq.LiveGroups" xml:space="preserve"><value>كل {0} دقيقة أثناء الانتقال (عدد المجموعات المقروءة: {1})</value></data>
   <data name="Quota.Transfers.Freq.PageLoads" xml:space="preserve"><value>عند فتح صفحة مملكة لا تغطيها أي مجموعة محفوظة (بحد أقصى {0} يومياً)</value></data>
   <data name="Admin.Quota.Freq.WhenUserLoadsCalendar" xml:space="preserve"><value>عند ضغط عضو على تحميله الآن لتقويم اللعبة الخاص بمملكة (التحميلات المخططة في اليوم)</value></data>
   <data name="Settings.Schedule.Page.DefaultView" xml:space="preserve"><value>العرض الذي يُفتح أولاً</value></data>

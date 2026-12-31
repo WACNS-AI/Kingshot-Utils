@@ -40,6 +40,9 @@ public sealed class RefreshController(
     {
         if (!MightPulseResource.TryParse(resourceKey, out var resource) || resource is null)
             return BadRequest();
+        // A Transient answer is kept nowhere, so refreshing it would only spend a request: no page offers it.
+        if (resource.Transient)
+            return BadRequest();
 
         var back = string.IsNullOrEmpty(returnUrl) ? "/" : returnUrl;
         if (!Url.IsLocalUrl(back))

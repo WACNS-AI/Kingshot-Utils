@@ -6996,7 +6996,7 @@ After it works you can change your name back.</value></data>
   <data name="Quota.Consumer.ScheduleFetch" xml:space="preserve"><value>Schedule: load another kingdom's calendar</value></data>
   <data name="Quota.Consumer.Transfers" xml:space="preserve"><value>Kingdom transfers</value></data>
   <data name="Quota.Consumer.TransfersPage" xml:space="preserve"><value>Transfers: load a kingdom on page view</value></data>
-  <data name="Quota.Transfers.Freq.LiveGroups" xml:space="preserve"><value>every {0} min while a transfer runs, for {1} groups</value></data>
+  <data name="Quota.Transfers.Freq.LiveGroups" xml:space="preserve"><value>every {0} min while a transfer runs (groups read: {1})</value></data>
   <data name="Quota.Transfers.Freq.PageLoads" xml:space="preserve"><value>when a page is opened for a kingdom no stored group covers (at most {0} a day)</value></data>
   <data name="Admin.Quota.Freq.WhenUserLoadsCalendar" xml:space="preserve"><value>when a member presses Load it now for a kingdom's game calendar (planned loads a day)</value></data>
   <data name="Settings.Schedule.Page.DefaultView" xml:space="preserve"><value>View that opens first</value></data>

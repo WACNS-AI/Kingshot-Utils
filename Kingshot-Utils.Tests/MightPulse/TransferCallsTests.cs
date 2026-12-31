@@ -144,7 +144,11 @@ public class TransferCallsTests(SiteFactory site) : IClassFixture<SiteFactory>
             Assert.IsType<TransferGroupDto>(r.Value);
         }
 
-        Assert.Equal([("2026-11", 6), ("2026-11", 6)], inner.TransferGroupRequests); // nothing kept, so each read is a call
+        for (var i = 0; i < 2; i++)
+            Assert.True((await client.GetTransferGroupAsync("2026-11", 6)).IsOk);
+
+        Assert.Equal(4, inner.TransferGroupRequests.Count); // nothing kept, so each read is a call
+        Assert.All(inner.TransferGroupRequests, r => Assert.Equal(("2026-11", 6), r));
         Assert.Equal(0, cache.Count);
         Assert.Equal(0, await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM stored_resources WHERE resource_key LIKE 'transfergroup%'"));
     }
