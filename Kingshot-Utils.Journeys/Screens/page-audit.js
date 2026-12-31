@@ -131,6 +131,7 @@ async (part) => {
   const main = document.querySelector('main') || document.body;
   return JSON.stringify({
     title: document.title,
+    theme: document.documentElement.getAttribute('data-theme'),
     dir: document.documentElement.dir,
     screens: Math.round((document.documentElement.scrollHeight / innerHeight) * 10) / 10,
     headings: [...main.querySelectorAll('h1, h2, h3, h4')].filter(shown).slice(0, 40).map(h => h.tagName + ' ' + words(h)),

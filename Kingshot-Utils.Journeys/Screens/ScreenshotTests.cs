@@ -163,8 +163,8 @@ public sealed class ScreenshotTests(JourneySite site, Browser browser) : IJourne
             new PageAddStyleTagOptions
             {
                 Content = """
-                .tabbar { position: sticky !important; top: auto !important; bottom: auto !important; }
-                .admin-actionbar, .shell { position: static !important; }
+                .k-tabbar { position: relative !important; inset: auto !important; margin-block: 16px !important; }
+                .k-topbar, .k-adm-top, .k-title-bar { position: static !important; }
                 """,
             }
         );

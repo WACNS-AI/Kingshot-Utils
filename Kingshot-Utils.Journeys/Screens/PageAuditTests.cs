@@ -43,8 +43,9 @@ public sealed class PageAuditTests(JourneySite site, Browser browser) : IJourney
                 nameof(PageAuditTests),
                 async journey =>
                 {
-                    // Reduced motion shows every page at rest: nothing is caught halfway through an entrance.
-                    await journey.Page.EmulateMediaAsync(new PageEmulateMediaOptions { ReducedMotion = ReducedMotion.Reduce });
+                    // Reduced motion shows every page at rest: nothing is caught halfway through an entrance. Dark, so the site's automatic theme
+                    // is Night, the look the design is made for; the contrast part still goes through all five themes.
+                    await journey.Page.EmulateMediaAsync(new PageEmulateMediaOptions { ReducedMotion = ReducedMotion.Reduce, ColorScheme = ColorScheme.Dark });
                     if (visit.Key.Audience == "user")
                         await SignInJourney.SignInAsSeededUserAsync(journey);
                     else if (visit.Key.Audience == "owner")
