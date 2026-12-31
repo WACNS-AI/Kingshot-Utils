@@ -13,10 +13,11 @@ public static class TransferLoadOutcome
 }
 
 /// <summary>
-/// ReadUtc: when the answer that covers this kingdom was read (its group's, else its own load); null = never. FromGroup: the job covers it
-/// (it lies in a listed group).
+/// ReadUtc: when the stored answer that covers this kingdom was read, its group's or its own load's, whichever is later; null = never.
+/// TriedUtc: the last attempt that concerns this kingdom, good or not. Group: the listed group it lies in, null for none (whether the job
+/// reads that group is TransferSchedule's question, not the store's). Outcome: the result of its own last load, null without one.
 /// </summary>
-public sealed record TransferCoverage(DateTime? ReadUtc, bool FromGroup, string? Outcome);
+public sealed record TransferCoverage(DateTime? ReadUtc, DateTime? TriedUtc, int? Group, string? Outcome);
 
 public sealed record KingdomTransferTotals(int Kid, int In, int Out, long PowerIn, long PowerOut)
 {
@@ -79,6 +80,7 @@ public sealed class TransferStore(IMySqlDb db)
     private sealed class LoadRow
     {
         public DateTime? ReadUtc { get; set; }
+        public DateTime? TriedUtc { get; set; }
         public string Outcome { get; set; } = "";
     }
 
@@ -205,9 +207,10 @@ public sealed class TransferStore(IMySqlDb db)
                 await ReplaceAsync(conn, tx, month, kid, kid, moves, ct);
                 await conn.ExecuteAsync(new CommandDefinition(
                     """
-                    INSERT INTO transfer_loads (month, kid, read_utc, outcome, source_updated_utc)
-                    VALUES (@month, @kid, @now, @outcome, @sourceUpdated) AS new
-                    ON DUPLICATE KEY UPDATE read_utc = new.read_utc, outcome = new.outcome, source_updated_utc = new.source_updated_utc
+                    INSERT INTO transfer_loads (month, kid, read_utc, outcome, source_updated_utc, tried_utc)
+                    VALUES (@month, @kid, @now, @outcome, @sourceUpdated, @now) AS new
+                    ON DUPLICATE KEY UPDATE read_utc = new.read_utc, outcome = new.outcome, source_updated_utc = new.source_updated_utc,
+                        tried_utc = new.tried_utc
                     """,
                     new { month, kid, now, outcome = TransferLoadOutcome.Ok, sourceUpdated },
                     tx,
@@ -217,18 +220,15 @@ public sealed class TransferStore(IMySqlDb db)
             ct
         );
 
-    /// <summary>Remembers a load that brought no moves (not recorded, or failed). The stored moves stay, and a failure keeps the last good answer's time.</summary>
+    /// <summary>Remembers a load that brought no moves (not recorded, or failed). The stored moves and the last good answer's times stay.</summary>
     public Task SaveLoadResultAsync(string month, int kid, string outcome, DateTime now, CancellationToken ct) =>
         db.ExecuteAsync(
             """
-            INSERT INTO transfer_loads (month, kid, read_utc, outcome)
-            VALUES (@month, @kid, @now, @outcome) AS new
-            ON DUPLICATE KEY UPDATE
-                read_utc = new.read_utc,
-                outcome = new.outcome,
-                source_updated_utc = IF(new.outcome = @failed, transfer_loads.source_updated_utc, NULL)
+            INSERT INTO transfer_loads (month, kid, outcome, tried_utc)
+            VALUES (@month, @kid, @outcome, @now) AS new
+            ON DUPLICATE KEY UPDATE outcome = new.outcome, tried_utc = new.tried_utc
             """,
-            new { month, kid, now, outcome, failed = TransferLoadOutcome.Failed },
+            new { month, kid, now, outcome },
             ct
         );
 
@@ -240,15 +240,14 @@ public sealed class TransferStore(IMySqlDb db)
             new { month, kid },
             ct: ct
         );
-        if (group?.ReadUtc is { } read)
-            return new TransferCoverage(AsUtc(read), true, null);
-
         var load = await db.QuerySingleOrDefaultAsync<LoadRow>(
-            "SELECT read_utc AS ReadUtc, outcome AS Outcome FROM transfer_loads WHERE month = @month AND kid = @kid",
+            "SELECT read_utc AS ReadUtc, tried_utc AS TriedUtc, outcome AS Outcome FROM transfer_loads WHERE month = @month AND kid = @kid",
             new { month, kid },
             ct: ct
         );
-        return new TransferCoverage(AsUtc(load?.ReadUtc), group is not null, load?.Outcome);
+        return new TransferCoverage(
+            AsUtc(Later(group?.ReadUtc, load?.ReadUtc)), AsUtc(Later(group?.ReadUtc, load?.TriedUtc)), group?.GroupNo, load?.Outcome
+        );
     }
 
     /// <summary>Everyone who moved into or out of the kingdom, strongest first.</summary>
@@ -294,6 +293,29 @@ public sealed class TransferStore(IMySqlDb db)
             await db.ExecuteAsync("DELETE FROM transfer_moves WHERE uid = @uid", new { uid }, ct);
     }
 
+    /// <summary>
+    /// Deletes the moves of players on the removal list, by governor id and by uid; returns the rows deleted. It catches a removal accepted
+    /// between a caller's filter and its save.
+    /// </summary>
+    public async Task<int> DeleteRemovedAsync(CancellationToken ct)
+    {
+        var deleted = 0;
+        // Both tables call the two columns the same. One statement each, so each uses its own index on transfer_moves.
+        foreach (var column in new[] { "governor_id", "uid" })
+        {
+            // The list holds text: it is turned into a number here, never the column of transfer_moves.
+            deleted += await db.ExecuteAsync(
+                $$"""
+                DELETE m FROM player_removals r
+                STRAIGHT_JOIN transfer_moves m ON m.{{column}} = CASE WHEN r.{{column}} REGEXP '^[0-9]{1,19}$' THEN CAST(r.{{column}} AS UNSIGNED) END
+                """,
+                ct: ct
+            );
+        }
+
+        return deleted;
+    }
+
     /// <summary>Deletes everything of the months before <paramref name="beforeMonth"/>; returns the rows deleted.</summary>
     public async Task<int> PurgeAsync(string beforeMonth, CancellationToken ct)
     {
@@ -321,9 +343,8 @@ public sealed class TransferStore(IMySqlDb db)
                    (SELECT MAX(t.read_utc) FROM (
                         SELECT read_utc FROM transfer_groups
                         UNION ALL
-                        SELECT read_utc FROM transfer_loads WHERE outcome <> @failed) t) AS LastReadUtc
+                        SELECT read_utc FROM transfer_loads) t) AS LastReadUtc
             """,
-            new { failed = TransferLoadOutcome.Failed },
             ct: ct
         );
         return new TransferStoreCounts(r!.Months, r.Groups, r.Moves, AsUtc(r.LastReadUtc));
@@ -341,19 +362,26 @@ public sealed class TransferStore(IMySqlDb db)
         foreach (var m in moves)
             answer[m.Uid] = Fit(m);
 
-        var stored = (await conn.QueryAsync<MoveRow>(new CommandDefinition(
-            $"""
-            SELECT {MoveColumns} FROM transfer_moves
-            WHERE month = @month AND (from_kid BETWEEN @firstKid AND @lastKid OR to_kid BETWEEN @firstKid AND @lastKid OR uid IN @uids)
-            """,
-            new { month, firstKid, lastKid, uids = answer.Keys.ToArray() },
-            tx,
-            cancellationToken: ct
-        ))).Select(r => r.ToMove()).ToDictionary(m => m.Uid);
+        async Task<IEnumerable<TransferMove>> ReadAsync(string where, object param) =>
+            (await conn.QueryAsync<MoveRow>(new CommandDefinition(
+                $"SELECT {MoveColumns} FROM transfer_moves WHERE month = @month AND {where}", param, tx, cancellationToken: ct
+            ))).Select(r => r.ToMove());
 
-        // Every stored row not in the answer was read because of its kingdoms, so it is gone.
-        var gone = stored.Keys.Where(uid => !answer.ContainsKey(uid)).ToList();
-        var changed = answer.Values.Where(m => !stored.TryGetValue(m.Uid, out var old) || old != m).ToList();
+        var stored = (await ReadAsync(
+            "(from_kid BETWEEN @firstKid AND @lastKid OR to_kid BETWEEN @firstKid AND @lastKid)", new { month, firstKid, lastKid }
+        )).ToDictionary(m => m.Uid);
+
+        // A stored row of these kingdoms that the answer does not have is gone. In uid order, so two writers lock rows in the same order.
+        var gone = stored.Keys.Where(uid => !answer.ContainsKey(uid)).Order().ToList();
+
+        // Players of the answer who are stored under other kingdoms, or not at all.
+        foreach (var uids in answer.Keys.Where(uid => !stored.ContainsKey(uid)).Order().Chunk(WriteBatch))
+        {
+            foreach (var m in await ReadAsync("uid IN @uids", new { month, uids }))
+                stored[m.Uid] = m;
+        }
+
+        var changed = answer.Values.Where(m => !stored.TryGetValue(m.Uid, out var old) || old != m).OrderBy(m => m.Uid).ToList();
 
         foreach (var uids in gone.Chunk(WriteBatch))
         {
@@ -407,6 +435,8 @@ public sealed class TransferStore(IMySqlDb db)
     /// <summary>At most <paramref name="length"/> characters as MySQL counts them: an emoji is one and is never split.</summary>
     private static string? Cut(string? text, int length) =>
         text is null || text.Length <= length ? text : string.Concat(text.EnumerateRunes().Take(length));
+
+    private static DateTime? Later(DateTime? a, DateTime? b) => a is null || b > a ? b : a;
 
     private static DateTime? AsUtc(DateTime? value) => value is { } v ? DateTime.SpecifyKind(v, DateTimeKind.Utc) : null;
 }

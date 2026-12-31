@@ -6710,7 +6710,7 @@ After it works you can change your name back.</value></data>
   <data name="Privacy.Retention.Text.LoginFailures" xml:space="preserve"><value>A few days, then removed by the site</value></data>
   <data name="Privacy.Retention.Text.IpBlocks" xml:space="preserve"><value>Until the block expires or is lifted</value></data>
   <data name="Privacy.Retention.Text.WithRun" xml:space="preserve"><value>As long as its run</value></data>
-  <data name="Privacy.Retention.Text.TransferMonths" xml:space="preserve"><value>For the number of months the owner sets, 12 by default</value></data>
+  <data name="Privacy.Retention.Text.TransferMonths" xml:space="preserve"><value>For the number of months the owner sets, 12 by default; 0 means they are kept until removed</value></data>
   <data name="MyData.Title" xml:space="preserve"><value>What we hold about you</value></data>
   <data name="MyData.Intro" xml:space="preserve"><value>Every place the site keeps something tied to your account, with how many rows and when it last changed.</value></data>
   <data name="MyData.Cleared.One" xml:space="preserve"><value>Cleared {0} item.</value></data>

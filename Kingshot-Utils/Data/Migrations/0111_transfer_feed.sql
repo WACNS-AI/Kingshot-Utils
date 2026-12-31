@@ -43,8 +43,9 @@ CREATE TABLE transfer_moves (
 CREATE TABLE transfer_loads (
     month              CHAR(7)     NOT NULL,
     kid                INT         NOT NULL,
-    read_utc           DATETIME(6) NOT NULL,
-    outcome            VARCHAR(12) NOT NULL,
+    read_utc           DATETIME(6) NULL,     -- the last good answer
+    outcome            VARCHAR(12) NOT NULL, -- of the last attempt
     source_updated_utc DATETIME(6) NULL,
+    tried_utc          DATETIME(6) NOT NULL, -- the last attempt
     PRIMARY KEY (month, kid)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

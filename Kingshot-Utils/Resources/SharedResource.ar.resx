@@ -6710,7 +6710,7 @@
   <data name="Privacy.Retention.Text.LoginFailures" xml:space="preserve"><value>بضعة أيام ثم يزيلها الموقع</value></data>
   <data name="Privacy.Retention.Text.IpBlocks" xml:space="preserve"><value>حتى ينتهي الحظر أو يُرفع</value></data>
   <data name="Privacy.Retention.Text.WithRun" xml:space="preserve"><value>بقدر مدة عمليته</value></data>
-  <data name="Privacy.Retention.Text.TransferMonths" xml:space="preserve"><value>لعدد الأشهر الذي يحدده المالك، وهو 12 افتراضيًا</value></data>
+  <data name="Privacy.Retention.Text.TransferMonths" xml:space="preserve"><value>لعدد الأشهر الذي يحدده المالك، وهو 12 افتراضيًا؛ والقيمة 0 تعني حفظها إلى أن تُزال</value></data>
   <data name="MyData.Title" xml:space="preserve"><value>ما نحتفظ به عنك</value></data>
   <data name="MyData.Intro" xml:space="preserve"><value>كل مكان يحتفظ فيه الموقع بشيء مرتبط بحسابك مع عدد الصفوف وآخر تغيير.</value></data>
   <data name="MyData.Cleared.One" xml:space="preserve"><value>مُسح عنصر واحد.</value></data>

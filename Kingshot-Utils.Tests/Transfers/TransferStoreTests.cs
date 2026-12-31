@@ -25,7 +25,7 @@ public class TransferStoreTests : IClassFixture<SiteFactory>
         _f = f;
         _db = f.Services.GetRequiredService<IMySqlDb>();
         _store = f.Services.GetRequiredService<TransferStore>();
-        foreach (var t in new[] { "transfer_windows", "transfer_groups", "transfer_moves", "transfer_loads" })
+        foreach (var t in new[] { "transfer_windows", "transfer_groups", "transfer_moves", "transfer_loads", "player_removals", "player_removal_requests" })
             _db.ExecuteAsync($"DELETE FROM {t}").GetAwaiter().GetResult();
     }
 
@@ -140,29 +140,53 @@ public class TransferStoreTests : IClassFixture<SiteFactory>
     [Fact]
     public async Task Coverage_says_who_covers_the_kingdom()
     {
-        Assert.Equal(new TransferCoverage(null, false, null), await Coverage(1601));
+        Assert.Equal(new TransferCoverage(null, null, null, null), await Coverage(1601));
 
         await _store.SaveIndexAsync([Window(Month, G6)], T0, CancellationToken.None);
-        Assert.Equal(new TransferCoverage(null, true, null), await Coverage(1601));
+        Assert.Equal(new TransferCoverage(null, null, 6, null), await Coverage(1601));
 
-        await Save(G6, [], now: T0.AddHours(1));
-        Assert.Equal(new TransferCoverage(T0.AddHours(1), true, null), await Coverage(1601));
+        await Save(G6, [], now: T0.AddHours(2));
+        Assert.Equal(new TransferCoverage(T0.AddHours(2), T0.AddHours(2), 6, null), await Coverage(1601));
 
-        await _store.SaveKingdomAsync(Month, 2000, [], null, T0.AddHours(2), CancellationToken.None);
-        Assert.Equal(new TransferCoverage(T0.AddHours(2), false, TransferLoadOutcome.Ok), await Coverage(2000));
+        // Its own load: alone, older than the group's read, and newer than it.
+        await _store.SaveKingdomAsync(Month, 2000, [], null, T0.AddHours(1), CancellationToken.None);
+        Assert.Equal(new TransferCoverage(T0.AddHours(1), T0.AddHours(1), null, TransferLoadOutcome.Ok), await Coverage(2000));
+        await _store.SaveKingdomAsync(Month, 1601, [], null, T0.AddHours(1), CancellationToken.None);
+        Assert.Equal(new TransferCoverage(T0.AddHours(2), T0.AddHours(2), 6, TransferLoadOutcome.Ok), await Coverage(1601));
+        await _store.SaveKingdomAsync(Month, 1601, [], null, T0.AddHours(3), CancellationToken.None);
+        Assert.Equal(new TransferCoverage(T0.AddHours(3), T0.AddHours(3), 6, TransferLoadOutcome.Ok), await Coverage(1601));
+    }
 
-        await _store.SaveLoadResultAsync(Month, 2001, TransferLoadOutcome.NotFound, T0.AddHours(3), CancellationToken.None);
-        Assert.Equal(new TransferCoverage(T0.AddHours(3), false, TransferLoadOutcome.NotFound), await Coverage(2001));
+    [Theory]
+    [InlineData(TransferLoadOutcome.Failed)]
+    [InlineData(TransferLoadOutcome.NotFound)]
+    public async Task A_load_without_moves_keeps_the_good_answer_and_its_time(string outcome)
+    {
+        await _store.SaveKingdomAsync(Month, 2000, [Move(1, 2000, 2001)], T0, T0, CancellationToken.None);
+        await _store.SaveLoadResultAsync(Month, 2000, outcome, T0.AddHours(1), CancellationToken.None);
+
+        Assert.Equal([1L], await Uids());
+        Assert.Equal(new TransferCoverage(T0, T0.AddHours(1), null, outcome), await Coverage(2000));
+        Assert.Equal(T0, await _db.ExecuteScalarAsync<DateTime>("SELECT source_updated_utc FROM transfer_loads WHERE kid = 2000"));
+        Assert.Equal(T0, (await _store.CountsAsync(CancellationToken.None)).LastReadUtc);
+    }
+
+    [Fact]
+    public async Task A_first_load_that_fails_is_tried_but_never_read()
+    {
+        await _store.SaveLoadResultAsync(Month, 2001, TransferLoadOutcome.NotFound, T0, CancellationToken.None);
+        Assert.Equal(new TransferCoverage(null, T0, null, TransferLoadOutcome.NotFound), await Coverage(2001));
+        Assert.Null((await _store.CountsAsync(CancellationToken.None)).LastReadUtc);
     }
 
     [Fact]
     public async Task Kingdom_1427_and_1689_are_inside_group_6_and_1690_is_not()
     {
         await _store.SaveIndexAsync([Window(Month, G6)], T0, CancellationToken.None);
-        Assert.True((await Coverage(1427)).FromGroup);
-        Assert.True((await Coverage(1689)).FromGroup);
-        Assert.False((await Coverage(1690)).FromGroup);
-        Assert.False((await Coverage(1426)).FromGroup);
+        Assert.Equal(6, (await Coverage(1427)).Group);
+        Assert.Equal(6, (await Coverage(1689)).Group);
+        Assert.Null((await Coverage(1690)).Group);
+        Assert.Null((await Coverage(1426)).Group);
     }
 
     [Fact]
@@ -191,17 +215,6 @@ public class TransferStoreTests : IClassFixture<SiteFactory>
     }
 
     [Fact]
-    public async Task A_failed_load_keeps_the_stored_moves()
-    {
-        await _store.SaveKingdomAsync(Month, 2000, [Move(1, 2000, 2001)], T0, T0, CancellationToken.None);
-        await _store.SaveLoadResultAsync(Month, 2000, TransferLoadOutcome.Failed, T0.AddHours(1), CancellationToken.None);
-
-        Assert.Equal([1L], await Uids());
-        Assert.Equal(new TransferCoverage(T0.AddHours(1), false, TransferLoadOutcome.Failed), await Coverage(2000));
-        Assert.Equal(T0, await _db.ExecuteScalarAsync<DateTime>("SELECT source_updated_utc FROM transfer_loads WHERE kid = 2000"));
-    }
-
-    [Fact]
     public async Task An_opt_out_deletes_by_governor_id_and_by_uid()
     {
         // uid 1 has governor id 1001 and so on; the third row is matched by uid alone.
@@ -223,6 +236,21 @@ public class TransferStoreTests : IClassFixture<SiteFactory>
         var id = (await removals.RequestAsync("1001", null, "x", null, CancellationToken.None)).RequestId;
         Assert.True(await removals.AcceptAsync(id, null, CancellationToken.None));
         Assert.Equal([2L], await Uids());
+    }
+
+    [Fact]
+    public async Task Moves_saved_after_a_removal_are_deleted_by_the_sweep()
+    {
+        // By governor ID (with a leading zero, as a form may give it), and by the uid alone.
+        await _db.ExecuteAsync(
+            "INSERT INTO player_removals (governor_id, uid, removed_utc) VALUES ('01001', NULL, @T0), ('999999', '2', @T0), ('not a number', NULL, @T0)",
+            new { T0 }
+        );
+        await Save(G6, [Move(1, 1605, 1601), Move(2, 1605, 1601), Move(3, 1605, 1601)]);
+
+        Assert.Equal(2, await _store.DeleteRemovedAsync(CancellationToken.None));
+        Assert.Equal([3L], await Uids());
+        Assert.Equal(0, await _store.DeleteRemovedAsync(CancellationToken.None));
     }
 
     [Fact]
