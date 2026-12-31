@@ -7237,7 +7237,7 @@ After it works you can change your name back.</value></data>
   <data name="Settings.Transfers.Enabled.Label" xml:space="preserve"><value>Read kingdom transfers</value></data>
   <data name="Settings.Transfers.Enabled.Help" xml:space="preserve"><value>The switch for the transfers feature. While it is off, no request is made and the transfer pages and sections are hidden.</value></data>
   <data name="Settings.Transfers.Groups.Label" xml:space="preserve"><value>Transfer groups to read</value></data>
-  <data name="Settings.Transfers.Groups.Help" xml:space="preserve"><value>all: every group. tracked: the groups of the home kingdom, the KvK opponent and the kingdoms members track. home: the home kingdom’s group only.</value></data>
+  <data name="Settings.Transfers.Groups.Help" xml:space="preserve"><value>all: every group. tracked: the groups of the home kingdom, the KvK opponent and the kingdoms members track. home: the home kingdom's group only.</value></data>
   <data name="Settings.Transfers.IndexHours.Label" xml:space="preserve"><value>Hours between reads of the transfer list</value></data>
   <data name="Settings.Transfers.IndexHours.Help" xml:space="preserve"><value>How often the list of transfers, with their dates and groups, is read.</value></data>
   <data name="Settings.Transfers.LiveMinutes.Label" xml:space="preserve"><value>Minutes between group reads during a transfer</value></data>
@@ -7253,7 +7253,7 @@ After it works you can change your name back.</value></data>
   <data name="Settings.Transfers.PageLoadMaxPerDay.Label" xml:space="preserve"><value>Page loads a day, whole site</value></data>
   <data name="Settings.Transfers.PageLoadMaxPerDay.Help" xml:space="preserve"><value>The most kingdoms that page views may load in one day. 0 loads none.</value></data>
   <data name="Settings.Transfers.PageLoadMaxPerVisitor.Label" xml:space="preserve"><value>Page loads a day, per visitor</value></data>
-  <data name="Settings.Transfers.PageLoadMaxPerVisitor.Help" xml:space="preserve"><value>The most loads one visitor’s page views may start in one day. 0 loads none.</value></data>
+  <data name="Settings.Transfers.PageLoadMaxPerVisitor.Help" xml:space="preserve"><value>The most loads one visitor's page views may start in one day. 0 loads none.</value></data>
   <data name="Settings.Transfers.PageReloadMinutes.Label" xml:space="preserve"><value>Minutes before a page load is repeated</value></data>
   <data name="Settings.Transfers.PageReloadMinutes.Help" xml:space="preserve"><value>How old a copy that is not final may get before a view loads it again.</value></data>
   <data name="Settings.Transfers.PageRetryMinutes.Label" xml:space="preserve"><value>Minutes to wait after a failed load</value></data>

@@ -7237,7 +7237,7 @@
   <data name="Settings.Transfers.Enabled.Label" xml:space="preserve"><value>قراءة انتقالات الممالك</value></data>
   <data name="Settings.Transfers.Enabled.Help" xml:space="preserve"><value>مفتاح ميزة الانتقالات. عند إيقافه لا يُرسل أي طلب، وتبقى صفحات الانتقالات وأقسامها مخفية.</value></data>
   <data name="Settings.Transfers.Groups.Label" xml:space="preserve"><value>مجموعات الانتقال المقروءة</value></data>
-  <data name="Settings.Transfers.Groups.Help" xml:space="preserve"><value>all: كل المجموعات. tracked: مجموعات المملكة الرئيسية وخصم ‎KvK‎ والممالك التي يتابعها الأعضاء. home: مجموعة المملكة الرئيسية فقط.</value></data>
+  <data name="Settings.Transfers.Groups.Help" xml:space="preserve"><value>all: كل المجموعات. tracked: مجموعات المملكة الرئيسية وخصم ⁦KvK⁩ والممالك التي يتابعها الأعضاء. home: مجموعة المملكة الرئيسية فقط.</value></data>
   <data name="Settings.Transfers.IndexHours.Label" xml:space="preserve"><value>الساعات بين قراءات قائمة الانتقالات</value></data>
   <data name="Settings.Transfers.IndexHours.Help" xml:space="preserve"><value>كم مرة تُقرأ قائمة الانتقالات مع تواريخها ومجموعاتها.</value></data>
   <data name="Settings.Transfers.LiveMinutes.Label" xml:space="preserve"><value>الدقائق بين قراءات المجموعة أثناء الانتقال</value></data>
