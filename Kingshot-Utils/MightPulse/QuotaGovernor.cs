@@ -127,6 +127,17 @@ public sealed class QuotaGovernor(TimeProvider time)
     }
 
     /// <summary>
+    /// Whether this caller still has requests today, so a call refused now can go out within about a minute. A longer Retry-After
+    /// (the day's limit) counts as no.
+    /// </summary>
+    public bool HasRoomToday(CallPriority p, int interactiveDailyReserve)
+    {
+        var now = time.GetUtcNow();
+        lock (_gate)
+            return _blockedUntil <= now.AddMinutes(1) && HasDailyRoomLocked(p, interactiveDailyReserve, now);
+    }
+
+    /// <summary>
     /// Atomically reserves what a call costs in the local minute count, and a concurrent slot, while protecting the account’s daily
     /// reserve. A call the account has no room for is refused here: MightPulse would answer 429, which blocks every key of the account.
     /// </summary>
@@ -158,9 +169,11 @@ public sealed class QuotaGovernor(TimeProvider time)
                     _minuteSlots.Remove(id);
             if (_minuteSlots.Values.Any(slot => slot.Cost.UsesUpMinute))
                 return null; // nothing is left of this minute until that call has answered or the minute is over
-            // The account's own count of what is left. A call that uses up the minute takes the rest, however little that is.
+            // The account's own count of what is left, less the calls its last answer did not know about (visitors are not held back
+            // by those). A call that uses up the minute takes the rest, however little that is.
             var minuteReset = _latest?.ResetMinute is { } reset && reset > now ? reset : (DateTimeOffset?)null;
-            if (!price.UsesUpMinute && minuteReset is not null && requests > _latest?.RemainingMinute)
+            var onTheirWay = priority == CallPriority.Background ? _inFlight.Values.Sum(v => (long)v) : 0;
+            if (!price.UsesUpMinute && minuteReset is not null && requests + onTheirWay > _latest?.RemainingMinute)
                 return null;
             var limit = _latest?.LimitMinute is > 0 ? _latest.LimitMinute.Value : 60;
             var share = priority == CallPriority.Background ? Math.Clamp(minuteSharePercent, 1, 100) : 100;
@@ -204,9 +217,12 @@ public sealed class QuotaGovernor(TimeProvider time)
         var s = _latest;
         if (s is null)
             return true;
-        if (s.RemainingMinute is <= 0 && s.ResetMinute > now)
-            return false;
-        var remainingDay = s.RemainingDailyAt(now);
+        return !(s.RemainingMinute is <= 0 && s.ResetMinute > now) && HasDailyRoomLocked(p, interactiveDailyReserve, now);
+    }
+
+    private bool HasDailyRoomLocked(CallPriority p, int interactiveDailyReserve, DateTimeOffset now)
+    {
+        var remainingDay = _latest?.RemainingDailyAt(now);
         if (remainingDay is <= 0)
             return false;
         return p != CallPriority.Background || remainingDay > interactiveDailyReserve || remainingDay is null;

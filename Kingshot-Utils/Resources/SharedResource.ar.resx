@@ -1190,7 +1190,7 @@
   <data name="Admin.Crawler.Stop.budget" xml:space="preserve"><value>توقف: نفدت الحصة</value></data>
   <data name="Admin.Crawler.Stop.quota" xml:space="preserve"><value>توقف: بلغ حد الحصة في API</value></data>
   <data name="Admin.Crawler.Stop.no_key" xml:space="preserve"><value>توقف: لا يوجد مفتاح API متاح</value></data>
-  <data name="Admin.Crawler.Stop.no_room" xml:space="preserve"><value>توقف: لا متسع لقائمة لاعبين في هذه الدقيقة، بانتظار الدقيقة التالية</value></data>
+  <data name="Admin.Crawler.Stop.no_room" xml:space="preserve"><value>توقف: لم تبقَ طلبات في هذه الدقيقة، بانتظار الدقيقة التالية</value></data>
   <data name="Admin.Crawler.Stop.circuit_open" xml:space="preserve"><value>توقف: واجهة API تتعطل، بانتظار التعافي</value></data>
   <data name="Admin.Crawler.Stop.cached_only" xml:space="preserve"><value>توقف: وضع البيانات المخزّنة فقط مفعّل</value></data>
   <data name="Admin.Crawler.RunNow" xml:space="preserve"><value>تشغيل الآن</value></data>
@@ -1220,7 +1220,7 @@
   <data name="Admin.Crawler.Set.FollowUp" xml:space="preserve"><value>إذا استغرق التحديث أطول من مهلة الانتظار، يُعاد جلبه حين يجهز (مجانًا خلال 10 دقائق)</value></data>
   <data name="Admin.Crawler.Set.RefreshStored" xml:space="preserve"><value>إعادة جلب كل ما هو مخزّن أيضًا عندما يصبح أقدم من الفترة (غير ضروري عادةً: التحديث عند العرض يُبقي ما يفتحه الناس حديثًا بجزء بسيط من الطلبات)</value></data>
   <data name="Admin.Crawler.Set.TopPlayers" xml:space="preserve"><value>الاحتفاظ أيضًا بلوحة أقوى اللاعبين لكل مملكة</value></data>
-  <data name="Admin.Crawler.Set.MembersFull" xml:space="preserve"><value>جلب هذه التفاصيل مع التحالف نفسه في استدعاء واحد. لا يُستخدم إلا ما دام مخطط الحصة يحسب هذا الاستدعاء طلبًا واحدًا. يحسبه MightPulse الآن طلبًا لكل عضو ويستهلك دقيقة الحساب كاملة، لذلك يُجلب الأعضاء كقوائم لاعبين بدلًا من ذلك، وبعدد الطلبات نفسه.</value></data>
+  <data name="Admin.Crawler.Set.MembersFull" xml:space="preserve"><value>جلب هذه التفاصيل مع التحالف نفسه في استدعاء واحد. لا يُستخدم إلا ما دام مخطط الحصة يحسب هذا الاستدعاء طلبًا واحدًا. تحسبه وثائق MightPulse طلبًا لكل عضو مع ما تبقّى من دقيقة الحساب. وما دام المخطط يحسبه هكذا، يُجلب الأعضاء كقوائم لاعبين بدلًا من ذلك، وبعدد الطلبات نفسه.</value></data>
   <data name="Admin.Crawler.Set.PlayerDetails" xml:space="preserve"><value>جلب التفاصيل الكاملة (الأبطال والعتاد) لكل عضو في التحالف أيضًا</value></data>
   <data name="Admin.Crawler.Set.Cost" xml:space="preserve"><value>التكلفة: نحو طلب واحد لكل مملكة، وطلب لكل تحالف (يفهرس أيضًا نحو 90 عضوًا بأسمائهم)، وطلب لكل لوحة، وطلب لكل لاعب للتفاصيل الكاملة (يُرسل حتى 50 لاعبًا في الاستدعاء الواحد، ويُحسب كل منهم). يسمح MightPulse لحساب Discord بـ 5,000 طلب يوميًا و60 في الدقيقة، أو 30,000 و360 لداعمي Mighty. المفاتيح الإضافية للحساب نفسه لا تزيد شيئًا، أما مفاتيح حساب آخر فتزيد الحد.</value></data>
   <data name="Admin.Crawler.Set.MinChars" xml:space="preserve"><value>أقصر اسم يمكن البحث عنه</value></data>
@@ -1324,7 +1324,7 @@
   <data name="Admin.Usage.Group.Freshness" xml:space="preserve"><value>مدى الحداثة المطلوبة من MightPulse</value></data>
   <data name="Admin.Usage.Set.BackgroundMaxAge" xml:space="preserve"><value>تقبل أعمال الخلفية نسخة من MightPulse عمرها حتى (دقائق)</value></data>
   <data name="Admin.Usage.Set.ButtonMaxAge" xml:space="preserve"><value>يقبل زر التحديث نسخة عمرها حتى (ثوانٍ)</value></data>
-  <data name="Admin.Usage.Set.FreshnessHelp" xml:space="preserve"><value>النسخة الموجودة لدى MightPulse لا تكلّف شيئًا؛ وطلب بيانات أحدث يكلّف طلبًا. ينطبق هذا على بيانات اللاعبين، وهي الوحيدة التي يسمح MightPulse بهذا الطلب لها.</value></data>
+  <data name="Admin.Usage.Set.FreshnessHelp" xml:space="preserve"><value>تُحسب كل قراءة طلبًا، حتى لو كانت لدى MightPulse نسخة جاهزة. والاستدعاء المتكرر الذي يجلب التحديث هو وحده المجاني. وكلما زاد العمر المسموح قلّت التحديثات المطلوبة. ينطبق هذا على بيانات اللاعبين والتحالفات.</value></data>
   <data name="Admin.Usage.Group.Home" xml:space="preserve"><value>مهمة المملكة الرئيسية</value></data>
   <data name="Admin.Usage.Set.ScoresDuring" xml:space="preserve"><value>نقاط ⁦KvK⁩ أثناء ⁦KvK⁩: كل (دقائق)</value></data>
   <data name="Admin.Usage.Set.ScoresIdle" xml:space="preserve"><value>نقاط ⁦KvK⁩ خارج ⁦KvK⁩: كل (دقائق، 0 = أبدًا)</value></data>
@@ -4193,7 +4193,7 @@
   <data name="Admin.Quota.History.Observed" xml:space="preserve"><value>الاستدعاءات المرصودة</value></data>
   <data name="Admin.Quota.History.Charged" xml:space="preserve"><value>المرصود المحتسب</value></data>
   <data name="Admin.Quota.Settings" xml:space="preserve"><value>إعدادات المخطط</value></data>
-  <data name="Admin.Quota.Settings.Help" xml:space="preserve"><value>تحدد هذه الإعدادات العتبات وطريقة قراءة التكاليف. وتحدد إعدادات التكلفة أيضًا كيف تحسب مفاتيح API والزاحف كل استدعاء، أما القيم الأخرى فلا تغيّر طريقة صرف الاستدعاءات (هذا في صفحة استهلاك API). يمكن للمالك وحده حفظها.</value></data>
+  <data name="Admin.Quota.Settings.Help" xml:space="preserve"><value>تحدد هذه الإعدادات العتبات وطريقة قراءة التكاليف. وثلاثة منها تغيّر أيضًا طريقة صرف الاستدعاءات: تكلفة قوائم اللاعبين، وتكلفة التحالف مع كل أعضائه (كيف تحسب مفاتيح API والزاحف هذه الاستدعاءات)، وحصة قوائم اللاعبين في الخلفية من الدقيقة. أما الحدود الأخرى ففي صفحة استهلاك API. يمكن للمالك وحده حفظها.</value></data>
   <data name="Admin.Quota.Freq.EveryMinutes" xml:space="preserve"><value>كل {0} دقيقة</value></data>
   <data name="Admin.Quota.Freq.KvkScores" xml:space="preserve"><value>كل {0} دقيقة أثناء يوم المعركة، وكل {1} دقيقة في غير ذلك</value></data>
   <data name="Admin.Quota.Freq.OnceADay" xml:space="preserve"><value>مرة في اليوم</value></data>
@@ -4217,6 +4217,8 @@
   <data name="Settings.Quota.BurstSharePercent.Help" xml:space="preserve"><value>تُوسم الميزة التي تُطلق استدعاءات معًا أكثر من هذه النسبة من سماح المفاتيح في الدقيقة بأنها ضيقة.</value></data>
   <data name="Settings.Quota.VisitorFloor.Label" xml:space="preserve"><value>أقل عدد استدعاءات للزوار في الخطة</value></data>
   <data name="Settings.Quota.VisitorFloor.Help" xml:space="preserve"><value>تحتسب الخطة هذا العدد من الاستدعاءات يوميًا للزوار على الأقل حتى قبل وجود سجل.</value></data>
+  <data name="Settings.Quota.BackgroundListMinutePercent.Label" xml:space="preserve"><value>قوائم اللاعبين في الخلفية: الحصة من الدقيقة</value></data>
+  <data name="Settings.Quota.BackgroundListMinutePercent.Help" xml:space="preserve"><value>كم يمكن استهلاكه من حد الحساب في الدقيقة قبل أن تنتظر قوائم اللاعبين الخاصة باللقطة اليومية والتحديث عند المشاهدة الدقيقة التالية. ويبقى الباقي متاحًا للزوار. اجعله أعلى من حصة الزاحف، وإلا انتظرت هذه القوائم ما دام الزاحف يعمل.</value></data>
   <data name="Settings.Quota.UseObservedCost.Label" xml:space="preserve"><value>استخدام التكلفة المرصودة</value></data>
   <data name="Settings.Quota.UseObservedCost.Help" xml:space="preserve"><value>استبدال التكلفة المفترضة لنوع الاستدعاء بما أظهرته الأيام الأخيرة عند توفر عدد كافٍ من الاستدعاءات.</value></data>
   <data name="Settings.Quota.ObservedMinCalls.Label" xml:space="preserve"><value>عدد الاستدعاءات اللازم لاستخدام التكلفة المرصودة</value></data>
@@ -4234,7 +4236,7 @@
   <data name="Settings.Quota.DataSourceCurrency.Invalid" xml:space="preserve"><value>يجب أن يكون رمز العملة ثلاثة أحرف لاتينية، مثل USD.</value></data>
   <data name="Settings.Quota.CostDaysPerMonth.Label" xml:space="preserve"><value>أيام الشهر لحساب التكلفة اليومية</value></data>
   <data name="Settings.Quota.CostDaysPerMonth.Help" xml:space="preserve"><value>يُقسم المبلغ الشهري على هذا العدد من الأيام لينتج تكلفة اليوم الواحد.</value></data>
-  <data name="Settings.Quota.Cost.Help" xml:space="preserve"><value>كم استدعاءً من الحصة اليومية يُحتسب الطلب الواحد: PerCall (واحد)، PerId (واحد لكل معرّف في الدفعة)، PerMember (واحد لكل عضو في التحالف). تحسب مفاتيح API والزاحف استدعاءاتها بهذه الطريقة. وفي الخطة تحل التكلفة المرصودة محل هذا عند توفر سجل كافٍ.</value></data>
+  <data name="Settings.Quota.Cost.Help" xml:space="preserve"><value>كم استدعاءً من الحصة اليومية يُحتسب الطلب الواحد: PerCall (واحد)، PerId (واحد لكل معرّف في الدفعة)، PerMember (واحد لكل عضو في التحالف). في قوائم اللاعبين والتحالف مع كل أعضائه تحسب مفاتيح API والزاحف بهذه الطريقة أيضًا، أما الأنواع الأخرى فيغيّر الإعداد الخطة وحدها. وفي الخطة تحل التكلفة المرصودة محل هذا عند توفر سجل كافٍ.</value></data>
   <data name="Settings.Quota.Cost.player.Label" xml:space="preserve"><value>تكلفة قراءات اللاعبين</value></data>
   <data name="Settings.Quota.Cost.players.Label" xml:space="preserve"><value>تكلفة قراءات دفعات اللاعبين</value></data>
   <data name="Settings.Quota.Cost.alliance.Label" xml:space="preserve"><value>تكلفة قراءات التحالفات</value></data>

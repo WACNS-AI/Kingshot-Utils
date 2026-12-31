@@ -518,10 +518,16 @@ public sealed class CrawlerJob(
                 break;
             if (group.Any(row => row.FollowUpUntilUtc <= AtOrAfterTick(t).UtcDateTime))
                 continue;
-            if (!MightPulseResource.TryParse(group.Key, out var resource) || resource is null)
+            if (!MightPulseResource.TryParse(group.Key, out var resource) || resource is null || !resource.HasFreeFollowUp)
+            {
+                // Booked before that call was known to be charged in full: it joins the paid work now, or it would wake the loop until
+                // it expires.
+                await db.ExecuteAsync(
+                    "UPDATE crawl_queue SET queue_class = 1, followup_resource = NULL, followup_until_utc = NULL "
+                        + "WHERE queue_class = 2 AND followup_resource = @key",
+                    new { key = group.Key }, ct).ConfigureAwait(false);
                 continue;
-            if (!resource.HasFreeFollowUp)
-                continue; // booked before that call was known to be charged in full: it expires and joins the paid work
+            }
 
             if (resource is PlayersBatchResource batch)
                 await PlayersAsync(t, group.ToList(), ct, batch).ConfigureAwait(false);
@@ -665,6 +671,12 @@ public sealed class CrawlerJob(
         var receivedAt = AtOrAfterTick(t);
         if (result is null)
             return; // the tick stopped; the item stays due
+        if (result.ErrorCode == ResilientMightPulseClient.NoRoomCode)
+        {
+            if (followUp is not null)
+                await PostponeFollowUpAsync(t, followUp, ct).ConfigureAwait(false);
+            return;
+        }
 
         if (result.Status == MightPulseStatus.Ok && result.Value is AllianceMembersDto full && resource is AllianceResource alliance)
             await StoreMembersAsync(t, alliance, full, ct).ConfigureAwait(false);
@@ -683,6 +695,19 @@ public sealed class CrawlerJob(
         var receivedAt = AtOrAfterTick(t);
         if (result is null)
             return;
+        if (result.ErrorCode == ResilientMightPulseClient.NoRoomCode)
+        {
+            // The parts cost the same as the whole, so what still fits this minute goes out. A free second look has to be the same
+            // call again, so it waits.
+            if (followUp is not null)
+                await PostponeFollowUpAsync(t, followUp, ct).ConfigureAwait(false);
+            else if (rows.Count > 1)
+            {
+                await PlayersAsync(t, rows[..(rows.Count / 2)], ct).ConfigureAwait(false);
+                await PlayersAsync(t, rows[(rows.Count / 2)..], ct).ConfigureAwait(false);
+            }
+            return;
+        }
 
         var found = new Dictionary<string, PlayerDto>(StringComparer.Ordinal);
         var dto = result.Status == MightPulseStatus.Ok ? result.Value as PlayersBatchDto : null;
@@ -740,13 +765,25 @@ public sealed class CrawlerJob(
         }
     }
 
+    /// <summary>The account that owes this free second look has no request left this minute: try again shortly, while it is still free.</summary>
+    private Task PostponeFollowUpAsync(Tick t, MightPulseResource followUp, CancellationToken ct) =>
+        db.ExecuteAsync(
+            "UPDATE crawl_queue SET due_utc = @due WHERE queue_class = 2 AND followup_resource = @key",
+            new { due = (AtOrAfterTick(t) + MinFollowUpDelay).UtcDateTime, key = followUp.Key },
+            ct
+        );
+
     private DateTimeOffset AtOrAfterTick(Tick tick)
     {
         var now = time.GetUtcNow();
         return now > tick.Now ? now : tick.Now;
     }
 
-    /// <summary>One API call through the refresher, or null when the tick must stop (no key, breaker open, quota, budget).</summary>
+    /// <summary>
+    /// One API call through the refresher, or null when the tick must stop (no key, breaker open, quota, budget). A list of players, or
+    /// a free second look, that does not fit this minute does not stop it: the answer then carries
+    /// <see cref="ResilientMightPulseClient.NoRoomCode"/> and nothing was sent.
+    /// </summary>
     private async Task<MightPulseResult<object>?> CallAsync(Tick t, MightPulseResource resource, CancellationToken ct, bool followUp = false)
     {
         var requests = t.Costs.Of(resource).Requests;
@@ -757,10 +794,16 @@ public sealed class CrawlerJob(
         if (result.ErrorCode is { } code && NoCallErrors.Contains(code))
         {
             t.GiveBack(requests);
+            if (code == ResilientMightPulseClient.NoRoomCode && (requests > 1 || followUp))
+                return result;
             t.Stop = code;
             return null;
         }
 
+        // The API is switched off or refuses this kind, so nothing was sent. It still counts as one: a tick must not run through the
+        // whole queue.
+        if (result.ErrorCode is "api_off" or "locally_refused")
+            t.GiveBack(requests - 1);
         if (result.FreeCall)
             t.GiveBack(requests); // A confirmed free response does not count against the crawler budget.
         if (result.Status == MightPulseStatus.QuotaExhausted)

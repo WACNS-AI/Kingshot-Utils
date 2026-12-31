@@ -552,6 +552,27 @@ public class ApiKeyPoolTests
         pool.LeaseOf(1)!.Governor.Observe(new(60, 60, _time.GetUtcNow().AddMinutes(1), 5000, 3_020, reset));
         pool.LeaseOf(2)!.Governor.Observe(new(60, 60, _time.GetUtcNow().AddMinutes(1), 5000, 3_010, reset));
         Assert.Null(await pool.AcquireAsync("players:2", CallPriority.Background, 3_000, default, cost: new RequestCost(50)));
+
+        // Key 2 answered this list before, so it is asked first; it cannot pay for the list, and that must not end the search.
+        pool.LeaseOf(1)!.Governor.Block(TimeSpan.FromSeconds(1));
+        Assert.Equal(2, (await pool.AcquireAsync("players:3", CallPriority.Background, 3_000, default))?.KeyId);
+        _time.Advance(TimeSpan.FromSeconds(1));
         Assert.Equal(1, (await pool.AcquireAsync("players:3", CallPriority.Background, 3_000, default, cost: new RequestCost(15)))?.KeyId);
+    }
+
+    [Fact]
+    public async Task A_free_second_look_waits_for_the_account_that_owes_it()
+    {
+        _store.Add(1, accountGroup: "a").Add(2, accountGroup: "b");
+        using var pool = Pool();
+        var list = new RequestCost(12);
+        var first = await pool.AcquireAsync("players:1,2", CallPriority.Background, 0, default, cost: list);
+        pool.Report(first!, MightPulseStatus.Ok, null, "players:1,2", updateQueued: true);
+        pool.LeaseOf(first!.KeyId)!.Governor.Block(TimeSpan.FromSeconds(10));
+
+        Assert.Null(await pool.AcquireAsync("players:1,2", CallPriority.Background, 0, default, cost: list)); // the other account would charge 12
+        Assert.True(pool.OnlyWaitsForTheMinute("players:1,2", CallPriority.Background, 0));
+        _time.Advance(TimeSpan.FromSeconds(10));
+        Assert.Equal(first.KeyId, (await pool.AcquireAsync("players:1,2", CallPriority.Background, 0, default, cost: list))?.KeyId);
     }
 }

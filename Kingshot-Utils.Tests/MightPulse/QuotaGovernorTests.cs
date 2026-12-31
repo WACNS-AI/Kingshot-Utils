@@ -169,10 +169,45 @@ public class QuotaGovernorTests
     public void A_call_that_uses_up_the_minute_keeps_the_account_until_the_minute_ends()
     {
         var g = Gov();
-        g.Observe(new(60, 30, _time.GetUtcNow().AddSeconds(20), 5000, 5000, null));
-        Assert.NotNull(g.TryReserve(CallPriority.Background, 9, 80, 0, new RequestCost(100, UsesUpMinute: true))); // 100 members, not held to the 30 left
-        Assert.Null(g.TryReserve(CallPriority.Interactive, 9, 100));
+        g.Observe(new(360, 90, _time.GetUtcNow().AddSeconds(20), 30_000, 30_000, null));
+        Assert.NotNull(g.TryReserve(CallPriority.Background, 9, 80, 0, new RequestCost(100, UsesUpMinute: true))); // 100 members, not held to the 90 left
+        Assert.Null(g.TryReserve(CallPriority.Interactive, 9, 100)); // 101 of 360 by our count, but nothing is left of the minute
         _time.Advance(TimeSpan.FromSeconds(20));
         Assert.NotNull(g.TryReserve(CallPriority.Interactive, 9, 100));
+    }
+
+    [Fact]
+    public void The_answer_to_a_call_that_uses_up_the_minute_says_what_is_really_left()
+    {
+        var g = Gov();
+        g.Observe(new(360, 300, _time.GetUtcNow().AddSeconds(40), 30_000, 30_000, null));
+        var whole = g.TryReserve(CallPriority.Background, 9, 80, 0, new RequestCost(100, UsesUpMinute: true));
+        g.Observe(new(360, 299, _time.GetUtcNow().AddSeconds(40), 30_000, 29_999, null)); // billed as one after all
+        g.Complete(whole!.Value);
+        Assert.NotNull(g.TryReserve(CallPriority.Interactive, 9, 100));
+    }
+
+    [Fact]
+    public void Background_calls_leave_room_in_the_accounts_minute_for_the_ones_still_on_their_way()
+    {
+        var g = Gov();
+        g.Observe(new(60, 20, _time.GetUtcNow().AddMinutes(1), 5000, 5000, null)); // 40 were used before this site started
+        Assert.NotNull(g.TryReserve(CallPriority.Background, 9, 100, 0, new RequestCost(12)));
+        Assert.Null(g.TryReserve(CallPriority.Background, 9, 100, 0, new RequestCost(12))); // 24 of the 20 left: a 429 for everyone
+        Assert.NotNull(g.TryReserve(CallPriority.Interactive, 9, 100));
+    }
+
+    [Fact]
+    public void Room_today_is_told_apart_from_a_spent_minute_and_a_long_block()
+    {
+        var g = Gov();
+        g.Observe(new(60, 0, _time.GetUtcNow().AddMinutes(1), 5000, 3_001, _time.GetUtcNow().AddHours(5)));
+        Assert.False(g.CanSpend(CallPriority.Background, 3_000));
+        Assert.True(g.HasRoomToday(CallPriority.Background, 3_000));
+        Assert.False(g.HasRoomToday(CallPriority.Background, 3_001));
+        g.Block(TimeSpan.FromSeconds(30));
+        Assert.True(g.HasRoomToday(CallPriority.Background, 0));
+        g.Block(TimeSpan.FromHours(5)); // the day's limit
+        Assert.False(g.HasRoomToday(CallPriority.Background, 0));
     }
 }

@@ -53,7 +53,8 @@ public sealed class BackgroundRefreshQueue(
 
     /// <summary>
     /// Queues <paramref name="r"/>. With a <paramref name="cooldown"/>, a resource attempted within it is not queued again,
-    /// whatever that attempt's outcome (a failing or empty refresh must not cost an API call per view).
+    /// whatever that attempt's outcome (a failing or empty refresh must not cost an API call per view). Only one that was never sent,
+    /// because this minute's requests were used up, may be queued again by the next view.
     /// </summary>
     public bool TryEnqueue(MightPulseResource r, TimeSpan? cooldown = null)
     {
@@ -125,14 +126,11 @@ public sealed class BackgroundRefreshQueue(
                             async () =>
                             {
                                 if (players.Count == 1)
-                                {
-                                    await refresher().RefreshAsync(first, CallPriority.Background, null, ct).ConfigureAwait(false);
-                                    return;
-                                }
-
-                                await PlayerBatch
+                                    return await OneAsync(first, ct).ConfigureAwait(false);
+                                var sent = await PlayerBatch
                                     .RefreshAsync(refresher(), store, players.Select(p => p.Id).ToList(), _time.GetUtcNow(), ct)
                                     .ConfigureAwait(false);
+                                return players.Where(p => sent.NotSent.Contains(p.Id)).Select(p => p.Key).ToList();
                             },
                             ct
                         )
@@ -140,10 +138,17 @@ public sealed class BackgroundRefreshQueue(
                     continue;
                 }
 
-                await RunAsync([r.Key], s, () => refresher().RefreshAsync(r, CallPriority.Background, null, ct), ct).ConfigureAwait(false);
+                await RunAsync([r.Key], s, () => OneAsync(r, ct), ct).ConfigureAwait(false);
             }
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+    }
+
+    /// <summary>Refreshes one resource. Returns its key when it has to wait for the next minute, else nothing.</summary>
+    private async Task<IReadOnlyList<string>> OneAsync(MightPulseResource r, CancellationToken ct)
+    {
+        var result = await refresher().RefreshAsync(r, CallPriority.Background, null, ct).ConfigureAwait(false);
+        return ResilientMightPulseClient.CanRetrySoon(result) ? [r.Key] : [];
     }
 
     /// <summary>Adds waiting players to <paramref name="players"/> (up to 50) for at most <paramref name="wait"/>; anything else waits in <paramref name="stash"/>.</summary>
@@ -183,8 +188,16 @@ public sealed class BackgroundRefreshQueue(
         }
     }
 
-    /// <summary>Runs one refresh (single or batch) within the background budget, always releasing its keys.</summary>
-    private async Task RunAsync(IReadOnlyList<string> keys, Settings.SiteSettings? s, Func<Task> work, CancellationToken ct)
+    /// <summary>
+    /// Runs one refresh (single or batch) within the background budget, always releasing its keys. <paramref name="work"/> returns the
+    /// keys there was no room for this minute; those lose their cooldown.
+    /// </summary>
+    private async Task RunAsync(
+        IReadOnlyList<string> keys,
+        Settings.SiteSettings? s,
+        Func<Task<IReadOnlyList<string>>> work,
+        CancellationToken ct
+    )
     {
         try
         {
@@ -203,7 +216,12 @@ public sealed class BackgroundRefreshQueue(
             }
 
             using var source = ApiCallSource.Use(ApiCallSource.AutoRefresh);
-            await work().ConfigureAwait(false);
+            var notSent = await work().ConfigureAwait(false);
+            lock (_gate)
+            {
+                foreach (var k in notSent)
+                    _attempts.Remove(k);
+            }
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {

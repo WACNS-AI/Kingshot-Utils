@@ -35,16 +35,21 @@ public class SnapshotJobTests : IClassFixture<SiteFactory>
         /// <summary>Refuses everything with this code, as the client does without a key, at the daily reserve or in cached-only mode.</summary>
         public string? RefuseAll { get; set; }
 
+        /// <summary>The kind of resource there is no request left for this minute.</summary>
+        public Type? NoRoomFor { get; set; }
+
         public Task<MightPulseResult<object>> FetchMissAsync(MightPulseResource r, CancellationToken ct) => throw new NotSupportedException();
 
         public async Task<MightPulseResult<object>> RefreshAsync(MightPulseResource r, CallPriority p, long? userId, CancellationToken ct)
         {
             if (RefuseAll is { } code)
                 return new MightPulseResult<object>(MightPulseStatus.QuotaExhausted, ErrorCode: code);
+            if (r.GetType() == NoRoomFor)
+                return new MightPulseResult<object>(MightPulseStatus.QuotaExhausted, ErrorCode: "no_room");
             if (r is PlayersBatchResource batch)
             {
                 if (batch.Ids.Count > PlayerRoom)
-                    return new MightPulseResult<object>(MightPulseStatus.QuotaExhausted, ErrorCode: batch.Ids.Count > 1 ? "no_room" : "no_key");
+                    return new MightPulseResult<object>(MightPulseStatus.QuotaExhausted, ErrorCode: "no_room");
                 PlayerRoom -= batch.Ids.Count;
             }
             Asked.Add(r);
@@ -61,6 +66,7 @@ public class SnapshotJobTests : IClassFixture<SiteFactory>
     private const long HomeAid = 100;
 
     private readonly IMySqlDb _db;
+    private readonly ISettings _catalog;
     private readonly FakeSettings _settings = new()
     {
         Current = new SiteSettings { HomeKingdomId = 1241, HomeAllianceTag = "NAM" },
@@ -71,6 +77,7 @@ public class SnapshotJobTests : IClassFixture<SiteFactory>
     public SnapshotJobTests(SiteFactory f)
     {
         _db = f.Services.GetRequiredService<IMySqlDb>();
+        _catalog = f.Services.GetRequiredService<ISettings>();
         foreach (var t in SnapshotRecorderTests.Tables.Append("watchlist").Append("api_calls").Append("stored_resources"))
             _db.ExecuteAsync($"DELETE FROM {t}").GetAwaiter().GetResult();
         _db.ExecuteAsync("DELETE FROM crawl_state WHERE name LIKE 'snapshot.%'").GetAwaiter().GetResult();
@@ -160,6 +167,35 @@ public class SnapshotJobTests : IClassFixture<SiteFactory>
         _refresher.PlayerRoom = 60;
         await _job.RunOnceAsync(Nov14At3.AddMinutes(1), default);
         Assert.Equal(Enumerable.Range(71, 10).Select(i => i.ToString(System.Globalization.CultureInfo.InvariantCulture)), BatchIds.Order());
+        Assert.Equal(new DateOnly(2026, 11, 14), await new HistoryStore(_db).LastJobDayAsync(default));
+    }
+
+    [Fact]
+    public async Task An_alliance_or_kingdom_with_no_request_left_this_minute_is_asked_for_on_the_next_tick()
+    {
+        var job = new SnapshotJob(
+            _refresher,
+            new StoredResourceStore(_db),
+            new HistoryStore(_db),
+            new WatchlistStore(_db, TimeProvider.System),
+            _settings,
+            new FakeTimeProvider(Nov14At3),
+            catalog: _catalog,
+            targets: new Kingshot_Utils.Features.Intel.Targets.TargetStore(_db, new FakeTimeProvider(Nov14At3))
+        );
+
+        _refresher.NoRoomFor = typeof(AllianceResource);
+        await job.RunOnceAsync(Nov14At3, default);
+        Assert.Empty(_refresher.Asked);
+
+        _refresher.NoRoomFor = typeof(KingdomResource);
+        await job.RunOnceAsync(Nov14At3.AddMinutes(1), default);
+        Assert.Equal(["alliance:1241:NAM"], _refresher.Asked.Select(r => r.Key));
+        Assert.Null(await new HistoryStore(_db).LastJobDayAsync(default));
+
+        _refresher.NoRoomFor = null;
+        await job.RunOnceAsync(Nov14At3.AddMinutes(2), default);
+        Assert.Equal(["alliance:1241:NAM", "kingdom:1241"], _refresher.Asked.Select(r => r.Key));
         Assert.Equal(new DateOnly(2026, 11, 14), await new HistoryStore(_db).LastJobDayAsync(default));
     }
 

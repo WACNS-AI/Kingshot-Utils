@@ -850,7 +850,7 @@ public class CrawlerJobTests
     [Theory]
     [InlineData("kingdom:1241", "kingdom:1241")] // only players and alliances are updated on request
     [InlineData("alliance:1241:FUP", "alliancefull:1241:FUP")] // booked before that call was known to be charged in full
-    public async Task A_booked_follow_up_that_would_be_charged_is_left_to_expire(string row, string followUp)
+    public async Task A_booked_follow_up_that_would_be_charged_joins_the_paid_work(string row, string followUp)
     {
         using var e = new Env();
         await e.Configure(PlayersOnly);
@@ -860,10 +860,70 @@ public class CrawlerJobTests
             new { followUp, expires = T0.AddMinutes(8).UtcDateTime, row }
         );
 
-        Assert.Equal(0, await e.Job.RunOnceAsync(T0, default));
-        Assert.Empty(e.Refresher.Calls);
-        await e.Job.RunOnceAsync(T0.AddMinutes(8), default);
+        Assert.True(await e.Job.RunOnceAsync(T0, default) > 0);
         Assert.Equal(row, e.Refresher.Calls[0]); // paid for from the budget, as itself
+        Assert.Equal(0, await e.Db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM crawl_queue WHERE queue_class = 2"));
+    }
+
+    /// <summary>Refuses a list of players longer than <paramref name="room"/> says, as the key pool does, and takes what goes out off it.</summary>
+    private static Func<string, MightPulseResult<object>?> WithRoomFor(int room) =>
+        key =>
+        {
+            var requests = key.StartsWith("players:", StringComparison.Ordinal) ? key["players:".Length..].Split(',').Length : 1;
+            if (requests > room)
+                return new MightPulseResult<object>(MightPulseStatus.QuotaExhausted, ErrorCode: "no_room");
+            room -= requests;
+            return null;
+        };
+
+    [Fact]
+    public async Task A_list_of_players_that_does_not_fit_this_minute_goes_out_in_parts()
+    {
+        using var e = new Env();
+        await e.Configure(PlayersOnly);
+        e.Refresher.Rule = WithRoomFor(7);
+        await e.Job.EnqueueAsync(PlayerKeys(12), T0);
+
+        Assert.Equal(7, await e.Job.RunOnceAsync(T0, default)); // 6 and 1; nothing refused is counted
+        Assert.Equal("no_room", e.Job.LastStop); // not even one more fits
+        Assert.Equal(5, await e.Db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM crawl_queue WHERE due_utc <= @now", new { now = T0.UtcDateTime }));
+
+        e.Refresher.Rule = null;
+        Assert.Equal(5, await e.Job.RunOnceAsync(T0.AddMinutes(1), default));
+        Assert.Null(e.Job.LastStop);
+    }
+
+    [Fact]
+    public async Task A_free_second_look_that_does_not_fit_this_minute_waits_and_the_tick_goes_on()
+    {
+        using var e = new Env();
+        await e.Configure(PlayersOnly);
+        const string batchKey = "players:10001,10002";
+        await e.Job.EnqueueAsync([.. PlayerKeys(2), "alliance:1241:NEW"], T0.AddMinutes(-1));
+        await e.Db.ExecuteAsync(
+            "UPDATE crawl_queue SET queue_class = 2, last_outcome = 'queued', followup_resource = @batchKey, followup_until_utc = @expires WHERE kind = 'player'",
+            new { batchKey, expires = T0.AddMinutes(8).UtcDateTime }
+        );
+        e.Refresher.Rule = key => key == batchKey ? new(MightPulseStatus.QuotaExhausted, ErrorCode: "no_room") : null;
+
+        Assert.Equal(1, await e.Job.RunOnceAsync(T0, default));
+        Assert.Equal([batchKey, "alliance:1241:NEW"], e.Refresher.Calls);
+        Assert.Equal(T0.AddSeconds(15).UtcDateTime, await e.DueOf("player:governor:10001"));
+
+        e.Refresher.Rule = null;
+        await e.Job.RunOnceAsync(T0.AddSeconds(15), default);
+        Assert.Equal(batchKey, e.Refresher.Calls[^1]); // the same call again, still booked as free
+    }
+
+    [Fact]
+    public async Task With_the_api_switched_off_a_list_of_players_uses_up_no_more_than_one_request_of_the_budget()
+    {
+        using var e = new Env();
+        await e.Configure(PlayersOnly);
+        e.Refresher.Rule = _ => new(MightPulseStatus.Unavailable, ErrorCode: "api_off");
+        await e.Job.EnqueueAsync(PlayerKeys(50), T0);
+
+        Assert.Equal(1, await e.Job.RunOnceAsync(T0, default));
     }
 
     [Fact]

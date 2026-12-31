@@ -178,13 +178,18 @@ public sealed class ApiKeyPool : IDisposable
         if (
             _sticky.TryGetValue(resourceKey, out var s)
             && s.Until > now
-            && candidates.FirstOrDefault(e => e.Record.Id == s.KeyId) is { } sticky
+            && _entries.FirstOrDefault(e => e.Record.Id == s.KeyId) is { } sticky
         )
         {
-            ordered = ordered.Prepend(sticky);
+            if (candidates.Contains(sticky))
+                ordered = ordered.Prepend(sticky);
             if (s.UpdateQueued)
                 freeFor = sticky.Governor; // the account that asked for the update gets it free
         }
+        // Any other account would charge the whole list again for that second look, so background work waits for the one that asked,
+        // also while it is blocked.
+        if (freeFor is not null && priority == CallPriority.Background && cost?.Requests > 1)
+            ordered = ordered.Where(e => ReferenceEquals(e.Governor, freeFor));
 
         foreach (var e in ordered)
         {
@@ -322,6 +327,21 @@ public sealed class ApiKeyPool : IDisposable
     {
         var candidates = Selectable(_entries);
         return candidates.Count > 0 && (p != CallPriority.Background || candidates.Any(e => AccountRoom(e.Governor, _time.GetUtcNow()) > reserve));
+    }
+
+    /// <summary>
+    /// True when a working key's account still has requests today for this caller, so a call refused now only waits for the minute
+    /// to pass. False when there is no usable key, or only the visitors' daily reserve is left.
+    /// </summary>
+    public bool OnlyWaitsForTheMinute(string resourceKey, CallPriority p, int reserve)
+    {
+        var kind = KindOf(resourceKey);
+        return _entries.Any(e =>
+            e is { Record: { Enabled: true, Invalid: false } }
+            && !e.Breaker.IsOpen
+            && !e.RefusedKinds.ContainsKey(kind)
+            && e.Governor.HasRoomToday(p, reserve)
+        );
     }
 
     private List<Entry> Selectable(Entry[] entries) =>

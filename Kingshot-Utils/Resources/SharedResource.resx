@@ -1176,21 +1176,21 @@
   <data name="Admin.Crawler.State" xml:space="preserve"><value>Crawler</value></data>
   <data name="Admin.Crawler.On" xml:space="preserve"><value>Running</value></data>
   <data name="Admin.Crawler.Off" xml:space="preserve"><value>Off</value></data>
-  <data name="Admin.Crawler.CallsToday" xml:space="preserve"><value>API calls today</value></data>
+  <data name="Admin.Crawler.CallsToday" xml:space="preserve"><value>API requests today</value></data>
   <data name="Admin.Crawler.Queued" xml:space="preserve"><value>In the queue</value></data>
   <data name="Admin.Crawler.DueNow" xml:space="preserve"><value>Due now</value></data>
   <data name="Admin.Crawler.DueCount" xml:space="preserve"><value>{0} due</value></data>
   <data name="Admin.Crawler.IndexedPlayers" xml:space="preserve"><value>Searchable players</value></data>
   <data name="Admin.Crawler.IndexedAlliances" xml:space="preserve"><value>Searchable alliances</value></data>
   <data name="Admin.Crawler.LastRun" xml:space="preserve"><value>Last run:</value></data>
-  <data name="Admin.Crawler.LastCalls" xml:space="preserve"><value>{0} calls</value></data>
+  <data name="Admin.Crawler.LastCalls" xml:space="preserve"><value>{0} requests</value></data>
   <data name="Admin.Crawler.NotRunYet" xml:space="preserve"><value>The crawler has not run since the site started.</value></data>
   <data name="Admin.Crawler.ListedAll" xml:space="preserve"><value>Kingdom list last read:</value></data>
   <data name="Admin.Crawler.Listing" xml:space="preserve"><value>Reading the kingdom list (next page: {0}).</value></data>
   <data name="Admin.Crawler.Stop.budget" xml:space="preserve"><value>stopped: budget used up</value></data>
   <data name="Admin.Crawler.Stop.quota" xml:space="preserve"><value>stopped: API quota reached</value></data>
   <data name="Admin.Crawler.Stop.no_key" xml:space="preserve"><value>stopped: no API key available</value></data>
-  <data name="Admin.Crawler.Stop.no_room" xml:space="preserve"><value>stopped: no room for a list of players this minute, waiting</value></data>
+  <data name="Admin.Crawler.Stop.no_room" xml:space="preserve"><value>stopped: no requests left this minute, waiting for the next</value></data>
   <data name="Admin.Crawler.Stop.circuit_open" xml:space="preserve"><value>stopped: the API is failing, waiting</value></data>
   <data name="Admin.Crawler.Stop.cached_only" xml:space="preserve"><value>stopped: cached-only mode is on</value></data>
   <data name="Admin.Crawler.RunNow" xml:space="preserve"><value>Run now</value></data>
@@ -1220,7 +1220,7 @@
   <data name="Admin.Crawler.Set.FollowUp" xml:space="preserve"><value>If the update takes longer than the wait, fetch it again once it is ready (free within 10 minutes)</value></data>
   <data name="Admin.Crawler.Set.RefreshStored" xml:space="preserve"><value>Also re-fetch everything already stored once it is older than the interval (usually not needed: refresh on view keeps what people open fresh, at a fraction of the calls)</value></data>
   <data name="Admin.Crawler.Set.TopPlayers" xml:space="preserve"><value>Also keep each kingdom's top-players board</value></data>
-  <data name="Admin.Crawler.Set.MembersFull" xml:space="preserve"><value>Fetch those details together with the alliance in one call. Used only while the quota planner counts that call as one request. MightPulse now bills it one request per member and it uses up the account's whole minute, so members are fetched as lists of players instead, for the same number of requests.</value></data>
+  <data name="Admin.Crawler.Set.MembersFull" xml:space="preserve"><value>Fetch those details together with the alliance in one call. Used only while the quota planner counts that call as one request. The MightPulse docs bill it one request per member and the rest of the account's minute. While the planner counts it that way, members are fetched as lists of players instead, for the same number of requests.</value></data>
   <data name="Admin.Crawler.Set.PlayerDetails" xml:space="preserve"><value>Also fetch full details (heroes, gear) of every alliance member</value></data>
   <data name="Admin.Crawler.Set.Cost" xml:space="preserve"><value>Cost: about 1 request per kingdom, 1 per alliance (which also indexes its ~90 members by name), 1 per board, and 1 per player for full details (up to 50 players go in one call, each still counts). MightPulse allows a Discord account 5,000 requests a day and 60 a minute, or 30,000 and 360 for a Mighty patron. More keys on the same account add nothing; keys of another account do.</value></data>
   <data name="Admin.Crawler.Set.MinChars" xml:space="preserve"><value>Shortest name people can search for</value></data>
@@ -1253,8 +1253,8 @@
   <data name="Admin.Crawler.Error.Interval" xml:space="preserve"><value>The interval must be 1 to 720 hours.</value></data>
   <data name="Admin.Crawler.Error.PriorityAfterOverdue" xml:space="preserve"><value>Overdue priority must be 0 to 8,760 hours.</value></data>
   <data name="Admin.Crawler.Error.PriorityAfterFetch" xml:space="preserve"><value>Last-fetch priority must be 0 to 8,760 hours.</value></data>
-  <data name="Admin.Crawler.Error.PerDay" xml:space="preserve"><value>Calls per day must be 0 to 1,000,000.</value></data>
-  <data name="Admin.Crawler.Error.PerMinute" xml:space="preserve"><value>Calls per minute must be 1 to 1000.</value></data>
+  <data name="Admin.Crawler.Error.PerDay" xml:space="preserve"><value>Requests per day must be 0 to 1,000,000.</value></data>
+  <data name="Admin.Crawler.Error.PerMinute" xml:space="preserve"><value>Requests per minute must be 1 to 1000.</value></data>
   <data name="Admin.Crawler.Error.Tick" xml:space="preserve"><value>Run every 5 to 3600 seconds.</value></data>
   <data name="Admin.Crawler.Error.Alliances" xml:space="preserve"><value>Alliances per kingdom must be 0 to 100.</value></data>
   <data name="Admin.Crawler.Set.PageSize" xml:space="preserve"><value>Kingdoms per list page, "every kingdom" scope (1–96)</value></data>
@@ -1267,7 +1267,7 @@
   <data name="Admin.Crawler.Error.PerKey" xml:space="preserve"><value>Calls at the same time per key must be 1 to 64.</value></data>
   <data name="Admin.Crawler.Set.Unaffiliated" xml:space="preserve"><value>Also fetch players in no alliance found on the kingdom's leaderboards</value></data>
   <data name="Admin.Crawler.CapacityLabel" xml:space="preserve"><value>Keys allow</value></data>
-  <data name="Admin.Crawler.Capacity" xml:space="preserve"><value>{0} keys · {1} calls a minute · {2} left today · {3} at a time</value></data>
+  <data name="Admin.Crawler.Capacity" xml:space="preserve"><value>{0} keys · {1} requests a minute · {2} left today · {3} at a time</value></data>
   <data name="Admin.Crawler.NoCapacity" xml:space="preserve"><value>No API key capacity is available now. The crawler will wait for a reset or an available key.</value></data>
   <data name="Admin.Crawler.StatsSnapshot" xml:space="preserve"><value>Counts are captured when this page loads. Reload the page to see progress.</value></data>
   <data name="Admin.Crawler.Set.Parallelism" xml:space="preserve"><value>Calls at the same time (1–64)</value></data>
@@ -1324,7 +1324,7 @@
   <data name="Admin.Usage.Group.Freshness" xml:space="preserve"><value>How fresh to ask MightPulse to be</value></data>
   <data name="Admin.Usage.Set.BackgroundMaxAge" xml:space="preserve"><value>Background work accepts a MightPulse copy up to (minutes) old</value></data>
   <data name="Admin.Usage.Set.ButtonMaxAge" xml:space="preserve"><value>The Refresh button accepts a copy up to (seconds) old</value></data>
-  <data name="Admin.Usage.Set.FreshnessHelp" xml:space="preserve"><value>A copy MightPulse already has costs nothing; asking for fresher data costs a call. This applies to player data, the only kind MightPulse lets you ask this for.</value></data>
+  <data name="Admin.Usage.Set.FreshnessHelp" xml:space="preserve"><value>Every read counts as a request, even when MightPulse already has a copy. Only the repeat call that picks up an update is free. With a larger age fewer updates are asked for. This applies to player and alliance data.</value></data>
   <data name="Admin.Usage.Group.Home" xml:space="preserve"><value>Home kingdom job</value></data>
   <data name="Admin.Usage.Set.ScoresDuring" xml:space="preserve"><value>KvK scores during a KvK: every (minutes)</value></data>
   <data name="Admin.Usage.Set.ScoresIdle" xml:space="preserve"><value>KvK scores outside a KvK: every (minutes, 0 = never)</value></data>
@@ -2387,7 +2387,7 @@
   <data name="Admin.Crawler.Fold.Schedule" xml:space="preserve"><value>Schedule and scope</value></data>
   <data name="Admin.Crawler.Fold.ScheduleHint" xml:space="preserve"><value>fetch again after {0} h</value></data>
   <data name="Admin.Crawler.Fold.Budget" xml:space="preserve"><value>API budget</value></data>
-  <data name="Admin.Crawler.Fold.BudgetHint" xml:space="preserve"><value>{0} calls a day · {1} a minute</value></data>
+  <data name="Admin.Crawler.Fold.BudgetHint" xml:space="preserve"><value>{0} requests a day · {1} a minute</value></data>
   <data name="Admin.Crawler.Fold.Fetch" xml:space="preserve"><value>What to fetch</value></data>
   <data name="Admin.Crawler.Fold.FetchHint" xml:space="preserve"><value>Top {0} alliances per kingdom</value></data>
   <data name="Admin.Crawler.Fold.SearchHint" xml:space="preserve"><value>From {0} letters · up to {1} results</value></data>
@@ -4193,7 +4193,7 @@
   <data name="Admin.Quota.History.Observed" xml:space="preserve"><value>Observed calls</value></data>
   <data name="Admin.Quota.History.Charged" xml:space="preserve"><value>Observed charged</value></data>
   <data name="Admin.Quota.Settings" xml:space="preserve"><value>Planner settings</value></data>
-  <data name="Admin.Quota.Settings.Help" xml:space="preserve"><value>These set the thresholds and how costs are read. The cost settings also decide how the API keys and the crawler count each call; the other values do not change how calls are spent (that is on the API usage page). Only the owner can save them.</value></data>
+  <data name="Admin.Quota.Settings.Help" xml:space="preserve"><value>These set the thresholds and how costs are read. Three of them also change how calls are spent: the cost of player lists and of an alliance with all its members (how the API keys and the crawler count those calls), and the share of a minute for background player lists. The other limits are on the API usage page. Only the owner can save them.</value></data>
   <data name="Admin.Quota.Freq.EveryMinutes" xml:space="preserve"><value>every {0} min</value></data>
   <data name="Admin.Quota.Freq.KvkScores" xml:space="preserve"><value>every {0} min while a battle day runs, every {1} min otherwise</value></data>
   <data name="Admin.Quota.Freq.OnceADay" xml:space="preserve"><value>once a day</value></data>
@@ -4217,6 +4217,8 @@
   <data name="Settings.Quota.BurstSharePercent.Help" xml:space="preserve"><value>A feature that fires more calls together than this share of the keys' per-minute allowance is marked Tight.</value></data>
   <data name="Settings.Quota.VisitorFloor.Label" xml:space="preserve"><value>Fewest visitor calls to plan for</value></data>
   <data name="Settings.Quota.VisitorFloor.Help" xml:space="preserve"><value>The plan counts at least this many calls a day for visitors, even before there is history.</value></data>
+  <data name="Settings.Quota.BackgroundListMinutePercent.Label" xml:space="preserve"><value>Background player lists: share of a minute</value></data>
+  <data name="Settings.Quota.BackgroundListMinutePercent.Help" xml:space="preserve"><value>How much of an account's per-minute limit may be used before lists of players for the daily snapshot and refresh on view wait for the next minute. The rest stays free for visitors. Keep it above the crawler's share, or these lists wait while the crawler runs.</value></data>
   <data name="Settings.Quota.UseObservedCost.Label" xml:space="preserve"><value>Use observed cost</value></data>
   <data name="Settings.Quota.UseObservedCost.Help" xml:space="preserve"><value>Replace the assumed cost of a kind of call with what the last days showed, once there are enough calls.</value></data>
   <data name="Settings.Quota.ObservedMinCalls.Label" xml:space="preserve"><value>Calls needed before observed cost is used</value></data>
@@ -4234,7 +4236,7 @@
   <data name="Settings.Quota.DataSourceCurrency.Invalid" xml:space="preserve"><value>The currency must be three Latin letters, such as USD.</value></data>
   <data name="Settings.Quota.CostDaysPerMonth.Label" xml:space="preserve"><value>Days a month for the daily cost</value></data>
   <data name="Settings.Quota.CostDaysPerMonth.Help" xml:space="preserve"><value>The monthly amount is divided by this many days to give the cost of one day.</value></data>
-  <data name="Settings.Quota.Cost.Help" xml:space="preserve"><value>How many calls of daily quota one request counts as: PerCall (one), PerId (one per id in a batch), PerMember (one per alliance member). The API keys and the crawler count their calls this way. In the plan, the observed cost replaces this once there is enough history.</value></data>
+  <data name="Settings.Quota.Cost.Help" xml:space="preserve"><value>How many calls of daily quota one request counts as: PerCall (one), PerId (one per id in a batch), PerMember (one per alliance member). For player lists and an alliance with all its members, the API keys and the crawler count this way too; for the other kinds it changes only the plan. In the plan, the observed cost replaces this once there is enough history.</value></data>
   <data name="Settings.Quota.Cost.player.Label" xml:space="preserve"><value>Cost of player reads</value></data>
   <data name="Settings.Quota.Cost.players.Label" xml:space="preserve"><value>Cost of player batch reads</value></data>
   <data name="Settings.Quota.Cost.alliance.Label" xml:space="preserve"><value>Cost of alliance reads</value></data>

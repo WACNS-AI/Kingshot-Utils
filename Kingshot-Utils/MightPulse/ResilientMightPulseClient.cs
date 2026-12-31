@@ -68,10 +68,16 @@ public sealed class ResilientMightPulseClient(
     public static readonly TimeSpan DefaultBlock = ApiKeyPool.DefaultBlock;
 
     /// <summary>
-    /// The error code of a list of players no key has room for right now, although smaller calls still go out. Nothing was sent. Not
-    /// the same as <c>no_key</c>, which a smaller list would not get past.
+    /// The error code of a background call, or a list of players, that does not fit in what is left of this minute. Nothing was sent.
+    /// A shorter list may still fit, and the same call can go out once the minute is over. Not the same as <c>no_key</c>: no usable
+    /// key, or nothing left today above the visitors' reserve.
     /// </summary>
     public const string NoRoomCode = "no_room";
+
+    /// <summary>True when only this minute's limit is in the way (ours, or a short Retry-After), so asking again soon makes sense.</summary>
+    public static bool CanRetrySoon<T>(MightPulseResult<T> result) =>
+        result.Status == MightPulseStatus.QuotaExhausted
+        && (result.ErrorCode == NoRoomCode || result.RetryAfter is { } wait && wait <= DefaultBlock);
 
     /// <summary>
     /// How long a NotFound (unknown player, unpublished KvK scores) is remembered, so repeated views and the
@@ -482,6 +488,10 @@ public sealed class ResilientMightPulseClient(
 
             var fromSite = result is not null;
             var cost = Features.Quota.RequestCosts.Current(catalog).Of(resource);
+            // Lists of players fetched in the background would otherwise take every account's minute down to the last request.
+            var backgroundShare = priority == CallPriority.Background && resource is PlayersBatchResource
+                ? catalog?.Current(Features.Quota.QuotaSettings.BackgroundListMinutePercent) ?? Features.Quota.QuotaSettings.DefaultBackgroundListMinutePercent
+                : 100;
             for (var attempt = 0; !fromSite && attempt < MaxAttempts; attempt++)
             {
                 var crawler = ApiCallSource.Now == ApiCallSource.Crawler && s.CrawlerAutoScale;
@@ -495,14 +505,15 @@ public sealed class ResilientMightPulseClient(
                 var lease = await pool.AcquireAsync(
                     key, priority, s.InteractiveDailyReserve, token,
                     crawler ? Math.Clamp(s.CrawlerParallelPerKey, 1, 64) : int.MaxValue,
-                    crawler ? s.CrawlerKeySharePercent : 100,
+                    crawler ? s.CrawlerKeySharePercent : backgroundShare,
                     cost
                 ).ConfigureAwait(false);
                 if (lease is null)
                 {
                     if (result is not null)
                         break; // the previous key's verdict is the answer
-                    return cost.Requests > 1 && !pool.RefusedEverywhere(key) && pool.AnyAvailable(priority, s.InteractiveDailyReserve)
+                    return (cost.Requests > 1 || priority == CallPriority.Background)
+                        && pool.OnlyWaitsForTheMinute(key, priority, s.InteractiveDailyReserve)
                         ? new MightPulseResult<T>(MightPulseStatus.QuotaExhausted, ErrorCode: NoRoomCode, ResourceKey: key)
                         : NoKey<T>(key);
                 }

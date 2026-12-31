@@ -177,7 +177,8 @@ All under **Admin** (in the top menu for owners). Every setting below lives on i
   behind the keys: 5,000 requests a day free, 30,000 for Mighty members. "Every kingdom" (≈ 2,600 kingdoms, ~300k requests
   without player details) takes about 10 days per pass with one Mighty account; player details cost ~90 times more, so limit
   them to the alliances that matter. A key of another account goes faster; a second key of the same account does not. If the
-  API bills a call differently than its docs say, the owner corrects it under Quota planner (`quota.cost.*`).
+  API bills these calls differently than its docs say, the owner corrects it under Quota planner (`quota.cost.players`,
+  `quota.cost.alliancefull`).
 - **Name search**: the players box takes a governor ID or a name; alliances can be found by name or tag. It searches
   everything stored (by visitors or the crawler), through ngram full-text indexes, so any part of a name matches in any
   script.

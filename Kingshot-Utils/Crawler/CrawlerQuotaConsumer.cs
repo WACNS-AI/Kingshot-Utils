@@ -36,8 +36,7 @@ public sealed class CrawlerQuotaConsumer : IQuotaConsumer
                 ("ranks", 2),
                 ("alliance", 3),
                 ("alliancefull", s.CrawlerPlayerDetails && s.CrawlerAllianceMembersFull && ctx.Settings.Get(QuotaSettings.Cost("alliancefull")) == CostMode.PerCall ? 1 : 0),
-                ("player", s.CrawlerPlayerDetails ? 3 : 0),
-                ("players", s.CrawlerTopPlayers ? 3 : 0),
+                ("players", s.CrawlerPlayerDetails || s.CrawlerRefreshStored ? 3 : 0), // players always go out as lists
             ];
         static double UnitsOf(string kind) =>
             kind switch

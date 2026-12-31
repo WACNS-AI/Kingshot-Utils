@@ -32,7 +32,6 @@ public static class PlayerBatch
             throw new ArgumentOutOfRangeException(nameof(ids), $"1 to {MaxIds} ids per batch.");
         var found = new HashSet<string>(StringComparer.Ordinal);
         int at = 0, size = ids.Count;
-        var split = false;
         while (true)
         {
             var part = ids.Skip(at).Take(size).ToList();
@@ -40,8 +39,7 @@ public static class PlayerBatch
             if (result.Status == MightPulseStatus.QuotaExhausted)
             {
                 if (result.ErrorCode != ResilientMightPulseClient.NoRoomCode || part.Count == 1)
-                    return (result, found, split ? ids.Skip(at).ToList() : []);
-                split = true;
+                    return (result, found, ResilientMightPulseClient.CanRetrySoon(result) ? ids.Skip(at).ToList() : []);
                 size = part.Count / 2;
                 continue;
             }

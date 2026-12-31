@@ -473,6 +473,33 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
     }
 
     [Fact]
+    public async Task Background_lists_of_players_leave_visitors_a_part_of_the_minute()
+    {
+        _inner.PlayersBatch.Result = new(MightPulseStatus.Ok, new PlayersBatchDto());
+        var sent = await PlayerBatch.RefreshAsync(
+            _client, _stored, [.. Enumerable.Range(10_000, 50).Select(i => i.ToString(System.Globalization.CultureInfo.InvariantCulture))], _time.GetUtcNow(), default);
+        Assert.Empty(sent.NotSent);
+
+        var more = await PlayerBatch.RefreshAsync(_client, _stored, ["1", "2", "3", "4", "5", "6", "7", "8"], _time.GetUtcNow(), default);
+        Assert.Equal(["5", "6", "7", "8"], more.NotSent); // 54 of the 60 a minute, 90 %
+        _inner.Player.Result = Ok();
+        Assert.True((await _client.GetPlayerAsync("1")).IsOk);
+    }
+
+    [Fact]
+    public async Task A_background_call_waiting_for_the_minute_is_told_apart_from_one_with_nothing_left_today()
+    {
+        var res = new KingdomResource(5);
+        Gov.Observe(new(60, 0, _time.GetUtcNow().AddSeconds(30), 5000, 4000, _time.GetUtcNow().AddHours(5)));
+        var minute = await _client.RefreshAsync(res, CallPriority.Background, null, default);
+        Assert.Equal((MightPulseStatus.QuotaExhausted, "no_room"), (minute.Status, minute.ErrorCode));
+
+        Gov.Observe(new(60, 0, _time.GetUtcNow().AddSeconds(30), 5000, 3000, _time.GetUtcNow().AddHours(5)));
+        var day = await _client.RefreshAsync(res, CallPriority.Background, null, default); // only the visitors' reserve is left
+        Assert.Equal((MightPulseStatus.QuotaExhausted, "no_key"), (day.Status, day.ErrorCode));
+    }
+
+    [Fact]
     public async Task Only_the_crawler_asks_MightPulse_to_wait_for_an_update()
     {
         _settings.Current = new SiteSettings { CrawlerWaitSeconds = 45 };
