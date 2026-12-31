@@ -4880,6 +4880,7 @@
   <data name="Admin.Tab.ScheduleMapping" xml:space="preserve"><value>ربط الجدول</value></data>
   <data name="Page.admin-schedulemapping.Words" xml:space="preserve"><value>تقويم اللعبة, فعاليات الواجهة, ربط, غير مربوط, تذكير, صيد</value></data>
   <data name="Admin.Jobs.Name.schedule-mapping" xml:space="preserve"><value>ربط الجدول</value></data>
+  <data name="Admin.Jobs.Name.transfers" xml:space="preserve"><value>انتقالات الممالك</value></data>
   <data name="Admin.ScheduleMapping.Title" xml:space="preserve"><value>ربط الجدول</value></data>
   <data name="Admin.ScheduleMapping.Help" xml:space="preserve"><value>الربط يحوّل فعالية من تقويم اللعبة إلى أحد أنواع فعالياتك، فتُنشأ لك صفحة التسجيل وسجل الصيد تلقائيًا.</value></data>
   <data name="Admin.ScheduleMapping.Mappings" xml:space="preserve"><value>قواعد الربط</value></data>

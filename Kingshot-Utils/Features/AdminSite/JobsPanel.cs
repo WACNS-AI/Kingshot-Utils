@@ -79,6 +79,7 @@ public static class JobRows
             JobNames.GiftCodes => "/admin/gift-codes",
             JobNames.ChangeDetection => "/admin/history",
             JobNames.ScheduleMapping => "/admin/schedule-mapping",
+            JobNames.Transfers => "/admin/kingdom-feeds",
             _ => "/admin/gift-redeem",
         };
 
@@ -130,6 +131,7 @@ public static class JobRows
             JobNames.GiftRedeem => GiftCodeRedeemJob.Tick,
             JobNames.ChangeDetection => Features.Intel.Changes.ChangeDetectionJob.Tick,
             JobNames.ScheduleMapping => ScheduleMappingJob.Tick,
+            JobNames.Transfers => Features.Transfers.TransferFeedJob.Tick,
             _ => TimeSpan.Zero,
         };
         var twice = wake * 2;

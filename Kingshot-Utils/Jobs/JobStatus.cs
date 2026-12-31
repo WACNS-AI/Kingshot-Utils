@@ -24,8 +24,9 @@ public static class JobNames
     public const string SearchRebuild = "search-rebuild";
     public const string ChangeDetection = "change-detection";
     public const string ScheduleMapping = "schedule-mapping";
+    public const string Transfers = "transfers";
 
-    public static readonly IReadOnlyList<string> All = [Crawler, RosterSync, GiftRedeem, GiftCodes, SearchRebuild, ChangeDetection, ScheduleMapping];
+    public static readonly IReadOnlyList<string> All = [Crawler, RosterSync, GiftRedeem, GiftCodes, SearchRebuild, ChangeDetection, ScheduleMapping, Transfers];
 
     /// <summary>Jobs that only run when the owner starts them: they have no schedule and are never "stalled" while idle.</summary>
     public static bool IsOnDemand(string job) => job == SearchRebuild;

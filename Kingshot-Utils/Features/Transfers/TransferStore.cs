@@ -154,6 +154,10 @@ public sealed class TransferStore(IMySqlDb db)
             ct
         );
 
+    /// <summary>When the list of transfers was last saved; null before the first time.</summary>
+    public async Task<DateTime?> IndexSeenAsync(CancellationToken ct) =>
+        AsUtc(await db.ExecuteScalarAsync<DateTime?>("SELECT MAX(seen_utc) FROM transfer_windows", ct: ct));
+
     /// <summary>Newest month first, groups by number.</summary>
     public async Task<IReadOnlyList<TransferWindow>> WindowsAsync(CancellationToken ct)
     {

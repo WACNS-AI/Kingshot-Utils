@@ -568,6 +568,12 @@ Kingshot_Utils.Features.Theming.IThemeResolver
     Singleton Kingshot_Utils.Features.Theming.ThemeResolver
 Kingshot_Utils.Features.Theming.IUserPreferenceStore
     Singleton Kingshot_Utils.Features.Theming.UserPreferenceStore
+Kingshot_Utils.Features.Transfers.TransferFeedJob
+    Singleton Kingshot_Utils.Features.Transfers.TransferFeedJob
+Kingshot_Utils.Features.Transfers.TransferFeedReader
+    Singleton Kingshot_Utils.Features.Transfers.TransferFeedReader
+Kingshot_Utils.Features.Transfers.TransferKingdoms
+    Singleton Kingshot_Utils.Features.Transfers.TransferKingdoms
 Kingshot_Utils.Features.Transfers.TransferStore
     Singleton Kingshot_Utils.Features.Transfers.TransferStore
 Kingshot_Utils.Features.Verification.IVerificationService
@@ -709,6 +715,7 @@ HOSTED SERVICES (start order)
     Kingshot_Utils.Features.History.SnapshotJob
     Kingshot_Utils.Features.Insights.InsightBaselineJob
     Kingshot_Utils.Features.Intel.Changes.ChangeDetectionJob
+    Kingshot_Utils.Features.Transfers.TransferFeedJob
     Kingshot_Utils.Search.SearchBackfill
     Kingshot_Utils.Crawler.CrawlerJob
     Kingshot_Utils.Search.SearchRebuildJob
