@@ -10,6 +10,7 @@ using Kingshot_Utils.Features.Changelog;
 using Kingshot_Utils.Features.FeatureUse;
 using Kingshot_Utils.Features.Feedback;
 using Kingshot_Utils.Features.Entry;
+using Kingshot_Utils.Features.Feeds;
 using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.Eligibility;
 using Kingshot_Utils.Features.GiftCodes;
@@ -118,6 +119,7 @@ services.AddChangelog(); // what's new, the "new" dots, and the job that announc
 services.AddMightPulse(builder.Configuration);
 services.AddMightPulseKeys();
 services.AddRefresh();
+services.AddFeeds(); // the kingdom feeds' loading on page view
 services.AddQuota(); // the planner, its consumers and the daily plan record (its job starts after the refresh jobs)
 
 // Admin, then the pages that read the stored data.

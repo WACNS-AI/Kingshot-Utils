@@ -211,6 +211,8 @@ Kingshot_Utils.Features.Feedback.UserFeedbackStore
     Singleton Kingshot_Utils.Features.Feedback.UserFeedbackStore
 Kingshot_Utils.Features.Feedback.VerdictFeedbackStore
     Singleton Kingshot_Utils.Features.Feedback.VerdictFeedbackStore
+Kingshot_Utils.Features.Feeds.FeedPageLoader
+    Singleton Kingshot_Utils.Features.Feeds.FeedPageLoader
 Kingshot_Utils.Features.GiftCodes.CodesBadge
     Singleton Kingshot_Utils.Features.GiftCodes.CodesBadge
 Kingshot_Utils.Features.GiftCodes.GiftCodeCheckService
@@ -574,6 +576,8 @@ Kingshot_Utils.Features.Transfers.TransferFeedReader
     Singleton Kingshot_Utils.Features.Transfers.TransferFeedReader
 Kingshot_Utils.Features.Transfers.TransferKingdoms
     Singleton Kingshot_Utils.Features.Transfers.TransferKingdoms
+Kingshot_Utils.Features.Transfers.TransferService
+    Scoped Kingshot_Utils.Features.Transfers.TransferService
 Kingshot_Utils.Features.Transfers.TransferStore
     Singleton Kingshot_Utils.Features.Transfers.TransferStore
 Kingshot_Utils.Features.Verification.IVerificationService

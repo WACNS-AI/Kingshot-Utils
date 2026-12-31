@@ -996,6 +996,10 @@
   <data name="Feature.player.location.Description" xml:space="preserve"><value>Shows which kingdom and region a player is in.</value></data>
   <data name="Feature.kingdom.browse-other.Name" xml:space="preserve"><value>Browse other kingdoms</value></data>
   <data name="Feature.kingdom.browse-other.Description" xml:space="preserve"><value>Opening kingdoms other than the visitor's own.</value></data>
+  <data name="Feature.kingdom.transfers.Name" xml:space="preserve"><value>Kingdom transfers</value></data>
+  <data name="Feature.kingdom.transfers.Description" xml:space="preserve"><value>Seeing who moved into and out of a kingdom in a transfer.</value></data>
+  <data name="Feature.kingdom.feed-load.Name" xml:space="preserve"><value>Load kingdom data</value></data>
+  <data name="Feature.kingdom.feed-load.Description" xml:space="preserve"><value>Opening a page may fetch data that is not stored yet, within the daily limits.</value></data>
   <data name="Feature.player.full-image.Name" xml:space="preserve"><value>Full player image</value></data>
   <data name="Feature.player.full-image.Description" xml:space="preserve"><value>Controls the enlarged view of player pictures, alliance flags and kingdom banners only. The small thumbnail uses the same image address, so it cannot be hidden separately.</value></data>
   <data name="Feature.player.lookup.Name" xml:space="preserve"><value>Player lookup</value></data>

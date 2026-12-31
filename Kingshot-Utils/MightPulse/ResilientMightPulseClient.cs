@@ -275,6 +275,16 @@ public sealed class ResilientMightPulseClient(
         return cache.AgeOf(NegativeKey(key)) is { } age && age <= NegativeTtl ? FetchState.NotFound : FetchState.Unavailable;
     }
 
+    /// <summary>
+    /// Hands <paramref name="result"/> over in memory for <see cref="HandOffTtl"/>, so that whoever waits on this key, and
+    /// <see cref="StateOfAsync"/>, see that the fetch has an answer.
+    /// </summary>
+    public void HandOver<T>(string key, MightPulseResult<T> result)
+    {
+        cache.Set(HandOffKey(key), result);
+        _ = Task.Delay(HandOffTtl, time).ContinueWith(_ => cache.Remove(HandOffKey(key)), TaskScheduler.Default);
+    }
+
     private static MightPulseResult<object> Box<T>(MightPulseResult<T> r) =>
         new(r.Status, r.Value, r.IsStale, r.AgeSeconds, r.RetryAfter, r.ErrorCode, r.ResourceKey, r.DataTime, r.UpdateQueued, r.FreeCall);
 
@@ -634,10 +644,7 @@ public sealed class ResilientMightPulseClient(
                 FollowUp();
             // A Transient answer is never kept, so the lane's waiting request gets it through a short-lived memory entry.
             if (miss && resource.Transient && finished is { Status: MightPulseStatus.Ok, Value: not null })
-            {
-                cache.Set(HandOffKey(key), finished);
-                _ = Task.Delay(HandOffTtl, time).ContinueWith(_ => cache.Remove(HandOffKey(key)), TaskScheduler.Default);
-            }
+                HandOver(key, finished);
 
             return finished;
         }
@@ -905,8 +912,10 @@ public sealed class ResilientMightPulseClient(
     }
 
     /// <summary>A request whose user agent names a bot or script. An empty user agent is not enough to refuse data.</summary>
-    private bool IsBotVisitor() =>
-        http?.HttpContext?.Request.Headers.UserAgent.ToString() is { Length: > 0 } ua && Traffic.UserAgentInfo.Parse(ua).IsBot;
+    public static bool IsBotVisitor(HttpContext? request) =>
+        request?.Request.Headers.UserAgent.ToString() is { Length: > 0 } ua && Traffic.UserAgentInfo.Parse(ua).IsBot;
+
+    private bool IsBotVisitor() => IsBotVisitor(http?.HttpContext);
 
     /// <summary>
     /// The stored copy, or null. A database failure (other than the caller giving up) is logged and treated as "no

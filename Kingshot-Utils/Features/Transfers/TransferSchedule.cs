@@ -44,6 +44,11 @@ public static class TransferSchedule
         Ended,
     }
 
+    /// <summary>
+    /// Whether the transfer has begun: its start time has passed, or without one it is flagged live or its end has passed.
+    /// </summary>
+    public static bool HasStarted(TransferWindow w, DateTime now) => w.StartsUtc is { } start ? now >= start : w.Live || now >= w.EndsUtc;
+
     /// <summary>A read made at or after the end plus the settle days is final.</summary>
     public static bool IsFinal(TransferWindow w, DateTime readUtc, int settleDays) =>
         w.EndsUtc is { } end && readUtc >= end.AddDays(settleDays);

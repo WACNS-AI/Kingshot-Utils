@@ -2,8 +2,10 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Kingshot_Utils.Features.Access;
+using Kingshot_Utils.Features.Feeds;
 using Kingshot_Utils.Features.GiftCodes.Controllers;
 using Kingshot_Utils.Features.Refresh.Controllers;
+using Kingshot_Utils.Features.Transfers;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.MightPulse.Keys;
@@ -11,6 +13,7 @@ using Kingshot_Utils.MightPulse.Storage;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Accounts;
 using Kingshot_Utils.Tests.Infrastructure;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
@@ -497,5 +500,62 @@ public class RefreshStatusTests
             Assert.NotEqual(HttpStatusCode.TooManyRequests, (await e.StatusAsync(PlayerKey)).Response.StatusCode);
 
         Assert.Equal(HttpStatusCode.TooManyRequests, (await e.StatusAsync(PlayerKey)).Response.StatusCode);
+    }
+
+    // ----------------------------------------------------------------------------------------------- the transfers feed --
+
+    private static async Task SetTransfersAsync(Env e, bool on) =>
+        Assert.True((await e.Site.Services.GetRequiredService<ISettings>().SetAsync(TransferSettings.Enabled.Key, on ? "true" : "false", "test")).Ok);
+
+    [Fact]
+    public async Task A_kingdoms_transfers_key_follows_the_switch_the_feature_and_the_browse_rule()
+    {
+        using var e = new Env();
+        var key = new KingdomTransfersResource(1501, "2026-11").Key;
+        Assert.Equal("kingdomtransfers:1501:2026-11", key);
+        async Task<HttpStatusCode> Code() => (await e.StatusAsync(key)).Response.StatusCode;
+
+        Assert.Equal(HttpStatusCode.NotFound, await Code()); // the feed is off
+        await SetTransfersAsync(e, true);
+        Assert.Equal(HttpStatusCode.OK, await Code());
+
+        await SetSiteHomeAsync(e, 1241, null);
+        await SetFeatureAsync(e, BrowseOtherGate.Feature, "off");
+        Assert.Equal(HttpStatusCode.NotFound, await Code());
+
+        await SetFeatureAsync(e, BrowseOtherGate.Feature, "everyone");
+        await SetFeatureAsync(e, "kingdom.transfers", "off");
+        Assert.Equal(HttpStatusCode.NotFound, await Code());
+    }
+
+    [Theory]
+    [InlineData("transfers")]
+    [InlineData("transfergroup:2026-11:6")]
+    public async Task The_jobs_transfer_keys_are_never_allowed(string key)
+    {
+        Assert.True(MightPulseResource.TryParse(key, out _));
+        using var e = new Env();
+        await SetTransfersAsync(e, true);
+
+        Assert.Equal(HttpStatusCode.NotFound, (await e.StatusAsync(key)).Response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData(MightPulseStatus.Ok)]
+    [InlineData(MightPulseStatus.NotFound)]
+    public async Task A_finished_transfers_read_is_ready(MightPulseStatus answer)
+    {
+        using var e = new Env();
+        await SetTransfersAsync(e, true);
+        e.Fake.KingdomTransfers.Result = new(answer, answer == MightPulseStatus.Ok ? new KingdomTransfersDto { Ok = true } : null);
+        var resource = new KingdomTransfersResource(1501, "2026-11");
+        await using var scope = e.Site.Services.CreateAsyncScope();
+        e.Site.Services.GetRequiredService<IHttpContextAccessor>().HttpContext = new DefaultHttpContext { RequestServices = scope.ServiceProvider };
+
+        var load = await e.Site.Services.GetRequiredService<FeedPageLoader>()
+            .LoadAsync(resource, new FeedLoadRules(ApiCallSource.TransfersPage, true, 10, 10), (_, _) => Task.CompletedTask, true, default);
+
+        Assert.Equal(FeedLoadState.Loaded, load.State);
+        Assert.Equal("ready", (await e.StatusAsync(resource.Key)).State);
     }
 }
