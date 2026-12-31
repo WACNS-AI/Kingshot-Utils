@@ -53,8 +53,8 @@ public sealed class BackgroundRefreshQueue(
 
     /// <summary>
     /// Queues <paramref name="r"/>. With a <paramref name="cooldown"/>, a resource attempted within it is not queued again,
-    /// whatever that attempt's outcome (a failing or empty refresh must not cost an API call per view). Only one that was never sent,
-    /// because this minute's requests were used up, may be queued again by the next view.
+    /// whatever that attempt's outcome (a failing or empty refresh must not cost an API call per view). Only one that was not
+    /// fetched for a reason that is soon over (<see cref="ResilientMightPulseClient.CanRetrySoon"/>) may be queued again by the next view.
     /// </summary>
     public bool TryEnqueue(MightPulseResource r, TimeSpan? cooldown = null)
     {
@@ -128,7 +128,7 @@ public sealed class BackgroundRefreshQueue(
                                 if (players.Count == 1)
                                     return await OneAsync(first, ct).ConfigureAwait(false);
                                 var sent = await PlayerBatch
-                                    .RefreshAsync(refresher(), store, players.Select(p => p.Id).ToList(), _time.GetUtcNow(), ct)
+                                    .RefreshAsync(refresher(), store, players.Select(p => p.Id).ToList(), _time.GetUtcNow(), ct, logger)
                                     .ConfigureAwait(false);
                                 return players.Where(p => sent.NotSent.Contains(p.Id)).Select(p => p.Key).ToList();
                             },
@@ -144,7 +144,7 @@ public sealed class BackgroundRefreshQueue(
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
     }
 
-    /// <summary>Refreshes one resource. Returns its key when it has to wait for the next minute, else nothing.</summary>
+    /// <summary>Refreshes one resource. Returns its key when it was not fetched and can be asked for again soon, else nothing.</summary>
     private async Task<IReadOnlyList<string>> OneAsync(MightPulseResource r, CancellationToken ct)
     {
         var result = await refresher().RefreshAsync(r, CallPriority.Background, null, ct).ConfigureAwait(false);
@@ -190,7 +190,7 @@ public sealed class BackgroundRefreshQueue(
 
     /// <summary>
     /// Runs one refresh (single or batch) within the background budget, always releasing its keys. <paramref name="work"/> returns the
-    /// keys there was no room for this minute; those lose their cooldown.
+    /// keys that were not fetched and can be asked for again soon; those lose their cooldown.
     /// </summary>
     private async Task RunAsync(
         IReadOnlyList<string> keys,

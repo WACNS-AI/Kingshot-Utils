@@ -575,4 +575,42 @@ public class ApiKeyPoolTests
         _time.Advance(TimeSpan.FromSeconds(10));
         Assert.Equal(first.KeyId, (await pool.AcquireAsync("players:1,2", CallPriority.Background, 0, default, cost: list))?.KeyId);
     }
+
+    [Fact]
+    public async Task A_free_second_look_is_not_held_back_by_the_share_paid_lists_may_use()
+    {
+        _store.Add(1);
+        using var pool = Pool();
+        Task<ApiKeyLease?> List(string key, int requests) =>
+            pool.AcquireAsync(key, CallPriority.Background, 0, default, minuteSharePercent: 80, cost: new RequestCost(requests));
+        var first = await List("players:1,2", 12);
+        pool.Report(first!, MightPulseStatus.Ok, null, "players:1,2", updateQueued: true);
+        Assert.NotNull(await List("players:3,4", 36)); // 48 of the 60 a minute, 80 %
+
+        Assert.Null(await List("players:5", 1));
+        Assert.NotNull(await List("players:1,2", 12)); // the paid work would otherwise keep it waiting until it is no longer free
+    }
+
+    [Fact]
+    public async Task A_free_second_look_answered_with_a_429_is_still_owed_by_the_same_account_while_it_is_free()
+    {
+        _store.Add(1, accountGroup: "a").Add(2, accountGroup: "b");
+        using var pool = Pool();
+        Task<ApiKeyLease?> List() => pool.AcquireAsync("players:1,2", CallPriority.Background, 0, default, cost: new RequestCost(12));
+        var first = await List();
+        pool.Report(first!, MightPulseStatus.Ok, null, "players:1,2", updateQueued: true);
+
+        _time.Advance(TimeSpan.FromMinutes(8));
+        var second = await List();
+        Assert.Equal(first!.KeyId, second?.KeyId);
+        pool.Report(second!, MightPulseStatus.QuotaExhausted, TimeSpan.FromSeconds(10), "players:1,2");
+        Assert.Null(await List()); // the other account would charge 12
+        _time.Advance(TimeSpan.FromSeconds(10));
+        var third = await List();
+        Assert.Equal(first.KeyId, third?.KeyId);
+        pool.Report(third!, MightPulseStatus.QuotaExhausted, TimeSpan.FromHours(1), "players:1,2");
+
+        _time.Advance(TimeSpan.FromMinutes(2)); // ten minutes after the first call nothing is owed any more
+        Assert.NotEqual(first.KeyId, (await List())!.KeyId);
+    }
 }

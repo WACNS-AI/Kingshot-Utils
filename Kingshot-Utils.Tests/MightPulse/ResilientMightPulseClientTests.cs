@@ -486,6 +486,72 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
         Assert.True((await _client.GetPlayerAsync("1")).IsOk);
     }
 
+    [Theory]
+    [InlineData(MightPulseStatus.QuotaExhausted)] // its day is used up
+    [InlineData(MightPulseStatus.Unauthorized)]
+    public async Task A_list_one_account_refuses_waits_for_another_that_only_needs_the_next_minute(MightPulseStatus refusal)
+    {
+        _store.Add(2, accountGroup: "other");
+        await _pool.ReloadAsync();
+        Pool(2).Observe(new(60, 0, _time.GetUtcNow().AddSeconds(30), 5000, 4000, _time.GetUtcNow().AddHours(5)));
+        _inner.PlayersBatch.Enqueue(new(refusal, RetryAfter: TimeSpan.FromHours(5)));
+        _inner.PlayersBatch.Result = new(MightPulseStatus.Ok, new PlayersBatchDto());
+
+        var sent = await PlayerBatch.RefreshAsync(_client, _stored, ["1", "2"], _time.GetUtcNow(), default);
+        Assert.Equal(["1", "2"], sent.NotSent);
+        Assert.Equal(1, _inner.PlayersBatch.Calls);
+
+        _time.Advance(TimeSpan.FromSeconds(31));
+        Assert.Empty((await PlayerBatch.RefreshAsync(_client, _stored, ["1", "2"], _time.GetUtcNow(), default)).NotSent);
+        Assert.Equal([1, 2], _factory.Requests.Select(x => x.KeyId));
+    }
+
+    [Fact]
+    public async Task A_free_second_look_answered_with_a_short_429_waits_and_is_not_charged_to_another_account()
+    {
+        _store.Add(2, accountGroup: "other");
+        await _pool.ReloadAsync();
+        var list = new PlayersBatchResource(["1", "2"]);
+        _inner.PlayersBatch.Enqueue(new(MightPulseStatus.Ok, new PlayersBatchDto(), UpdateQueued: true));
+        _inner.PlayersBatch.Enqueue(new(MightPulseStatus.QuotaExhausted, RetryAfter: TimeSpan.FromSeconds(20)));
+        _inner.PlayersBatch.Result = new(MightPulseStatus.Ok, new PlayersBatchDto());
+
+        await _client.RefreshAsync(list, CallPriority.Background, null, default);
+        var second = await _client.RefreshAsync(list, CallPriority.Background, null, default);
+        Assert.Equal((MightPulseStatus.QuotaExhausted, "no_room"), (second.Status, second.ErrorCode)); // the crawler asks again later and goes on
+        Assert.Equal([1, 1], _factory.Requests.Select(x => x.KeyId));
+    }
+
+    [Theory]
+    [InlineData(null)] // the other account has only the visitors' reserve left
+    [InlineData(MightPulseStatus.QuotaExhausted)] // it is refused for the day
+    [InlineData(MightPulseStatus.Forbidden)] // it may not read this at all
+    public async Task Background_work_waits_for_a_key_that_only_rests_after_failures(MightPulseStatus? other)
+    {
+        _store.Add(2, accountGroup: "other");
+        await _pool.ReloadAsync();
+        for (var i = 0; i < 5; i++)
+            Brk.RecordFailure();
+        Assert.True(Brk.IsOpen);
+        if (other is { } refusal)
+            _inner.PlayersBatch.Enqueue(new(refusal, RetryAfter: TimeSpan.FromHours(5)));
+        else
+            Pool(2).Observe(new(60, 50, _time.GetUtcNow().AddMinutes(1), 5000, 3000, _time.GetUtcNow().AddHours(5)));
+
+        for (var i = 0; i < 2; i++)
+        {
+            var sent = await PlayerBatch.RefreshAsync(_client, _stored, ["1", "2"], _time.GetUtcNow(), default);
+            Assert.Equal("circuit_open", sent.Result.ErrorCode);
+            Assert.Equal(["1", "2"], sent.NotSent);
+        }
+        Assert.Equal(other is null ? 0 : 1, _inner.PlayersBatch.Calls);
+
+        _inner.PlayersBatch.Result = new(MightPulseStatus.Ok, new PlayersBatchDto());
+        _time.Advance(TimeSpan.FromMinutes(3));
+        Assert.Empty((await PlayerBatch.RefreshAsync(_client, _stored, ["1", "2"], _time.GetUtcNow(), default)).NotSent);
+        Assert.Equal(1, _factory.Requests[^1].KeyId);
+    }
+
     [Fact]
     public async Task A_background_call_waiting_for_the_minute_is_told_apart_from_one_with_nothing_left_today()
     {

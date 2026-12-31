@@ -865,6 +865,22 @@ public class CrawlerJobTests
         Assert.Equal(0, await e.Db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM crawl_queue WHERE queue_class = 2"));
     }
 
+    [Fact]
+    public async Task An_old_follow_up_paid_for_as_itself_gets_a_free_second_look_of_its_own()
+    {
+        using var e = new Env();
+        await e.Configure(PlayersOnly);
+        await e.Job.EnqueueAsync(["alliance:1241:FUP"], T0.AddMinutes(-1));
+        await e.Db.ExecuteAsync(
+            "UPDATE crawl_queue SET queue_class = 2, last_outcome = 'queued', followup_resource = 'alliancefull:1241:FUP', followup_until_utc = @expires",
+            new { expires = T0.AddMinutes(8).UtcDateTime }
+        );
+        e.Refresher.Rule = _ => new(MightPulseStatus.Ok, new AllianceDto(), RetryAfter: TimeSpan.FromSeconds(20), UpdateQueued: true);
+
+        await e.Job.RunOnceAsync(T0, default);
+        Assert.Equal("alliance:1241:FUP", await e.Db.ExecuteScalarAsync<string>("SELECT followup_resource FROM crawl_queue WHERE queue_class = 2"));
+    }
+
     /// <summary>Refuses a list of players longer than <paramref name="room"/> says, as the key pool does, and takes what goes out off it.</summary>
     private static Func<string, MightPulseResult<object>?> WithRoomFor(int room) =>
         key =>

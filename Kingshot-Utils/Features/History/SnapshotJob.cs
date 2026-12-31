@@ -10,8 +10,9 @@ namespace Kingshot_Utils.Features.History;
 /// today: the home alliance, watched alliances, then watched players and members who left the home or a watched alliance
 /// within <see cref="SiteSettings.DepartedTrackDays"/>, in batches of <see cref="PlayerBatch.MaxIds"/>. Anything already
 /// recorded today (passively, from a visitor's lookup) is skipped, and so is anything already tried today, so a tick
-/// that stops at the background budget resumes where it left off, and what no key had room for this minute is asked for again on the next tick. A finished day is remembered in <c>crawl_state</c>, then
-/// history older than <see cref="SiteSettings.SnapshotRetentionDays"/> is pruned (0 keeps it).
+/// that stops at the background budget resumes where it left off, and what no key could take right now (this minute's requests are
+/// used up, or the keys are resting after failures) is asked for again on the next tick. A finished day is remembered in
+/// <c>crawl_state</c>, then history older than <see cref="SiteSettings.SnapshotRetentionDays"/> is pruned (0 keeps it).
 /// </summary>
 public sealed class SnapshotJob(
     IMightPulseRefresher refresher,
@@ -125,7 +126,7 @@ public sealed class SnapshotJob(
             if (await BudgetUsedUpAsync(s, ct).ConfigureAwait(false))
                 return;
             if (!await ReadAsync(resource, ct).ConfigureAwait(false))
-                return; // nothing more fits this minute: the next tick goes on from here
+                return; // nothing more can be fetched right now: the next tick goes on from here
 
             if (aid is null && followDeparted && await history.AidOfAsync(kid, tag, ct).ConfigureAwait(false) is { } fetched)
                 trackedAids.Add(fetched);
@@ -181,13 +182,13 @@ public sealed class SnapshotJob(
                 _tried.Add("player:" + id);
             try
             {
-                var sent = await PlayerBatch.RefreshAsync(refresher, store, chunk, now, ct).ConfigureAwait(false);
+                var sent = await PlayerBatch.RefreshAsync(refresher, store, chunk, now, ct, logger).ConfigureAwait(false);
                 if (sent.NotSent.Count > 0)
                 {
                     foreach (var id in sent.NotSent)
                         _tried.Remove("player:" + id);
                     waiting = true;
-                    break; // the other lists would be refused too
+                    break; // the other lists would most likely fare the same
                 }
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
@@ -249,8 +250,8 @@ public sealed class SnapshotJob(
     }
 
     /// <summary>
-    /// Reads one resource and marks it tried for today. False when this minute's requests are used up: nothing was read, and it stays
-    /// to be asked for on the next tick.
+    /// Reads one resource and marks it tried for today. False when this minute's requests are used up or every key is resting after
+    /// failures: nothing was read, and it stays to be asked for on the next tick.
     /// </summary>
     private async Task<bool> ReadAsync(MightPulseResource resource, CancellationToken ct)
     {

@@ -80,7 +80,9 @@ public sealed class HomeRefreshJob(
 
                 _attempts[r.Key] = now;
                 using var source = ApiCallSource.Use(ApiCallSource.HomeJob);
-                await refresher.RefreshAsync(r, CallPriority.Background, null, ct).ConfigureAwait(false);
+                var result = await refresher.RefreshAsync(r, CallPriority.Background, null, ct).ConfigureAwait(false);
+                if (ResilientMightPulseClient.CanRetrySoon(result))
+                    _attempts.Remove(r.Key); // nothing was fetched: the next tick asks again, not the next interval
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {

@@ -35,6 +35,9 @@ public class SnapshotJobTests : IClassFixture<SiteFactory>
         /// <summary>Refuses everything with this code, as the client does without a key, at the daily reserve or in cached-only mode.</summary>
         public string? RefuseAll { get; set; }
 
+        /// <summary>The next list that has room fails with an exception, as when its answer cannot be saved.</summary>
+        public bool FailNextList { get; set; }
+
         /// <summary>The kind of resource there is no request left for this minute.</summary>
         public Type? NoRoomFor { get; set; }
 
@@ -43,7 +46,10 @@ public class SnapshotJobTests : IClassFixture<SiteFactory>
         public async Task<MightPulseResult<object>> RefreshAsync(MightPulseResource r, CallPriority p, long? userId, CancellationToken ct)
         {
             if (RefuseAll is { } code)
-                return new MightPulseResult<object>(MightPulseStatus.QuotaExhausted, ErrorCode: code);
+                return new MightPulseResult<object>(
+                    code == "circuit_open" ? MightPulseStatus.Unavailable : MightPulseStatus.QuotaExhausted,
+                    ErrorCode: code
+                );
             if (r.GetType() == NoRoomFor)
                 return new MightPulseResult<object>(MightPulseStatus.QuotaExhausted, ErrorCode: "no_room");
             if (r is PlayersBatchResource batch)
@@ -51,6 +57,11 @@ public class SnapshotJobTests : IClassFixture<SiteFactory>
                 if (batch.Ids.Count > PlayerRoom)
                     return new MightPulseResult<object>(MightPulseStatus.QuotaExhausted, ErrorCode: "no_room");
                 PlayerRoom -= batch.Ids.Count;
+                if (FailNextList)
+                {
+                    FailNextList = false;
+                    throw new InvalidOperationException("The answer could not be saved.");
+                }
             }
             Asked.Add(r);
             await db.ExecuteAsync(
@@ -196,6 +207,44 @@ public class SnapshotJobTests : IClassFixture<SiteFactory>
         _refresher.NoRoomFor = null;
         await job.RunOnceAsync(Nov14At3.AddMinutes(2), default);
         Assert.Equal(["alliance:1241:NAM", "kingdom:1241"], _refresher.Asked.Select(r => r.Key));
+        Assert.Equal(new DateOnly(2026, 11, 14), await new HistoryStore(_db).LastJobDayAsync(default));
+    }
+
+    [Fact]
+    public async Task Players_after_a_list_that_failed_are_still_asked_for_the_same_day()
+    {
+        var watchlist = new WatchlistStore(_db, TimeProvider.System);
+        for (var id = 71; id <= 80; id++)
+            await watchlist.AddPlayerAsync(id, null, null);
+        _settings.Current = _settings.Current with { HomeAllianceTag = null };
+
+        _refresher.PlayerRoom = 6; // two lists of five
+        _refresher.FailNextList = true;
+        await _job.RunOnceAsync(Nov14At3, default);
+        Assert.Null(await new HistoryStore(_db).LastJobDayAsync(default));
+
+        _refresher.PlayerRoom = 60;
+        await _job.RunOnceAsync(Nov14At3.AddMinutes(1), default);
+        Assert.Equal(5, BatchIds.Count()); // the failed list was paid for and is not sent again
+        Assert.Equal(new DateOnly(2026, 11, 14), await new HistoryStore(_db).LastJobDayAsync(default));
+    }
+
+    [Theory]
+    [InlineData("NAM")]
+    [InlineData(null)]
+    public async Task A_short_pause_of_the_api_does_not_end_the_day(string? homeAlliance)
+    {
+        await new WatchlistStore(_db, TimeProvider.System).AddPlayerAsync(70, null, null);
+        await new WatchlistStore(_db, TimeProvider.System).AddPlayerAsync(71, null, null);
+        _settings.Current = _settings.Current with { HomeAllianceTag = homeAlliance };
+
+        _refresher.RefuseAll = "circuit_open"; // every key rests for two minutes after five failures in a row
+        await _job.RunOnceAsync(Nov14At3, default);
+        Assert.Null(await new HistoryStore(_db).LastJobDayAsync(default));
+
+        _refresher.RefuseAll = null;
+        await _job.RunOnceAsync(Nov14At3.AddMinutes(2), default);
+        Assert.Equal(["70", "71"], BatchIds.Order());
         Assert.Equal(new DateOnly(2026, 11, 14), await new HistoryStore(_db).LastJobDayAsync(default));
     }
 

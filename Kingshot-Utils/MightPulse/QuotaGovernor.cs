@@ -17,6 +17,7 @@ public sealed class QuotaGovernor(TimeProvider time)
     private readonly Dictionary<long, int> _inFlight = new(); // the requests each running call costs
     private long _nextReservation;
     private long _seenAnswers;
+    private long _latestAnswered; // the call _latest came with; 0 when that is not known
 
     public RateLimitSnapshot? Latest
     {
@@ -38,11 +39,15 @@ public sealed class QuotaGovernor(TimeProvider time)
         }
     }
 
-    public void Observe(RateLimitSnapshot s)
+    public void Observe(RateLimitSnapshot s) => Observe(s, 0);
+
+    /// <summary>Keeps the rate-limit headers that came with the answer to the call <paramref name="answered"/>.</summary>
+    public void Observe(RateLimitSnapshot s, long answered)
     {
         lock (_gate)
         {
             _seenAnswers++;
+            _latestAnswered = answered;
             _latest = s is { RemainingMinute: <= 0, ResetMinute: null }
                 ? s with { ResetMinute = time.GetUtcNow().AddMinutes(1) }
                 : s;
@@ -78,6 +83,7 @@ public sealed class QuotaGovernor(TimeProvider time)
         lock (_gate)
         {
             _latest = Stricter(_latest, latest, time.GetUtcNow());
+            _latestAnswered = 0; // two accounts' counts in one: nothing on its way is known to be in it
             if (blockedUntil > _blockedUntil)
                 _blockedUntil = blockedUntil;
             foreach (var (identity, slot) in minuteSlots)
@@ -169,10 +175,11 @@ public sealed class QuotaGovernor(TimeProvider time)
                     _minuteSlots.Remove(id);
             if (_minuteSlots.Values.Any(slot => slot.Cost.UsesUpMinute))
                 return null; // nothing is left of this minute until that call has answered or the minute is over
-            // The account's own count of what is left, less the calls its last answer did not know about (visitors are not held back
-            // by those). A call that uses up the minute takes the rest, however little that is.
+            // The account's own count of what is left, less the running calls its last answer did not know about: those that began
+            // after the one it answered (visitors are not held back by them). A call that uses up the minute takes the rest, however
+            // little that is.
             var minuteReset = _latest?.ResetMinute is { } reset && reset > now ? reset : (DateTimeOffset?)null;
-            var onTheirWay = priority == CallPriority.Background ? _inFlight.Values.Sum(v => (long)v) : 0;
+            var onTheirWay = priority == CallPriority.Background ? _inFlight.Where(c => c.Key > _latestAnswered).Sum(c => (long)c.Value) : 0;
             if (!price.UsesUpMinute && minuteReset is not null && requests + onTheirWay > _latest?.RemainingMinute)
                 return null;
             var limit = _latest?.LimitMinute is > 0 ? _latest.LimitMinute.Value : 60;

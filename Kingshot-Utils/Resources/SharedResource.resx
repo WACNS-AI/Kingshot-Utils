@@ -4218,7 +4218,7 @@
   <data name="Settings.Quota.VisitorFloor.Label" xml:space="preserve"><value>Fewest visitor calls to plan for</value></data>
   <data name="Settings.Quota.VisitorFloor.Help" xml:space="preserve"><value>The plan counts at least this many calls a day for visitors, even before there is history.</value></data>
   <data name="Settings.Quota.BackgroundListMinutePercent.Label" xml:space="preserve"><value>Background player lists: share of a minute</value></data>
-  <data name="Settings.Quota.BackgroundListMinutePercent.Help" xml:space="preserve"><value>How much of an account's per-minute limit may be used before lists of players for the daily snapshot and refresh on view wait for the next minute. The rest stays free for visitors. Keep it above the crawler's share, or these lists wait while the crawler runs.</value></data>
+  <data name="Settings.Quota.BackgroundListMinutePercent.Help" xml:space="preserve"><value>How much of an account's per-minute limit may be used before lists of players for the daily snapshot and refresh on view wait for the next minute. The rest stays free for visitors and for single background requests. A crawler that does not scale with the API keys follows it too. Keep it above the crawler's share, or these lists wait while the crawler runs.</value></data>
   <data name="Settings.Quota.UseObservedCost.Label" xml:space="preserve"><value>Use observed cost</value></data>
   <data name="Settings.Quota.UseObservedCost.Help" xml:space="preserve"><value>Replace the assumed cost of a kind of call with what the last days showed, once there are enough calls.</value></data>
   <data name="Settings.Quota.ObservedMinCalls.Label" xml:space="preserve"><value>Calls needed before observed cost is used</value></data>

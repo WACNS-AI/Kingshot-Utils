@@ -198,6 +198,22 @@ public class QuotaGovernorTests
     }
 
     [Fact]
+    public void A_running_call_the_last_answer_already_counted_is_not_taken_off_twice()
+    {
+        var g = Gov();
+        var reset = _time.GetUtcNow().AddMinutes(1);
+        g.Observe(new(100, 60, reset, 5000, 5000, null));
+        Assert.NotNull(g.TryReserve(CallPriority.Background, 9, 100, 0, new RequestCost(48))); // stays open, waiting for the update
+        var visitor = g.TryReserve(CallPriority.Interactive, 9, 100);
+        g.Observe(new(100, 11, reset, 5000, 4951, null), visitor!.Value); // 60 - 48 - 1
+        g.Complete(visitor.Value);
+
+        Assert.NotNull(g.TryReserve(CallPriority.Background, 9, 100, 0, new RequestCost(8)));
+        Assert.Null(g.TryReserve(CallPriority.Background, 9, 100, 0, new RequestCost(4))); // that answer did not know about the 8
+        Assert.NotNull(g.TryReserve(CallPriority.Background, 9, 100, 0, new RequestCost(3)));
+    }
+
+    [Fact]
     public void Room_today_is_told_apart_from_a_spent_minute_and_a_long_block()
     {
         var g = Gov();

@@ -523,7 +523,7 @@ public sealed class CrawlerJob(
                 // Booked before that call was known to be charged in full: it joins the paid work now, or it would wake the loop until
                 // it expires.
                 await db.ExecuteAsync(
-                    "UPDATE crawl_queue SET queue_class = 1, followup_resource = NULL, followup_until_utc = NULL "
+                    "UPDATE crawl_queue SET queue_class = 1, last_outcome = 'expired', followup_resource = NULL, followup_until_utc = NULL "
                         + "WHERE queue_class = 2 AND followup_resource = @key",
                     new { key = group.Key }, ct).ConfigureAwait(false);
                 continue;

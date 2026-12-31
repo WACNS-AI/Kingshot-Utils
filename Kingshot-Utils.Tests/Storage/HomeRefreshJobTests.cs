@@ -30,13 +30,16 @@ public class HomeRefreshJobTests : IClassFixture<SiteFactory>
         public List<string> Keys { get; } = [];
         public List<(CallPriority P, long? U)> Meta { get; } = [];
 
+        /// <summary>By default nothing is stored: attempts alone must pace the job.</summary>
+        public MightPulseResult<object> Answer { get; set; } = new(MightPulseStatus.NotFound);
+
         public Task<MightPulseResult<object>> FetchMissAsync(MightPulseResource r, CancellationToken ct) => throw new NotSupportedException();
 
         public Task<MightPulseResult<object>> RefreshAsync(MightPulseResource r, CallPriority p, long? userId, CancellationToken ct)
         {
             Keys.Add(r.Key);
             Meta.Add((p, userId));
-            return Task.FromResult(new MightPulseResult<object>(MightPulseStatus.NotFound)); // nothing is stored: attempts alone must pace the job
+            return Task.FromResult(Answer);
         }
     }
 
@@ -92,6 +95,23 @@ public class HomeRefreshJobTests : IClassFixture<SiteFactory>
         _refresher.Keys.Clear();
         await _job.RunOnceAsync(T0.AddMinutes(60), default);
         Assert.Equal(All.Order(), _refresher.Keys.Order());
+    }
+
+    [Fact]
+    public async Task Home_data_with_no_request_left_this_minute_is_asked_for_on_the_next_tick()
+    {
+        _settings.Current = _settings.Current with { HomeScoresIdleMinutes = 5 };
+        _refresher.Answer = new(MightPulseStatus.QuotaExhausted, ErrorCode: "no_room");
+        await _job.RunOnceAsync(T0, default);
+
+        _refresher.Keys.Clear();
+        _refresher.Answer = new(MightPulseStatus.NotFound);
+        await _job.RunOnceAsync(T0.AddMinutes(1), default);
+        Assert.Equal(All.Order(), _refresher.Keys.Order());
+
+        _refresher.Keys.Clear();
+        await _job.RunOnceAsync(T0.AddMinutes(2), default);
+        Assert.Empty(_refresher.Keys);
     }
 
     [Fact]

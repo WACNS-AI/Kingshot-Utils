@@ -7,6 +7,9 @@ public sealed record ApiKeyLease(int KeyId, string Secret, QuotaGovernor Governo
 {
     public string AccountGroup { get; init; } = "default";
     internal long ReservationId { get; init; }
+
+    /// <summary>Until when the call this lease is for is a free second look; null for a call that is charged.</summary>
+    internal DateTimeOffset? FreeUntil { get; init; }
     public override string ToString() => $"ApiKeyLease {{ KeyId = {KeyId} }}";
 }
 
@@ -193,7 +196,8 @@ public sealed class ApiKeyPool : IDisposable
 
         foreach (var e in ordered)
         {
-            var price = ReferenceEquals(e.Governor, freeFor) ? RequestCost.One : cost ?? RequestCost.One;
+            var free = ReferenceEquals(e.Governor, freeFor);
+            var price = free ? RequestCost.One : cost ?? RequestCost.One;
             if (priority == CallPriority.Background && AccountRoom(e.Governor, now) - Math.Max(1, price.Requests) < interactiveDailyReserve)
                 continue;
             if (!e.Breaker.TryAcquire())
@@ -205,7 +209,9 @@ public sealed class ApiKeyPool : IDisposable
                 reservation = maxConcurrentPerKey != int.MaxValue
                     && _activeKeyByReservation.Values.Count(id => id == e.Record.Id) >= maxConcurrentPerKey
                     ? null
-                    : e.Governor.TryReserve(priority, int.MaxValue, minuteSharePercent, interactiveDailyReserve, price);
+                    // A caller's share of the minute is for what it pays for. Its paid calls may keep that share full, and a second
+                    // look held back by it would not go out before it stops being free.
+                    : e.Governor.TryReserve(priority, int.MaxValue, free ? 100 : minuteSharePercent, interactiveDailyReserve, price);
                 if (reservation is { } id)
                     _activeKeyByReservation[(group, id)] = e.Record.Id;
             }
@@ -215,7 +221,7 @@ public sealed class ApiKeyPool : IDisposable
                 continue;
             }
             Remember(resourceKey, e.Record.Id, now);
-            return e.Lease with { ReservationId = reservation.Value };
+            return e.Lease with { ReservationId = reservation.Value, FreeUntil = free ? s.Until : null };
         }
 
         return null;
@@ -257,6 +263,10 @@ public sealed class ApiKeyPool : IDisposable
         lease.Governor.Complete(lease.ReservationId, freeCall);
         if (updateQueued && !freeCall && resourceKey is not null && _sticky.TryGetValue(resourceKey, out var asked) && asked.KeyId == lease.KeyId)
             _sticky.TryUpdate(resourceKey, asked with { UpdateQueued = true }, asked);
+        // Refused, so the free second look was not used: the same account still owes it, no longer than before.
+        if (status == MightPulseStatus.QuotaExhausted && lease.FreeUntil is { } until && resourceKey is not null
+            && _sticky.TryGetValue(resourceKey, out var owed) && owed.KeyId == lease.KeyId)
+            _sticky.TryUpdate(resourceKey, (lease.KeyId, until, true), owed);
         switch (status)
         {
             case MightPulseStatus.QuotaExhausted:
@@ -333,12 +343,17 @@ public sealed class ApiKeyPool : IDisposable
     /// True when a working key's account still has requests today for this caller, so a call refused now only waits for the minute
     /// to pass. False when there is no usable key, or only the visitors' daily reserve is left.
     /// </summary>
-    public bool OnlyWaitsForTheMinute(string resourceKey, CallPriority p, int reserve)
+    public bool OnlyWaitsForTheMinute(string resourceKey, CallPriority p, int reserve) => HasRoomToday(resourceKey, p, reserve, resting: false);
+
+    /// <summary>The same for a key that is resting after failures in a row: it is tried again within two minutes.</summary>
+    public bool OnlyRests(string resourceKey, CallPriority p, int reserve) => HasRoomToday(resourceKey, p, reserve, resting: true);
+
+    private bool HasRoomToday(string resourceKey, CallPriority p, int reserve, bool resting)
     {
         var kind = KindOf(resourceKey);
         return _entries.Any(e =>
             e is { Record: { Enabled: true, Invalid: false } }
-            && !e.Breaker.IsOpen
+            && e.Breaker.IsOpen == resting
             && !e.RefusedKinds.ContainsKey(kind)
             && e.Governor.HasRoomToday(p, reserve)
         );

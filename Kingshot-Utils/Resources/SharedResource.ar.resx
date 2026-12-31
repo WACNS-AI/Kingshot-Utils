@@ -4218,7 +4218,7 @@
   <data name="Settings.Quota.VisitorFloor.Label" xml:space="preserve"><value>أقل عدد استدعاءات للزوار في الخطة</value></data>
   <data name="Settings.Quota.VisitorFloor.Help" xml:space="preserve"><value>تحتسب الخطة هذا العدد من الاستدعاءات يوميًا للزوار على الأقل حتى قبل وجود سجل.</value></data>
   <data name="Settings.Quota.BackgroundListMinutePercent.Label" xml:space="preserve"><value>قوائم اللاعبين في الخلفية: الحصة من الدقيقة</value></data>
-  <data name="Settings.Quota.BackgroundListMinutePercent.Help" xml:space="preserve"><value>كم يمكن استهلاكه من حد الحساب في الدقيقة قبل أن تنتظر قوائم اللاعبين الخاصة باللقطة اليومية والتحديث عند المشاهدة الدقيقة التالية. ويبقى الباقي متاحًا للزوار. اجعله أعلى من حصة الزاحف، وإلا انتظرت هذه القوائم ما دام الزاحف يعمل.</value></data>
+  <data name="Settings.Quota.BackgroundListMinutePercent.Help" xml:space="preserve"><value>كم يمكن استهلاكه من حد الحساب في الدقيقة قبل أن تنتظر قوائم اللاعبين الخاصة باللقطة اليومية والتحديث عند المشاهدة الدقيقة التالية. ويبقى الباقي متاحًا للزوار ولطلبات الخلفية المفردة. ويلتزم به أيضًا الزاحف عندما لا يتوسّع حسب مفاتيح API. اجعله أعلى من حصة الزاحف، وإلا انتظرت هذه القوائم ما دام الزاحف يعمل.</value></data>
   <data name="Settings.Quota.UseObservedCost.Label" xml:space="preserve"><value>استخدام التكلفة المرصودة</value></data>
   <data name="Settings.Quota.UseObservedCost.Help" xml:space="preserve"><value>استبدال التكلفة المفترضة لنوع الاستدعاء بما أظهرته الأيام الأخيرة عند توفر عدد كافٍ من الاستدعاءات.</value></data>
   <data name="Settings.Quota.ObservedMinCalls.Label" xml:space="preserve"><value>عدد الاستدعاءات اللازم لاستخدام التكلفة المرصودة</value></data>

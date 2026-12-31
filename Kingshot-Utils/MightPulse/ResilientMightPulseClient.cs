@@ -68,16 +68,20 @@ public sealed class ResilientMightPulseClient(
     public static readonly TimeSpan DefaultBlock = ApiKeyPool.DefaultBlock;
 
     /// <summary>
-    /// The error code of a background call, or a list of players, that does not fit in what is left of this minute. Nothing was sent.
-    /// A shorter list may still fit, and the same call can go out once the minute is over. Not the same as <c>no_key</c>: no usable
-    /// key, or nothing left today above the visitors' reserve.
+    /// The error code of a background call, or a list of players, that does not fit in what is left of this minute at any account that
+    /// could take it. Nothing was fetched. A shorter list may still fit, and the same call can go out once the minute is over. Not the
+    /// same as <c>no_key</c>: no usable key, or nothing left today above the visitors' reserve.
     /// </summary>
     public const string NoRoomCode = "no_room";
 
-    /// <summary>True when only this minute's limit is in the way (ours, or a short Retry-After), so asking again soon makes sense.</summary>
+    /// <summary>
+    /// True when nothing was fetched for a reason that is soon over, so asking again makes sense: this minute's limit (ours, or a short
+    /// Retry-After), or every key resting for two minutes after failures.
+    /// </summary>
     public static bool CanRetrySoon<T>(MightPulseResult<T> result) =>
-        result.Status == MightPulseStatus.QuotaExhausted
-        && (result.ErrorCode == NoRoomCode || result.RetryAfter is { } wait && wait <= DefaultBlock);
+        result.ErrorCode == "circuit_open"
+        || (result.Status == MightPulseStatus.QuotaExhausted
+            && (result.ErrorCode == NoRoomCode || result.RetryAfter is { } wait && wait <= DefaultBlock));
 
     /// <summary>
     /// How long a NotFound (unknown player, unpublished KvK scores) is remembered, so repeated views and the
@@ -512,9 +516,8 @@ public sealed class ResilientMightPulseClient(
                 {
                     if (result is not null)
                         break; // the previous key's verdict is the answer
-                    return (cost.Requests > 1 || priority == CallPriority.Background)
-                        && pool.OnlyWaitsForTheMinute(key, priority, s.InteractiveDailyReserve)
-                        ? new MightPulseResult<T>(MightPulseStatus.QuotaExhausted, ErrorCode: NoRoomCode, ResourceKey: key)
+                    return cost.Requests > 1 || priority == CallPriority.Background
+                        ? SoonAgain<T>(key, priority, s.InteractiveDailyReserve) ?? NoKey<T>(key)
                         : NoKey<T>(key);
                 }
 
@@ -559,9 +562,14 @@ public sealed class ResilientMightPulseClient(
                         maxAge
                     )
                 );
-                if (result.Status is not (MightPulseStatus.QuotaExhausted or MightPulseStatus.Unauthorized or MightPulseStatus.Forbidden))
+                if (!IsRefusal(result.Status))
                     break;
             }
+
+            // One account's refusal is not the answer for background work while a key can take the call soon.
+            if (!fromSite && priority == CallPriority.Background && IsRefusal(result!.Status)
+                && SoonAgain<T>(key, priority, s.InteractiveDailyReserve) is { } later)
+                return later;
 
             var finished = await FinishAsync(result!, resource, key, refresh, userId, keyId).ConfigureAwait(false);
             // The Refresh button got MightPulse's older copy with its update still queued (it could not wait for it, or it did not
@@ -583,6 +591,21 @@ public sealed class ResilientMightPulseClient(
             return TimedOut<T>(key); // the deadline passed, not the caller: nothing is saved or remembered
         }
     }
+
+    /// <summary>The key or its account was refused, so another one may still answer.</summary>
+    private static bool IsRefusal(MightPulseStatus status) =>
+        status is MightPulseStatus.QuotaExhausted or MightPulseStatus.Unauthorized or MightPulseStatus.Forbidden;
+
+    /// <summary>
+    /// The answer when no key can take the call now but one can soon: its account waits for the next minute, or (background work only)
+    /// the key is resting after failures. Null when neither is so.
+    /// </summary>
+    private MightPulseResult<T>? SoonAgain<T>(string key, CallPriority priority, int reserve) =>
+        pool.OnlyWaitsForTheMinute(key, priority, reserve)
+            ? new MightPulseResult<T>(MightPulseStatus.QuotaExhausted, ErrorCode: NoRoomCode, ResourceKey: key)
+        : priority == CallPriority.Background && pool.OnlyRests(key, priority, reserve)
+            ? new MightPulseResult<T>(MightPulseStatus.Unavailable, ErrorCode: "circuit_open", ResourceKey: key)
+        : null;
 
     /// <summary>Why no key can be leased: refused everywhere, every breaker open, or simply none with room.</summary>
     private MightPulseResult<T> NoKey<T>(string key)
