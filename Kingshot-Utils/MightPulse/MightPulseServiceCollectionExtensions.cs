@@ -1,3 +1,4 @@
+using System.Net;
 using Kingshot_Utils.MightPulse.Keys;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
@@ -23,6 +24,8 @@ public static class MightPulseServiceCollectionExtensions
                     http.Timeout = sp.GetRequiredService<IOptions<MightPulseOptions>>().Value.Timeout;
                 }
             )
+            // A full transfer group is 3 MB, 0.7 MB compressed.
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AutomaticDecompression = DecompressionMethods.All })
             .RedactLoggedHeaders(h => h.Equals("Authorization", StringComparison.OrdinalIgnoreCase));
 
         services.TryAddSingleton(TimeProvider.System);

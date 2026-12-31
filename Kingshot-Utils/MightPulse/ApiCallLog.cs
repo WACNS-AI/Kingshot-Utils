@@ -27,11 +27,17 @@ public static class ApiCallSource
     /// <summary>A member pressing "Load it now" on the schedule page for a kingdom with no (or an old) stored game calendar (interactive; capped per day by <c>schedule.fetch_max_per_day</c>).</summary>
     public const string ScheduleFetch = "schedule-fetch";
 
+    /// <summary>The transfers job.</summary>
+    public const string Transfers = "transfers";
+
+    /// <summary>A transfers page loading a kingdom no stored group covers (interactive; capped by the <c>transfers.page_load_*</c> settings).</summary>
+    public const string TransfersPage = "transfers-page";
+
     /// <summary>
     /// Sources that count as background work (they share the background daily budget). Every job tag is listed here (at most 20
     /// characters, the width of <c>api_calls.source</c>); the crawler is the one job with a budget of its own.
     /// </summary>
-    public static readonly string[] Background = [AutoRefresh, HomeJob, SnapshotJob, RosterSync];
+    public static readonly string[] Background = [AutoRefresh, HomeJob, SnapshotJob, RosterSync, Transfers];
 
     private static readonly AsyncLocal<string?> Current = new();
 

@@ -149,6 +149,25 @@ public sealed class MightPulseHttpClient : IMightPulseClient
         CancellationToken ct = default
     ) => GetAsync<KvkMatchupsDto>("/kvk/matchups", ct);
 
+    public Task<MightPulseResult<TransferIndexDto>> GetTransfersAsync(
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    ) => GetAsync<TransferIndexDto>("/transfers", ct);
+
+    public Task<MightPulseResult<TransferGroupDto>> GetTransferGroupAsync(
+        string month,
+        int group,
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    ) => GetAsync<TransferGroupDto>($"/transfers/{Esc(month)}/groups/{Inv(group)}", ct);
+
+    public Task<MightPulseResult<KingdomTransfersDto>> GetKingdomTransfersAsync(
+        int kid,
+        string month,
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    ) => GetAsync<KingdomTransfersDto>($"/kingdoms/{Inv(kid)}/transfers/{Esc(month)}", ct);
+
     public Task<MightPulseResult<UsageDto>> GetUsageAsync(CancellationToken ct = default) => GetAsync<UsageDto>("/usage", ct);
 
     private static string Esc(string s) => Uri.EscapeDataString(s);

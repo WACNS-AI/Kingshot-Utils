@@ -183,6 +183,26 @@ public sealed class ResilientMightPulseClient(
         CancellationToken ct = default
     ) => KvkMatchups(new KvkMatchupsResource(), priority, false, null, ct);
 
+    /// <summary>The three transfer reads are always live calls (transient answers): the feature stores their rows itself.</summary>
+    public Task<MightPulseResult<TransferIndexDto>> GetTransfersAsync(
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    ) => Transfers(new TransfersResource(), priority, false, null, ct);
+
+    public Task<MightPulseResult<TransferGroupDto>> GetTransferGroupAsync(
+        string month,
+        int group,
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    ) => TransferGroup(new TransferGroupResource(month, group), priority, false, null, ct);
+
+    public Task<MightPulseResult<KingdomTransfersDto>> GetKingdomTransfersAsync(
+        int kid,
+        string month,
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    ) => KingdomTransfers(new KingdomTransfersResource(kid, month), priority, false, null, ct);
+
     public async Task<MightPulseResult<object>> RefreshAsync(MightPulseResource r, CallPriority p, long? userId, CancellationToken ct) =>
         r switch
         {
@@ -197,6 +217,9 @@ public sealed class ResilientMightPulseClient(
             KvkScoresResource x => Box(await KvkScores(x, p, true, userId, ct).ConfigureAwait(false)),
             KvkMatchupsResource x => Box(await KvkMatchups(x, p, true, userId, ct).ConfigureAwait(false)),
             KingdomsPageResource x => Box(await KingdomsList(x, p, true, userId, ct).ConfigureAwait(false)),
+            TransfersResource x => Box(await Transfers(x, p, true, userId, ct).ConfigureAwait(false)),
+            TransferGroupResource x => Box(await TransferGroup(x, p, true, userId, ct).ConfigureAwait(false)),
+            KingdomTransfersResource x => Box(await KingdomTransfers(x, p, true, userId, ct).ConfigureAwait(false)),
             _ => throw new ArgumentException("Unknown resource type.", nameof(r)),
         };
 
@@ -216,6 +239,9 @@ public sealed class ResilientMightPulseClient(
             KvkScoresResource x => Box(await KvkScores(x, p, false, null, ct, true).ConfigureAwait(false)),
             KvkMatchupsResource x => Box(await KvkMatchups(x, p, false, null, ct, true).ConfigureAwait(false)),
             KingdomsPageResource x => Box(await KingdomsList(x, p, false, null, ct, true).ConfigureAwait(false)),
+            TransfersResource x => Box(await Transfers(x, p, false, null, ct, true).ConfigureAwait(false)),
+            TransferGroupResource x => Box(await TransferGroup(x, p, false, null, ct, true).ConfigureAwait(false)),
+            KingdomTransfersResource x => Box(await KingdomTransfers(x, p, false, null, ct, true).ConfigureAwait(false)),
             _ => throw new ArgumentException("Unknown resource type.", nameof(r)),
         };
     }
@@ -337,6 +363,33 @@ public sealed class ResilientMightPulseClient(
         CancellationToken ct,
         bool miss = false
     ) => Run(r, p, refresh, user, ct, (c, t) => c.GetKvkMatchupsAsync(p, t), miss);
+
+    private Task<MightPulseResult<TransferIndexDto>> Transfers(
+        TransfersResource r,
+        CallPriority p,
+        bool refresh,
+        long? user,
+        CancellationToken ct,
+        bool miss = false
+    ) => Run(r, p, refresh, user, ct, (c, t) => c.GetTransfersAsync(p, t), miss);
+
+    private Task<MightPulseResult<TransferGroupDto>> TransferGroup(
+        TransferGroupResource r,
+        CallPriority p,
+        bool refresh,
+        long? user,
+        CancellationToken ct,
+        bool miss = false
+    ) => Run(r, p, refresh, user, ct, (c, t) => c.GetTransferGroupAsync(r.Month, r.Group, p, t), miss);
+
+    private Task<MightPulseResult<KingdomTransfersDto>> KingdomTransfers(
+        KingdomTransfersResource r,
+        CallPriority p,
+        bool refresh,
+        long? user,
+        CancellationToken ct,
+        bool miss = false
+    ) => Run(r, p, refresh, user, ct, (c, t) => c.GetKingdomTransfersAsync(r.Kid, r.Month, p, t), miss);
 
     /// <summary>
     /// Ruling R9: /v1/usage does not count against rate limits and is the admin's view of quota health, so it

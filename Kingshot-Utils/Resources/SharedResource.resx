@@ -4119,6 +4119,8 @@
   <data name="Admin.History.Insights" xml:space="preserve"><value>Insights</value></data>
   <data name="Admin.Tab.Quota" xml:space="preserve"><value>Quota planner</value></data>
   <data name="Admin.Usage.Source.roster" xml:space="preserve"><value>Roster sync</value></data>
+  <data name="Admin.Usage.Source.transfers" xml:space="preserve"><value>Transfers job</value></data>
+  <data name="Admin.Usage.Source.transfers-page" xml:space="preserve"><value>Transfers page loads</value></data>
   <data name="Admin.Quota.Title" xml:space="preserve"><value>Quota planner</value></data>
   <data name="Admin.Quota.Help" xml:space="preserve"><value>What every feature that calls MightPulse costs in a day, set against what the keys allow. This page makes no MightPulse call and changes nothing about how calls are spent.</value></data>
   <data name="Admin.Quota.State.Loading" xml:space="preserve"><value>Reading key limits…</value></data>
@@ -4251,6 +4253,9 @@
   <data name="Settings.Quota.Cost.kvkranks.Label" xml:space="preserve"><value>Cost of KvK ranking reads</value></data>
   <data name="Settings.Quota.Cost.eventscores.Label" xml:space="preserve"><value>Cost of event score reads</value></data>
   <data name="Settings.Quota.Cost.outposts.Label" xml:space="preserve"><value>Cost of outpost reads</value></data>
+  <data name="Settings.Quota.Cost.transfers.Label" xml:space="preserve"><value>Cost of transfer list reads</value></data>
+  <data name="Settings.Quota.Cost.transfergroup.Label" xml:space="preserve"><value>Cost of transfer group reads</value></data>
+  <data name="Settings.Quota.Cost.kingdomtransfers.Label" xml:space="preserve"><value>Cost of kingdom transfer reads</value></data>
   <data name="GameData.Column.Building" xml:space="preserve"><value>Building</value></data>
   <data name="GameData.Column.Level" xml:space="preserve"><value>Level</value></data>
   <data name="GameData.Column.BuildTime" xml:space="preserve"><value>Base build time</value></data>
@@ -6989,6 +6994,10 @@ After it works you can change your name back.</value></data>
   <data name="Feature.schedule.personal.Name" xml:space="preserve"><value>Schedule, personal actions</value></data>
   <data name="Feature.schedule.personal.Description" xml:space="preserve"><value>The Mine filter on the schedule page, and reminders when they arrive.</value></data>
   <data name="Quota.Consumer.ScheduleFetch" xml:space="preserve"><value>Schedule: load another kingdom's calendar</value></data>
+  <data name="Quota.Consumer.Transfers" xml:space="preserve"><value>Kingdom transfers</value></data>
+  <data name="Quota.Consumer.TransfersPage" xml:space="preserve"><value>Transfers: load a kingdom on page view</value></data>
+  <data name="Quota.Transfers.Freq.LiveGroups" xml:space="preserve"><value>every {0} min while a transfer runs, for {1} groups</value></data>
+  <data name="Quota.Transfers.Freq.PageLoads" xml:space="preserve"><value>when a page is opened for a kingdom no stored group covers (at most {0} a day)</value></data>
   <data name="Admin.Quota.Freq.WhenUserLoadsCalendar" xml:space="preserve"><value>when a member presses Load it now for a kingdom's game calendar (planned loads a day)</value></data>
   <data name="Settings.Schedule.Page.DefaultView" xml:space="preserve"><value>View that opens first</value></data>
   <data name="Settings.Schedule.Page.DefaultViewHelp" xml:space="preserve"><value>Which tab the schedule page opens on when the address names none: now, today or week.</value></data>
@@ -7224,4 +7233,31 @@ After it works you can change your name back.</value></data>
   <data name="Settings.Def.alliance.compare_pick_max.Help" xml:space="preserve"><value>How many members can be ticked on the roster and sent to the compare page.</value></data>
   <data name="Settings.Def.alliance.changes_rows.Label" xml:space="preserve"><value>Changes tab rows</value></data>
   <data name="Settings.Def.alliance.changes_rows.Help" xml:space="preserve"><value>How many events the Changes tab lists before its Show more link.</value></data>
+  <data name="Settings.GroupName.transfers" xml:space="preserve"><value>Kingdom transfers</value></data>
+  <data name="Settings.Transfers.Enabled.Label" xml:space="preserve"><value>Read kingdom transfers</value></data>
+  <data name="Settings.Transfers.Enabled.Help" xml:space="preserve"><value>The switch for the transfers feature. While it is off, no request is made and the transfer pages and sections are hidden.</value></data>
+  <data name="Settings.Transfers.Groups.Label" xml:space="preserve"><value>Transfer groups to read</value></data>
+  <data name="Settings.Transfers.Groups.Help" xml:space="preserve"><value>all: every group. tracked: the groups of the home kingdom, the KvK opponent and the kingdoms members track. home: the home kingdom’s group only.</value></data>
+  <data name="Settings.Transfers.IndexHours.Label" xml:space="preserve"><value>Hours between reads of the transfer list</value></data>
+  <data name="Settings.Transfers.IndexHours.Help" xml:space="preserve"><value>How often the list of transfers, with their dates and groups, is read.</value></data>
+  <data name="Settings.Transfers.LiveMinutes.Label" xml:space="preserve"><value>Minutes between group reads during a transfer</value></data>
+  <data name="Settings.Transfers.LiveMinutes.Help" xml:space="preserve"><value>How often each group is read while a transfer is running.</value></data>
+  <data name="Settings.Transfers.SettleDays.Label" xml:space="preserve"><value>Daily reads after a transfer ends</value></data>
+  <data name="Settings.Transfers.SettleDays.Help" xml:space="preserve"><value>Moves are sometimes noticed late. Each group is read once a day for this many days after the end, then never again.</value></data>
+  <data name="Settings.Transfers.BackfillMonths.Label" xml:space="preserve"><value>Past transfers to read once</value></data>
+  <data name="Settings.Transfers.BackfillMonths.Help" xml:space="preserve"><value>The first run also reads this many of the latest transfers once. 0 reads none.</value></data>
+  <data name="Settings.Transfers.KeepMonths.Label" xml:space="preserve"><value>Months to keep transfers</value></data>
+  <data name="Settings.Transfers.KeepMonths.Help" xml:space="preserve"><value>Older transfers are deleted. 0 keeps everything.</value></data>
+  <data name="Settings.Transfers.PageLoad.Label" xml:space="preserve"><value>Load a kingdom when its page is opened</value></data>
+  <data name="Settings.Transfers.PageLoad.Help" xml:space="preserve"><value>Reads a kingdom that no stored group covers when someone opens its transfers page. Off: pages show stored data only.</value></data>
+  <data name="Settings.Transfers.PageLoadMaxPerDay.Label" xml:space="preserve"><value>Page loads a day, whole site</value></data>
+  <data name="Settings.Transfers.PageLoadMaxPerDay.Help" xml:space="preserve"><value>The most kingdoms that page views may load in one day. 0 loads none.</value></data>
+  <data name="Settings.Transfers.PageLoadMaxPerVisitor.Label" xml:space="preserve"><value>Page loads a day, per visitor</value></data>
+  <data name="Settings.Transfers.PageLoadMaxPerVisitor.Help" xml:space="preserve"><value>The most loads one visitor’s page views may start in one day. 0 loads none.</value></data>
+  <data name="Settings.Transfers.PageReloadMinutes.Label" xml:space="preserve"><value>Minutes before a page load is repeated</value></data>
+  <data name="Settings.Transfers.PageReloadMinutes.Help" xml:space="preserve"><value>How old a copy that is not final may get before a view loads it again.</value></data>
+  <data name="Settings.Transfers.PageRetryMinutes.Label" xml:space="preserve"><value>Minutes to wait after a failed load</value></data>
+  <data name="Settings.Transfers.PageRetryMinutes.Help" xml:space="preserve"><value>A kingdom whose load failed is not asked for again before this time has passed.</value></data>
+  <data name="Settings.Transfers.TopShown.Label" xml:space="preserve"><value>Arrivals shown on the kingdom page</value></data>
+  <data name="Settings.Transfers.TopShown.Help" xml:space="preserve"><value>How many of the strongest arrivals the kingdom page lists. 0 lists none.</value></data>
 </root>

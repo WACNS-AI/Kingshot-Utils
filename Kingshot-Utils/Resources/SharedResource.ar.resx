@@ -4119,6 +4119,8 @@
   <data name="Admin.History.Insights" xml:space="preserve"><value>التحليلات</value></data>
   <data name="Admin.Tab.Quota" xml:space="preserve"><value>مخطط الحصة</value></data>
   <data name="Admin.Usage.Source.roster" xml:space="preserve"><value>مزامنة قوائم الأعضاء</value></data>
+  <data name="Admin.Usage.Source.transfers" xml:space="preserve"><value>مهمة الانتقالات</value></data>
+  <data name="Admin.Usage.Source.transfers-page" xml:space="preserve"><value>تحميلات صفحات الانتقالات</value></data>
   <data name="Admin.Quota.Title" xml:space="preserve"><value>مخطط الحصة</value></data>
   <data name="Admin.Quota.Help" xml:space="preserve"><value>كم تكلّف كل ميزة تستدعي MightPulse في اليوم مقارنةً بما تسمح به المفاتيح. هذه الصفحة لا تستدعي MightPulse ولا تغيّر شيئًا في طريقة صرف الاستدعاءات.</value></data>
   <data name="Admin.Quota.State.Loading" xml:space="preserve"><value>جارٍ قراءة حدود المفاتيح…</value></data>
@@ -4251,6 +4253,9 @@
   <data name="Settings.Quota.Cost.kvkranks.Label" xml:space="preserve"><value>تكلفة قراءات تصنيفات ⁦KvK⁩</value></data>
   <data name="Settings.Quota.Cost.eventscores.Label" xml:space="preserve"><value>تكلفة قراءات نتائج الأحداث</value></data>
   <data name="Settings.Quota.Cost.outposts.Label" xml:space="preserve"><value>تكلفة قراءات المواقع المتقدمة</value></data>
+  <data name="Settings.Quota.Cost.transfers.Label" xml:space="preserve"><value>تكلفة قراءات قائمة الانتقالات</value></data>
+  <data name="Settings.Quota.Cost.transfergroup.Label" xml:space="preserve"><value>تكلفة قراءات مجموعات الانتقال</value></data>
+  <data name="Settings.Quota.Cost.kingdomtransfers.Label" xml:space="preserve"><value>تكلفة قراءات انتقالات المملكة</value></data>
   <data name="GameData.Column.Building" xml:space="preserve"><value>المبنى</value></data>
   <data name="GameData.Column.Level" xml:space="preserve"><value>المستوى</value></data>
   <data name="GameData.Column.BuildTime" xml:space="preserve"><value>وقت البناء الأساسي</value></data>
@@ -6989,6 +6994,10 @@
   <data name="Feature.schedule.personal.Name" xml:space="preserve"><value>الجدول، الإجراءات الشخصية</value></data>
   <data name="Feature.schedule.personal.Description" xml:space="preserve"><value>مرشّح خاصتي في صفحة الجدول، والتذكيرات عند توفرها.</value></data>
   <data name="Quota.Consumer.ScheduleFetch" xml:space="preserve"><value>الجدول: تحميل تقويم مملكة أخرى</value></data>
+  <data name="Quota.Consumer.Transfers" xml:space="preserve"><value>انتقالات الممالك</value></data>
+  <data name="Quota.Consumer.TransfersPage" xml:space="preserve"><value>الانتقالات: تحميل مملكة عند فتح صفحتها</value></data>
+  <data name="Quota.Transfers.Freq.LiveGroups" xml:space="preserve"><value>كل {0} دقيقة أثناء الانتقال، لعدد {1} من المجموعات</value></data>
+  <data name="Quota.Transfers.Freq.PageLoads" xml:space="preserve"><value>عند فتح صفحة مملكة لا تغطيها أي مجموعة محفوظة (بحد أقصى {0} يومياً)</value></data>
   <data name="Admin.Quota.Freq.WhenUserLoadsCalendar" xml:space="preserve"><value>عند ضغط عضو على تحميله الآن لتقويم اللعبة الخاص بمملكة (التحميلات المخططة في اليوم)</value></data>
   <data name="Settings.Schedule.Page.DefaultView" xml:space="preserve"><value>العرض الذي يُفتح أولاً</value></data>
   <data name="Settings.Schedule.Page.DefaultViewHelp" xml:space="preserve"><value>التبويب الذي تفتحه صفحة الجدول عندما لا يحدده العنوان: الآن أو اليوم أو الأسبوع.</value></data>
@@ -7224,4 +7233,31 @@
   <data name="Settings.Def.alliance.compare_pick_max.Help" xml:space="preserve"><value>عدد الأعضاء الذين يمكن تحديدهم في القائمة وإرسالهم إلى صفحة المقارنة.</value></data>
   <data name="Settings.Def.alliance.changes_rows.Label" xml:space="preserve"><value>صفوف تبويب التغييرات</value></data>
   <data name="Settings.Def.alliance.changes_rows.Help" xml:space="preserve"><value>عدد الأحداث التي يعرضها تبويب التغييرات قبل رابط عرض المزيد.</value></data>
+  <data name="Settings.GroupName.transfers" xml:space="preserve"><value>انتقالات الممالك</value></data>
+  <data name="Settings.Transfers.Enabled.Label" xml:space="preserve"><value>قراءة انتقالات الممالك</value></data>
+  <data name="Settings.Transfers.Enabled.Help" xml:space="preserve"><value>مفتاح ميزة الانتقالات. عند إيقافه لا يُرسل أي طلب، وتبقى صفحات الانتقالات وأقسامها مخفية.</value></data>
+  <data name="Settings.Transfers.Groups.Label" xml:space="preserve"><value>مجموعات الانتقال المقروءة</value></data>
+  <data name="Settings.Transfers.Groups.Help" xml:space="preserve"><value>all: كل المجموعات. tracked: مجموعات المملكة الرئيسية وخصم ‎KvK‎ والممالك التي يتابعها الأعضاء. home: مجموعة المملكة الرئيسية فقط.</value></data>
+  <data name="Settings.Transfers.IndexHours.Label" xml:space="preserve"><value>الساعات بين قراءات قائمة الانتقالات</value></data>
+  <data name="Settings.Transfers.IndexHours.Help" xml:space="preserve"><value>كم مرة تُقرأ قائمة الانتقالات مع تواريخها ومجموعاتها.</value></data>
+  <data name="Settings.Transfers.LiveMinutes.Label" xml:space="preserve"><value>الدقائق بين قراءات المجموعة أثناء الانتقال</value></data>
+  <data name="Settings.Transfers.LiveMinutes.Help" xml:space="preserve"><value>كم مرة تُقرأ كل مجموعة ما دام الانتقال جارياً.</value></data>
+  <data name="Settings.Transfers.SettleDays.Label" xml:space="preserve"><value>أيام القراءة بعد انتهاء الانتقال</value></data>
+  <data name="Settings.Transfers.SettleDays.Help" xml:space="preserve"><value>قد يُرصد بعض الانتقالات متأخراً. تُقرأ كل مجموعة مرة في اليوم طوال هذا العدد من الأيام بعد النهاية، ثم لا تُقرأ مجدداً.</value></data>
+  <data name="Settings.Transfers.BackfillMonths.Label" xml:space="preserve"><value>الانتقالات السابقة المقروءة مرة واحدة</value></data>
+  <data name="Settings.Transfers.BackfillMonths.Help" xml:space="preserve"><value>يقرأ التشغيل الأول أيضاً هذا العدد من أحدث الانتقالات مرة واحدة. القيمة 0 تعني عدم قراءة أي منها.</value></data>
+  <data name="Settings.Transfers.KeepMonths.Label" xml:space="preserve"><value>أشهر الاحتفاظ بالانتقالات</value></data>
+  <data name="Settings.Transfers.KeepMonths.Help" xml:space="preserve"><value>تُحذف الانتقالات الأقدم. القيمة 0 تحتفظ بكل شيء.</value></data>
+  <data name="Settings.Transfers.PageLoad.Label" xml:space="preserve"><value>تحميل المملكة عند فتح صفحتها</value></data>
+  <data name="Settings.Transfers.PageLoad.Help" xml:space="preserve"><value>يقرأ بيانات مملكة لا تغطيها أي مجموعة محفوظة عند فتح صفحة انتقالاتها. عند الإيقاف تعرض الصفحات البيانات المحفوظة فقط.</value></data>
+  <data name="Settings.Transfers.PageLoadMaxPerDay.Label" xml:space="preserve"><value>تحميلات الصفحات يومياً للموقع كله</value></data>
+  <data name="Settings.Transfers.PageLoadMaxPerDay.Help" xml:space="preserve"><value>أقصى عدد من الممالك تحمّلها مشاهدات الصفحات في اليوم الواحد. القيمة 0 تعني عدم تحميل أي مملكة.</value></data>
+  <data name="Settings.Transfers.PageLoadMaxPerVisitor.Label" xml:space="preserve"><value>تحميلات الصفحات يومياً لكل زائر</value></data>
+  <data name="Settings.Transfers.PageLoadMaxPerVisitor.Help" xml:space="preserve"><value>أقصى عدد من التحميلات تبدؤها مشاهدات زائر واحد في اليوم. القيمة 0 تعني عدم التحميل.</value></data>
+  <data name="Settings.Transfers.PageReloadMinutes.Label" xml:space="preserve"><value>الدقائق قبل إعادة التحميل</value></data>
+  <data name="Settings.Transfers.PageReloadMinutes.Help" xml:space="preserve"><value>العمر الذي تبلغه نسخة غير نهائية قبل أن تعيد مشاهدة الصفحة تحميلها.</value></data>
+  <data name="Settings.Transfers.PageRetryMinutes.Label" xml:space="preserve"><value>دقائق الانتظار بعد تحميل فاشل</value></data>
+  <data name="Settings.Transfers.PageRetryMinutes.Help" xml:space="preserve"><value>لا يُعاد طلب مملكة فشل تحميلها قبل مرور هذه المدة.</value></data>
+  <data name="Settings.Transfers.TopShown.Label" xml:space="preserve"><value>القادمون المعروضون في صفحة المملكة</value></data>
+  <data name="Settings.Transfers.TopShown.Help" xml:space="preserve"><value>عدد أقوى القادمين الذين تعرضهم صفحة المملكة. القيمة 0 لا تعرض أحداً.</value></data>
 </root>

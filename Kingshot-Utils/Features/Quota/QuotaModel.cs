@@ -101,6 +101,9 @@ public sealed record QuotaFacts(
 
     public int TargetKingdoms { get; init; }
 
+    /// <summary>The number of groups of the newest stored transfer; 0 when none is stored (or there is no table for it yet).</summary>
+    public int TransferGroups { get; init; }
+
     /// <summary>Days in which the observations were taken.</summary>
     public int ObservedDays { get; init; } = 7;
 

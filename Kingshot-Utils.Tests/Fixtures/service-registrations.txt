@@ -486,6 +486,8 @@ Kingshot_Utils.Features.Quota.IQuotaConsumer
     Singleton Kingshot_Utils.Features.Intel.Troops.TroopsQuotaConsumer
     Singleton Kingshot_Utils.Features.Quota.VisitorsQuotaConsumer
     Singleton Kingshot_Utils.Features.Schedule.ScheduleFetchQuotaConsumer
+    Singleton Kingshot_Utils.Features.Transfers.TransfersPageQuotaConsumer
+    Singleton Kingshot_Utils.Features.Transfers.TransfersQuotaConsumer
     Singleton Kingshot_Utils.Features.Verification.VerificationQuotaConsumer
     Singleton Kingshot_Utils.MightPulse.Storage.HomeKvkScoresQuotaConsumer
     Singleton Kingshot_Utils.MightPulse.Storage.HomeRefreshQuotaConsumer

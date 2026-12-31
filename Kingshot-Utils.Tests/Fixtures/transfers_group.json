@@ -1,0 +1,25 @@
+{
+  "ok": true,
+  "month": "2026-11",
+  "name": "November 2026",
+  "starts_at": 1794355200.0,
+  "ends_at": 1794700800.0,
+  "live": false,
+  "group": { "group": 6, "first_kingdom": 1427, "last_kingdom": 1689 },
+  "updated_at": 1798603217.2,
+  "count": 1,
+  "power": 512000000,
+  "transfers": [
+    {
+      "uid": 85116989,
+      "governor_id": 123456789,
+      "nick_name": "Example",
+      "alliance_abbr": "PHX",
+      "power": 512000000,
+      "town_center_level": 30,
+      "from_kingdom": 1605,
+      "to_kingdom": 1601,
+      "seen_at": 1794401217.0
+    }
+  ]
+}
