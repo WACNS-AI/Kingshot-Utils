@@ -1,0 +1,105 @@
+# A design audit of every page, on demand: opens each page of the site as a member, a guest and the owner, in English and Arabic, at a
+# phone and a desktop width, and saves a full-page picture and the measurements of each (cut-off text, small tap targets, text left in
+# the other language, sideways scroll at 320 px and at double text size, accessibility rules, contrast in all five themes).
+# It reports and never blocks: no pull request or deploy waits for it. The site runs on the tests' made-up data, on a throwaway MySQL.
+#
+# To run it, push the commit to look at to a branch named page-audit/<anything>, or start it by hand (Actions > page audit > Run
+# workflow). Then download the page-audit-* artifacts: <who>-<page>-<width>-<language>.jpg and .json.
+name: page audit
+
+on:
+  push:
+    branches: ['page-audit/**']
+  workflow_dispatch:
+    inputs:
+      match:
+        description: Only addresses that contain one of these texts, separated by commas (empty = every page)
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: page-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Pinned; npm checks the download against the registry record of this version.
+  AXE_VERSION: 4.10.3
+
+jobs:
+  audit:
+    name: pages (part ${{ matrix.part }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5]
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: test
+          MYSQL_INITDB_SKIP_TZINFO: "1"
+        ports: ['3306:3306']
+        options: --tmpfs /var/lib/mysql:rw
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/Directory.*.props', '**/Directory.*.targets', 'global.json') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Build
+        run: dotnet build Kingshot-Utils.Journeys -c Release -p:RunAnalyzers=false
+
+      - name: Install Chromium
+        shell: pwsh
+        run: Kingshot-Utils.Journeys/bin/Release/net10.0/playwright.ps1 install --with-deps --only-shell chromium
+
+      - name: Fetch the accessibility rules (axe-core)
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/axe"
+          cd "$RUNNER_TEMP/axe"
+          # npm pack checks the package against the registry's integrity hash.
+          npm pack "axe-core@$AXE_VERSION" --silent
+          tar -xzf axe-core-*.tgz package/axe.min.js
+          test -s package/axe.min.js
+
+      - name: Wait for MySQL
+        run: |
+          for _ in $(seq 1 240); do
+            if (exec 3<>/dev/tcp/127.0.0.1/3306) 2>/dev/null; then exit 0; fi
+            sleep 0.5
+          done
+          echo "::error::MySQL did not start within 2 minutes"
+          exit 1
+
+      - name: Audit the pages
+        env:
+          ConnectionStrings__TestServer: Server=127.0.0.1;Port=3306;User ID=root;Password=test
+          PAGE_AUDIT_DIR: ${{ runner.temp }}/page-audit
+          PAGE_AUDIT_SHARD: ${{ matrix.part }}/6
+          PAGE_AUDIT_MATCH: ${{ inputs.match }}
+          AXE_PATH: ${{ runner.temp }}/axe/package/axe.min.js
+        run: >-
+          dotnet test Kingshot-Utils.Journeys/bin/Release/net10.0/Kingshot-Utils.Journeys.dll
+          --filter "FullyQualifiedName~PageAuditTests" --logger "console;verbosity=normal"
+
+      - name: Upload the pages
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: page-audit-${{ matrix.part }}
+          path: ${{ runner.temp }}/page-audit/
+          if-no-files-found: warn
+          retention-days: 14

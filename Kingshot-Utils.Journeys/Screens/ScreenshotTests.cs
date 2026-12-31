@@ -91,7 +91,7 @@ public sealed class ScreenshotTests(JourneySite site, Browser browser) : IJourne
     }
 
     /// <summary>Values for the placeholders in <c>screens.txt</c>, taken from the seeded site.</summary>
-    private static Dictionary<string, string> PlaceholderValues(SeededSite seeded) =>
+    internal static Dictionary<string, string> PlaceholderValues(SeededSite seeded) =>
         new()
         {
             ["player"] = SeededSite.PlayerId,
@@ -121,7 +121,7 @@ public sealed class ScreenshotTests(JourneySite site, Browser browser) : IJourne
         }
     }
 
-    private static async Task SignInAsOwnerAsync(JourneyPage journey)
+    internal static async Task SignInAsOwnerAsync(JourneyPage journey)
     {
         var page = journey.Page;
         await journey.GotoAsync("/admin/login");
@@ -134,7 +134,7 @@ public sealed class ScreenshotTests(JourneySite site, Browser browser) : IJourne
     /// Waits until the page has stopped loading and its fonts are ready. Lazy pictures load only once they scroll into view, so
     /// the page is scrolled down and back first; otherwise the full-page capture would show them missing.
     /// </summary>
-    private static async Task SettleAsync(IPage page)
+    internal static async Task SettleAsync(IPage page)
     {
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
         await page.EvaluateAsync(
@@ -157,7 +157,7 @@ public sealed class ScreenshotTests(JourneySite site, Browser browser) : IJourne
     /// the middle of the page. For the capture only, these bars are put in the page flow so each appears once, in place. The
     /// site itself is unchanged.
     /// </summary>
-    private static async Task MakeFixedBarsFlowAsync(IPage page)
+    internal static async Task MakeFixedBarsFlowAsync(IPage page)
     {
         await page.AddStyleTagAsync(
             new PageAddStyleTagOptions
