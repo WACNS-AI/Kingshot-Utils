@@ -5,6 +5,8 @@
 /gift-codes
 /alliances/{fixture-kid}/{fixture-tag}
 /kingdoms/{fixture}
+/kingdoms/{fixture}/transfers
+/transfers/{fixture-month}
 /players/{fixture}
 /kvk/{fixture}
 /kvk/matchups
