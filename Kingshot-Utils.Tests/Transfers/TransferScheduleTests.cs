@@ -25,6 +25,48 @@ public class TransferScheduleTests
     }
 
     [Theory]
+    // Live: live_minutes after the read; never read: now.
+    [InlineData("11-12 10:00", "11-12 10:30", "11-12 11:00")]
+    [InlineData(null, "11-12 10:30", "11-12 10:30")]
+    [InlineData("11-12 08:00", "11-12 10:30", "11-12 10:30")]
+    // The transfer ends before the live read is old enough: a day after the read.
+    [InlineData("11-14 23:30", "11-14 23:45", "11-15 23:30")]
+    // Settling: a day after the read, or the final read at the end plus the settle days, whichever is first.
+    [InlineData("11-15 01:00", "11-15 02:00", "11-16 01:00")]
+    [InlineData("11-17 23:00", "11-17 23:30", "11-18 00:00")]
+    // Not started: when it starts.
+    [InlineData(null, "11-10 22:00", "11-11 00:00")]
+    // Final: only the list of transfers is left.
+    [InlineData("11-18 00:00", "11-19 00:00", "11-26 00:00")]
+    public void The_next_read_is_the_first_moment_something_is_due(string? read, string now, string next)
+    {
+        var options = Options with { IndexHours = 168 };
+        TransferWindow[] windows = [November(Group(6, read is null ? null : At(read)))];
+        var seen = At(now);
+
+        var due = TransferSchedule.NextDue(windows, seen, At(now), options, null);
+
+        Assert.Equal(At(next), due);
+        bool SomethingDue(DateTime t) => t - seen >= TimeSpan.FromHours(168) || TransferSchedule.Due(windows, t, options, null).Count > 0;
+        Assert.True(SomethingDue(due));
+        if (due > At(now))
+            Assert.False(SomethingDue(due.AddMinutes(-1)));
+    }
+
+    [Fact]
+    public void The_list_of_transfers_sets_the_next_read_when_it_comes_first_or_was_never_read()
+    {
+        var now = At("11-12 10:30");
+        TransferWindow[] windows = [November(Group(6, At("11-12 10:00")))];
+
+        Assert.Equal(now, TransferSchedule.NextDue([], null, now, Options, null));
+        Assert.Equal(At("11-12 10:45"), TransferSchedule.NextDue(windows, At("11-12 04:45"), now, Options, null));
+        Assert.Equal(now, TransferSchedule.NextDue(windows, At("11-12 01:00"), now, Options, null));
+        // A group the job does not read does not count.
+        Assert.Equal(At("11-12 14:00"), TransferSchedule.NextDue(windows, At("11-12 08:00"), now, Options, new HashSet<int> { 5 }));
+    }
+
+    [Theory]
     // Live: once live_minutes have passed.
     [InlineData("11-12 10:00", "11-12 10:59", false)]
     [InlineData("11-12 10:00", "11-12 11:00", true)]

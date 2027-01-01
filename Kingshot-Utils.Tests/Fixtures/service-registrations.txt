@@ -211,6 +211,8 @@ Kingshot_Utils.Features.Feedback.UserFeedbackStore
     Singleton Kingshot_Utils.Features.Feedback.UserFeedbackStore
 Kingshot_Utils.Features.Feedback.VerdictFeedbackStore
     Singleton Kingshot_Utils.Features.Feedback.VerdictFeedbackStore
+Kingshot_Utils.Features.Feeds.FeedFacts
+    Singleton Kingshot_Utils.Features.Feeds.FeedFacts
 Kingshot_Utils.Features.Feeds.FeedPageLoader
     Singleton Kingshot_Utils.Features.Feeds.FeedPageLoader
 Kingshot_Utils.Features.Feeds.FeedProbe

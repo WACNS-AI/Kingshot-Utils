@@ -68,6 +68,50 @@ public static class TransferSchedule
             select (p.Window.Month, p.Group),
         ];
 
+    /// <summary>
+    /// When something is next due, never earlier than <paramref name="now"/>: the list of transfers (<paramref name="indexSeenUtc"/>
+    /// plus the index hours, now when never read) or a group, at the first moment <see cref="Due"/> names one. A failed read's wait
+    /// is not counted.
+    /// </summary>
+    public static DateTime NextDue(
+        IReadOnlyList<TransferWindow> windows,
+        DateTime? indexSeenUtc,
+        DateTime now,
+        TransferOptions o,
+        IReadOnlySet<int>? kingdoms
+    )
+    {
+        var index = indexSeenUtc?.AddHours(o.IndexHours) is { } at && at > now ? at : now;
+
+        // The only moments at which a group can become due: a transfer starts, ends or is over, or a read grows old.
+        var moments = new SortedSet<DateTime> { now };
+        void Add(DateTime? moment)
+        {
+            if (moment is { } t && t > now && t < index)
+                moments.Add(t);
+        }
+
+        foreach (var w in windows)
+        {
+            Add(w.StartsUtc);
+            Add(w.EndsUtc);
+            Add(w.EndsUtc?.AddDays(o.SettleDays));
+            foreach (var g in w.Groups)
+            {
+                Add(g.ReadUtc?.AddMinutes(o.LiveMinutes));
+                Add(g.ReadUtc?.Add(SettlingEvery));
+            }
+        }
+
+        foreach (var t in moments)
+        {
+            if (t < index && Due(windows, t, o, kingdoms).Count > 0)
+                return t;
+        }
+
+        return index;
+    }
+
     /// <summary>The selected groups the job still reads, now or later: not final, and live or ended with a read to come.</summary>
     public static IReadOnlyList<(TransferWindow Window, TransferGroupRow Group)> Pending(
         IReadOnlyList<TransferWindow> windows,

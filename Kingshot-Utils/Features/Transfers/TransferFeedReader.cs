@@ -24,6 +24,9 @@ public sealed class TransferFeedReader(
     /// </summary>
     public const string NoMovesCode = "no_moves_list";
 
+    /// <summary>Why a group answer cannot be saved, null when it can.</summary>
+    internal static string? Reject(TransferGroupDto answer) => answer.Transfers is null && answer.Count != 0 ? NoMovesCode : null;
+
     /// <summary>Months before <paramref name="keptFrom"/> (<c>2026-01</c>; null keeps all) are left out: a purged month never comes back.</summary>
     public async Task<MightPulseResult<object>> ReadIndexAsync(string? keptFrom, CancellationToken ct)
     {
@@ -48,8 +51,8 @@ public sealed class TransferFeedReader(
             .ConfigureAwait(false);
         if (result is not { Status: MightPulseStatus.Ok, Value: TransferGroupDto answer })
             return result;
-        if (answer.Transfers is null && answer.Count != 0)
-            return result with { Status = MightPulseStatus.Unavailable, Value = null, ErrorCode = NoMovesCode };
+        if (Reject(answer) is { } rejected)
+            return result with { Status = MightPulseStatus.Unavailable, Value = null, ErrorCode = rejected };
 
         var moves = await privacy
             .FilterAsync(TransferRows.From(answer.Transfers), m => TransferRows.Ref(m), PrivacySurface.Feed, ct)

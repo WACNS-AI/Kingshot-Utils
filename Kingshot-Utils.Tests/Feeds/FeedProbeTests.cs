@@ -178,6 +178,51 @@ public sealed class FeedProbeTests : IDisposable
         Assert.Equal(0, _e.Fake.TransferGroup.Calls);
     }
 
+    /// <summary>Asks for one thing, then cannot say what is next.</summary>
+    private sealed class BrokenPanel : IFeedPanel
+    {
+        public string Key => "broken";
+        public string TitleKey => "x";
+        public string JobName => "x";
+        public IReadOnlyList<string> SourceTags => [];
+
+        public Task<IReadOnlyList<FeedFact>> FactsAsync(CancellationToken ct) => Task.FromResult<IReadOnlyList<FeedFact>>([]);
+
+        public Task<MightPulseResource?> NextProbeAsync(IReadOnlyList<FeedProbeAnswer> done, CancellationToken ct) =>
+            done.Count == 0 ? Task.FromResult<MightPulseResource?>(new TransfersResource()) : throw new InvalidOperationException("boom");
+
+        public string? Reject(FeedProbeAnswer answer) => null;
+
+        public IReadOnlyList<FeedFact> ProbeFacts(FeedProbeAnswer answer) => [];
+    }
+
+    [Fact]
+    public async Task A_panel_that_fails_after_a_call_keeps_the_steps_already_made()
+    {
+        _e.Fake.TransferIndex.Returns(Index());
+
+        var step = Assert.Single(await _e.Get<FeedProbe>().RunAsync(new BrokenPanel(), default));
+
+        Assert.Equal("transfers", step.Call);
+        Assert.Equal(1, _e.Fake.TransferIndex.Calls);
+    }
+
+    [Theory]
+    [InlineData(null, "no_moves_list")]
+    [InlineData(3, "no_moves_list")]
+    [InlineData(0, null)]
+    public async Task A_group_without_its_list_of_moves_is_rejected_unless_nobody_moved(int? count, string? rejected)
+    {
+        _e.Fake.TransferIndex.Returns(Index());
+        _e.Fake.TransferGroup.Returns(new TransferGroupDto { Count = count });
+
+        var step = (await RunAsync())[1];
+
+        Assert.Equal(rejected, step.Rejected);
+        Assert.Equal(MightPulseStatus.Ok, step.Status);
+        Assert.Contains("transfers", step.MissingFields);
+    }
+
     [Fact]
     public async Task A_call_that_throws_is_a_failed_step()
     {

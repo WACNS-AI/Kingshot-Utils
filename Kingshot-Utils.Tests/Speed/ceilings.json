@@ -108,7 +108,7 @@
     "ms": 250
   },
   "admin/kingdom-feeds": {
-    "queries": 5,
+    "queries": 7,
     "ms": 250
   },
   "admin/notifications": {

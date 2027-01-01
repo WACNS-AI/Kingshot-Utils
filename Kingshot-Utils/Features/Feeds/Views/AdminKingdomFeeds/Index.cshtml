@@ -28,7 +28,8 @@
 
             @if (Model.CanTest)
             {
-                <form method="post" action="/admin/kingdom-feeds/@feed.Key/test">
+                <form method="post" action="/admin/kingdom-feeds/@feed.Key/test#@feed.Key">
+                    @Html.AntiForgeryToken()
                     <p class="k-ad-mute">@L["Admin.Feeds.Test.Help"]</p>
                     <k-button type="submit" kind="glass">@L["Admin.Feeds.Test.Button"]</k-button>
                 </form>
@@ -37,17 +38,18 @@
             @if (feed.Test is { } steps)
             {
                 <h3>@L["Admin.Feeds.Test.Result"]</h3>
+                <p role="status">@Fmt("Admin.Feeds.Test.Summary", steps.Count, steps.Count(s => s.Usable))</p>
                 @foreach (var step in steps)
                 {
                     <div data-probe-step="@step.Call" data-probe-status="@step.Status">
                         <p><code dir="ltr">@step.Call</code></p>
-                        @if (step.Status == MightPulseStatus.Ok)
+                        @if (step.Usable)
                         {
                             <p>@L["Admin.Feeds.Test.Understood"]</p>
                         }
                         else
                         {
-                            <p role="alert">@Fmt("Admin.Feeds.Test.Refused", Code(step))</p>
+                            <p role="alert">@L["Admin.Feeds.Test.Refused"] <bdi dir="ltr">@(step.Rejected ?? Code(step))</bdi></p>
                         }
                         <p>@(step.Billed is { } billed ? Fmt("Admin.Feeds.Test.Billed", billed) : L["Admin.Feeds.Test.BilledUnknown"].Value)</p>
                         @if (step.Rows is { } rows)
@@ -59,7 +61,7 @@
                             <ul>
                                 @foreach (var fact in step.Facts)
                                 {
-                                    <li>@L[fact.LabelKey]: <span dir="auto">@fact.Value</span></li>
+                                    <li dir="auto">@fact.Value</li>
                                 }
                             </ul>
                         }

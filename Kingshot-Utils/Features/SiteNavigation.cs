@@ -150,6 +150,7 @@ public static class SiteNavigation
         ("/schedule", TodayTab, "home.schedule"),
         ("/advisor", TodayTab, "home.advisor"),
         ("/gift-codes", CodesTab, "codes.list"),
+        ("/transfers", ScoutTab, "scout.kingdoms"),
         ("/claims", CodesTab, "codes.list"),
         ("/alliance", AllianceTab, "alliance.mine"),
         ("/alliance/officers", AllianceTab, "alliance.officers"),

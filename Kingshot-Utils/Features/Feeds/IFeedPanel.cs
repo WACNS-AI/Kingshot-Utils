@@ -22,14 +22,20 @@ public interface IFeedPanel
 
     string JobName { get; }
 
-    /// <summary>The call log's sources of the feed's job and page loads.</summary>
+    /// <summary>The call log's sources: the feed's job first, then its page loads.</summary>
     IReadOnlyList<string> SourceTags { get; }
 
-    /// <summary>The feed's state, from stored data and the job's status row only: never a call to the source.</summary>
+    /// <summary>
+    /// The feed's state (<see cref="FeedFacts"/> for the lines every feed has), from stored data and the job's status row only:
+    /// never a call to the source.
+    /// </summary>
     Task<IReadOnlyList<FeedFact>> FactsAsync(CancellationToken ct);
 
     /// <summary>The next call of a test read, after <paramref name="done"/>; null when there is none.</summary>
     Task<MightPulseResource?> NextProbeAsync(IReadOnlyList<FeedProbeAnswer> done, CancellationToken ct);
+
+    /// <summary>Why the feed would not use an answer that was read, as the job would name it; null when it would.</summary>
+    string? Reject(FeedProbeAnswer answer);
 
     /// <summary>What an understood answer says beyond its fields. Counts and months only, never a player's name.</summary>
     IReadOnlyList<FeedFact> ProbeFacts(FeedProbeAnswer answer);

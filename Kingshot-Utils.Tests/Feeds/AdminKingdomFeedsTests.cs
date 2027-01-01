@@ -72,6 +72,13 @@ public sealed class AdminKingdomFeedsTests : IDisposable
                     Groups = [new() { Group = 6, FirstKingdom = 1200, LastKingdom = 1300 }],
                 },
                 new() { Month = "2026-07", EndsAt = Unix(-120) },
+                new() { Month = "2026-05", EndsAt = Unix(-180), Groups = [] },
+                new()
+                {
+                    Month = "2026-03",
+                    EndsAt = Unix(-240),
+                    Groups = [new() { Group = 1, FirstKingdom = 1, LastKingdom = 100 }, new() { Group = 2, FirstKingdom = 101, LastKingdom = 200 }],
+                },
             ],
         });
         _e.Fake.TransferGroup.Returns(new TransferGroupDto
@@ -104,7 +111,7 @@ public sealed class AdminKingdomFeedsTests : IDisposable
         Assert.Contains("data-settings-group=\"transfers\"", html);
         Assert.Equal("Off", Fact(html, "Admin.Feeds.Fact.State"));
         Assert.Equal("Never", Fact(html, "Admin.Feeds.Fact.LastRead"));
-        Assert.Equal("Not scheduled", Fact(html, "Admin.Feeds.Fact.NextCheck"));
+        Assert.Equal("Not while the feed is off", Fact(html, "Admin.Feeds.Fact.NextRead"));
         Assert.Equal("No error", Fact(html, "Admin.Feeds.Fact.LastError"));
         Assert.Equal("0", Fact(html, "Admin.Feeds.Transfers.Months"));
         Assert.Equal("0", Fact(html, "Admin.Feeds.Transfers.Groups"));
@@ -115,6 +122,7 @@ public sealed class AdminKingdomFeedsTests : IDisposable
         Assert.Equal(0, _e.Fake.TotalCalls);
 
         await _e.TransfersOnAsync();
+        Assert.Equal("At the next check", Fact(await Html(await owner.GetAsync(Page)), "Admin.Feeds.Fact.NextRead"));
         var store = _e.Get<TransferStore>();
         var group = new TransferGroupRow(6, 1200, 1300, null);
         await store.SaveIndexAsync([new("2026-09", "x", Now.AddDays(-60), Now.AddDays(-56), false, [group])], Now, default);
@@ -130,7 +138,8 @@ public sealed class AdminKingdomFeedsTests : IDisposable
 
         Assert.Equal("On", Fact(html, "Admin.Feeds.Fact.State"));
         Assert.Equal("2026-11-12 10:00 UTC", Fact(html, "Admin.Feeds.Fact.LastRead"));
-        Assert.Equal("2026-11-12 10:01 UTC", Fact(html, "Admin.Feeds.Fact.NextCheck"));
+        // The stored group is final, so the list of transfers, 6 hours on, is what comes next.
+        Assert.Equal("2026-11-12 16:00 UTC", Fact(html, "Admin.Feeds.Fact.NextRead"));
         Assert.Equal("2026-11-12 10:00 UTC: 2026-09 group 6: timeout", Fact(html, "Admin.Feeds.Fact.LastError"));
         Assert.Equal("1", Fact(html, "Admin.Feeds.Transfers.Months"));
         Assert.Equal("1", Fact(html, "Admin.Feeds.Transfers.Groups"));
@@ -150,7 +159,7 @@ public sealed class AdminKingdomFeedsTests : IDisposable
         await accounts.SetManagerAsync(created.User.Id, true);
         var manager = await UserSession.SignedInAsync(_e.Site, identity);
 
-        Assert.Contains($"action=\"{Test}\"", await Html(await owner.GetAsync(Page)));
+        Assert.Contains($"action=\"{Test}#transfers\"", await Html(await owner.GetAsync(Page)));
 
         foreach (var canChange in new[] { false, true })
         {
@@ -179,6 +188,40 @@ public sealed class AdminKingdomFeedsTests : IDisposable
     }
 
     [Fact]
+    public async Task The_test_forms_own_token_is_accepted()
+    {
+        var owner = await OwnerAsync();
+        Answers();
+        var page = await Html(await owner.GetAsync(Page));
+
+        // Only the test form's markup: the settings form on the same page has a token of its own.
+        var form = Regex.Match(page, $"<form[^>]*action=\"{Test}#transfers\".*?</form>", RegexOptions.Singleline).Value;
+        var token = Regex.Match(form, "name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"");
+        Assert.True(token.Success, form);
+
+        var response = await owner.PostWithoutTokenAsync(Test, new() { ["__RequestVerificationToken"] = token.Groups[1].Value });
+
+        Assert.Contains("data-probe-step=\"transfers\"", await Html(response));
+    }
+
+    [Fact]
+    public async Task An_answer_the_job_would_refuse_is_shown_as_unusable()
+    {
+        var owner = await OwnerAsync();
+        Answers();
+        _e.Fake.TransferGroup.Returns(new TransferGroupDto { Ok = true, Count = 3 });
+
+        var html = await Html(await owner.PostFormAsync(Page, Test, []));
+
+        var group = Step(html, "transfergroup:2026-09:6");
+        Assert.Contains("No usable answer: <bdi dir=\"ltr\">no_moves_list</bdi>", group);
+        Assert.DoesNotContain("The answer was understood.", group);
+        Assert.Contains("Fields not sent", group);
+        Assert.Contains("Billed: not known", group);
+        Assert.Contains("Test read done: 1 of 2 answers were usable.", html);
+    }
+
+    [Fact]
     public async Task The_test_read_works_while_off_and_saves_nothing()
     {
         var owner = await OwnerAsync();
@@ -189,8 +232,13 @@ public sealed class AdminKingdomFeedsTests : IDisposable
         Assert.Equal(1, _e.Fake.TransferIndex.Calls);
         Assert.Equal(1, _e.Fake.TransferGroup.Calls);
         Assert.Contains("data-probe-status=\"Ok\"", Step(html, "transfers"));
-        Assert.Contains("2026-09: groups: 1", Step(html, "transfers"));
-        Assert.Contains("2026-07: no groups", Step(html, "transfers"));
+        var list = Step(html, "transfers");
+        Assert.Contains(">2026-09: 1 group<", list);
+        Assert.Contains(">2026-03: 2 groups<", list);
+        Assert.Contains(">2026-07: no groups field sent<", list);
+        Assert.Contains(">2026-05: empty list of groups<", list);
+        Assert.DoesNotContain("Month:", list);
+        Assert.Matches("role=\"status\"[^>]*>\\s*Test read done: 2 of 2 answers were usable\\.", html);
         Assert.Contains("data-probe-status=\"Ok\"", Step(html, "transfergroup:2026-09:6"));
         Assert.DoesNotContain("Private Mover", html);
         Assert.Equal("Off", Fact(html, "Admin.Feeds.Fact.State"));
@@ -252,7 +300,7 @@ public sealed class AdminKingdomFeedsTests : IDisposable
         var step = Step(await Html(await owner.PostFormAsync(Page, Test, [])), "transfers");
 
         Assert.Contains("data-probe-status=\"InvalidRequest\"", step);
-        Assert.Contains("InvalidRequest (bad_thing)", step);
+        Assert.Contains("No usable answer: <bdi dir=\"ltr\">InvalidRequest (bad_thing)</bdi>", step);
         Assert.Equal(0, _e.Fake.TransferGroup.Calls);
     }
 

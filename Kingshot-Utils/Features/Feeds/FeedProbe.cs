@@ -3,12 +3,14 @@ using System.Reflection;
 using System.Text.Json.Serialization;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Keys;
+using Kingshot_Utils.MightPulse.Storage;
 
 namespace Kingshot_Utils.Features.Feeds;
 
 /// <summary>
 /// One call of a test read. <see cref="Billed"/> is what today's used requests grew by around the call, null when not known.
-/// Field names are as on the wire, with their path (<c>transfers[].seen_at</c>).
+/// Field names are as on the wire, with their path (<c>transfers[].seen_at</c>). <see cref="Rejected"/>: why the feed would not use
+/// an answer that was read.
 /// </summary>
 public sealed record FeedProbeStep(
     string Call,
@@ -18,8 +20,12 @@ public sealed record FeedProbeStep(
     IReadOnlyList<string> UnknownFields,
     IReadOnlyList<string> MissingFields,
     int? Rows,
-    IReadOnlyList<FeedFact> Facts
-);
+    IReadOnlyList<FeedFact> Facts,
+    string? Rejected
+)
+{
+    public bool Usable => Status == MightPulseStatus.Ok && Rejected is null;
+}
 
 /// <summary>
 /// The owner's "Test read" (kingdom feeds spec §3, §8): makes the panel's calls, live, also while the feed is off. It saves nothing:
@@ -31,8 +37,22 @@ public sealed class FeedProbe(IMightPulseRefresher refresher, ApiKeyUsageService
     {
         var done = new List<FeedProbeAnswer>();
         var steps = new List<FeedProbeStep>();
-        while (await panel.NextProbeAsync(done, ct).ConfigureAwait(false) is { } resource)
+        while (true)
         {
+            MightPulseResource? resource;
+            try
+            {
+                resource = await panel.NextProbeAsync(done, ct).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (done.Count > 0 && !ct.IsCancellationRequested) // the calls already made are billed: show them
+            {
+                logger?.LogWarning(ex, "The test read of {Feed} stopped after {Calls} calls", panel.Key, done.Count);
+                break;
+            }
+
+            if (resource is null)
+                break;
+
             var before = await UsageAsync(ct).ConfigureAwait(false);
             MightPulseResult<object> result;
             try
@@ -51,10 +71,10 @@ public sealed class FeedProbe(IMightPulseRefresher refresher, ApiKeyUsageService
             done.Add(answer);
             var understood = result is { Status: MightPulseStatus.Ok, Value: not null };
             var (unknown, missing, rows) = understood ? Read(result.Value) : ([], [], null);
+            var rejected = understood ? panel.Reject(answer) : null;
+            var facts = understood && rejected is null ? panel.ProbeFacts(answer) : [];
             steps.Add(
-                new FeedProbeStep(
-                    resource.Key, result.Status, result.ErrorCode, billed, unknown, missing, rows, understood ? panel.ProbeFacts(answer) : []
-                )
+                new FeedProbeStep(resource.Key, result.Status, result.ErrorCode, billed, unknown, missing, rows, facts, rejected)
             );
         }
 

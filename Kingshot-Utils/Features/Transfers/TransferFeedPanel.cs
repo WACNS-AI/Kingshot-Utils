@@ -1,6 +1,7 @@
 using System.Globalization;
 using Kingshot_Utils.Features.Feeds;
 using Kingshot_Utils.Jobs;
+using Kingshot_Utils.Localization;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.MightPulse.Storage;
@@ -12,8 +13,8 @@ namespace Kingshot_Utils.Features.Transfers;
 /// <summary>The transfers feed on the kingdom feeds admin page: its state, and the two calls of its test read.</summary>
 public sealed class TransferFeedPanel(
     TransferStore store,
-    JobStatus jobs,
-    ApiCallLog callLog,
+    TransferKingdoms kingdoms,
+    FeedFacts shared,
     ISettings settings,
     ISiteSettingsService site,
     TimeProvider time,
@@ -31,36 +32,31 @@ public sealed class TransferFeedPanel(
     public async Task<IReadOnlyList<FeedFact>> FactsAsync(CancellationToken ct)
     {
         var counts = await store.CountsAsync(ct).ConfigureAwait(false);
-        var job = (await jobs.AllAsync(ct).ConfigureAwait(false)).FirstOrDefault(r => r.Job == JobName);
-        var jobToday = await callLog.CallsTodayAsync([ApiCallSource.Transfers], ct).ConfigureAwait(false);
-        var pageToday = await callLog.CallsTodayAsync([ApiCallSource.TransfersPage], ct).ConfigureAwait(false);
+        var o = TransferOptions.From(settings);
+        DateTime? next = null;
+        if (o.Enabled)
+        {
+            next = TransferSchedule.NextDue(
+                await store.WindowsAsync(ct).ConfigureAwait(false),
+                await store.IndexSeenAsync(ct).ConfigureAwait(false),
+                time.GetUtcNow().UtcDateTime,
+                o,
+                await kingdoms.SelectedAsync(o, ct).ConfigureAwait(false)
+            );
+        }
 
-        // The list of transfers stores no read time of a group, so the job's last success counts too.
-        DateTimeOffset? read = counts.LastReadUtc is { } stored ? new DateTimeOffset(stored) : null;
-        if (job?.LastSuccessUtc is { } success && (read is null || success > read))
-            read = success;
-
-        // A job that is off notes an empty error at every tick: that is no error.
-        var error = string.IsNullOrWhiteSpace(job?.LastError) ? l["Admin.Feeds.NoError"].Value
-            : job.LastErrorUtc is { } at ? $"{Time(at)}: {job.LastError}"
-            : job.LastError;
-
+        var state = new FeedState(o.Enabled, counts.LastReadUtc, next, settings.Current(TransferSettings.PageLoadMaxPerDay));
         return
         [
-            new("Admin.Feeds.Fact.State", l[settings.Current(TransferSettings.Enabled) ? "Admin.Feeds.On" : "Admin.Feeds.Off"].Value),
-            new("Admin.Feeds.Fact.LastRead", read is { } last ? Time(last) : l["Admin.Feeds.Never"].Value),
-            new("Admin.Feeds.Fact.NextCheck", job?.NextRunUtc is { } next ? Time(next) : l["Admin.Feeds.NoCheck"].Value),
-            new("Admin.Feeds.Fact.LastError", error),
-            new("Admin.Feeds.Transfers.Months", Number(counts.Months)),
-            new("Admin.Feeds.Transfers.Groups", Number(counts.Groups)),
-            new("Admin.Feeds.Transfers.Moves", Number(counts.Moves)),
-            new("Admin.Feeds.Fact.JobToday", Number(jobToday)),
-            new(
-                "Admin.Feeds.Fact.PageToday",
-                Format("Admin.Feeds.Capped", Number(pageToday), Number(settings.Current(TransferSettings.PageLoadMaxPerDay)))
-            ),
+            .. await shared.SharedAsync(this, state, ct).ConfigureAwait(false),
+            new("Admin.Feeds.Transfers.Months", FeedFacts.Number(counts.Months)),
+            new("Admin.Feeds.Transfers.Groups", FeedFacts.Number(counts.Groups)),
+            new("Admin.Feeds.Transfers.Moves", FeedFacts.Number(counts.Moves)),
         ];
     }
+
+    public string? Reject(FeedProbeAnswer answer) =>
+        answer.Result.Value is TransferGroupDto group ? TransferFeedReader.Reject(group) : null;
 
     /// <summary>The list of transfers, then one group of the newest one that is over: the home kingdom's, else its first.</summary>
     public async Task<MightPulseResource?> NextProbeAsync(IReadOnlyList<FeedProbeAnswer> done, CancellationToken ct)
@@ -90,18 +86,23 @@ public sealed class TransferFeedPanel(
             [
                 .. (index.Transfers ?? [])
                     .Where(t => t?.Month is not null)
-                    .Select(t => new FeedFact(
-                        "Admin.Feeds.Transfers.Month",
-                        t.Groups is { Count: > 0 } groups
-                            ? Format("Admin.Feeds.Transfers.MonthGroups", t.Month!, Number(groups.Count))
-                            : Format("Admin.Feeds.Transfers.MonthNoGroups", t.Month!)
-                    )),
+                    .Select(t => new FeedFact("Admin.Feeds.Transfers.Month", Month(t.Month!, t.Groups?.Count))),
             ]
             : [];
 
-    private string Format(string key, params object[] args) => string.Format(CultureInfo.CurrentCulture, l[key].Value, args);
-
-    private static string Number(long n) => n.ToString("N0", CultureInfo.InvariantCulture);
-
-    private static string Time(DateTimeOffset at) => at.UtcDateTime.ToString("yyyy-MM-dd HH:mm 'UTC'", CultureInfo.InvariantCulture);
+    /// <summary>A month with its groups; the source sending no list and sending an empty one are told apart.</summary>
+    private string Month(string month, int? groups) =>
+        string.Format(
+            CultureInfo.CurrentCulture,
+            l[
+                groups switch
+                {
+                    null => "Admin.Feeds.Transfers.MonthNoGroupsField",
+                    0 => "Admin.Feeds.Transfers.MonthEmptyGroups",
+                    { } n => Plural.Key("Admin.Feeds.Transfers.MonthGroups", n),
+                }
+            ].Value,
+            month,
+            FeedFacts.Number(groups ?? 0)
+        );
 }
