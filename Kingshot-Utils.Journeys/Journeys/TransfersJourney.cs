@@ -41,6 +41,7 @@ public sealed class TransfersJourney(JourneySite site, Browser browser) : IJourn
                 var lists = page.Locator("main nav.k-tabs").Nth(1);
                 await lists.Locator("a[href$='show=out']").ClickAsync();
                 await ArrivedAsync(journey, $"{ListPath}?month={month}&show=out");
+                await Expect(lists.Locator("a[href$='show=out']")).ToHaveAttributeAsync("aria-current", "page");
                 await Expect(rows).ToHaveCountAsync(0);
 
                 await page.Locator("main nav.k-tabs").Nth(1).Locator("a[href$='show=in']").ClickAsync();
@@ -76,6 +77,7 @@ public sealed class TransfersJourney(JourneySite site, Browser browser) : IJourn
                 // The page has two rows of tabs: the months, then all groups and each group.
                 await page.Locator("main nav.k-tabs").Nth(1).Locator("a[href$='group=6']").ClickAsync();
                 await ArrivedAsync(journey, $"{RankingPath}?group=6");
+                await Expect(page.Locator("main nav.k-tabs").Nth(1).Locator("a[href$='group=6']")).ToHaveAttributeAsync("aria-current", "page");
                 await Expect(home).ToHaveCountAsync(1);
 
                 await page.Locator("main nav.k-tabs").Nth(1).Locator($"a[href='{RankingPath}']").ClickAsync();
