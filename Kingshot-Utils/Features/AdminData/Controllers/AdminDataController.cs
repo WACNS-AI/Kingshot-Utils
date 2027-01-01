@@ -72,6 +72,9 @@ public sealed class AdminDataController(
     {
         if (!MightPulseResource.TryParse(resourceKey, out var resource) || resource is null)
             return BadRequest();
+        // A Transient answer is kept nowhere; while its feed is off only the owner's test read may ask for it.
+        if (resource.Transient)
+            return BadRequest();
         var result = await refresh.RefreshWithOutcomeAsync(resource, ct, adminOverride: true);
         var code = result.Outcome switch
         {
