@@ -5230,6 +5230,7 @@
   <data name="Nav.NewDot" xml:space="preserve"><value>جديد</value></data>
   <data name="Page.whats-new.Words" xml:space="preserve"><value>ما الجديد, جديد, سجل التغييرات, أخبار, تحديثات</value></data>
   <data name="Page.admin-targetsfeeds.Words" xml:space="preserve"><value>أهداف, خلاصات, قائمة المتابعة, حسابات, لقطات, تحديث</value></data>
+  <data name="Page.admin-kingdomfeeds.Words" xml:space="preserve"><value>خلاصات, خلاصات الممالك, بيانات المملكة, الانتقالات, قراءة تجريبية</value></data>
   <data name="Page.admin-changelog.Words" xml:space="preserve"><value>سجل التغييرات, ما الجديد, أخبار, تحديثات</value></data>
   <data name="Admin.Tab.Changelog" xml:space="preserve"><value>سجل التغييرات</value></data>
   <data name="Feature.changelog.view.Name" xml:space="preserve"><value>صفحة ما الجديد</value></data>
