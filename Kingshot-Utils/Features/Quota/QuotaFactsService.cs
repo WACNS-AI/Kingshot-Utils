@@ -25,7 +25,8 @@ public sealed class QuotaFactsService(
     GovernorLinkStore? links = null,
     ILogger<QuotaFactsService>? logger = null,
     Intel.Targets.ITargetStats? targetStats = null,
-    Intel.Targets.TargetStore? targetStore = null
+    Intel.Targets.TargetStore? targetStore = null,
+    Transfers.TransferStore? transfers = null
 )
 {
     public const int ObservedDays = 7;
@@ -163,12 +164,14 @@ public sealed class QuotaFactsService(
 
         var tracked = targetStats is null ? null : await targetStats.DistinctTrackedAsync(ct).ConfigureAwait(false);
         var members = targetStore is null ? null : await targetStore.UserDistinctCountsAsync(ct).ConfigureAwait(false);
+        var windows = transfers is null ? [] : await transfers.WindowsAsync(ct).ConfigureAwait(false);
         return QuotaFacts.Empty with
         {
             TargetsTotal = tracked?.Total ?? 0,
             TargetPlayers = members?.Players ?? 0,
             TargetAlliances = members?.Alliances ?? 0,
             TargetKingdoms = members?.Kingdoms ?? 0,
+            TransferGroups = windows.FirstOrDefault(w => w.Groups.Count > 0)?.Groups.Count ?? 0,
             WatchedAlliances = alliances.Count,
             WatchedPlayers = entries.Count(e => e.Kind == WatchKind.Player),
             LinkedPlayers = linked,

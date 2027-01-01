@@ -19,6 +19,12 @@
     display: none;
   }
 
+  /* For a bar with more tabs than a row holds: they wrap, so none is out of sight. */
+  .k-tabs--wrap .k-tabs-list {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+
   /* Scoped to .k-tabs: the phone tab bar scopes its own .k-tab to .k-tabbar (10-shell.css). */
   .k-tabs .k-tab {
     position: relative;

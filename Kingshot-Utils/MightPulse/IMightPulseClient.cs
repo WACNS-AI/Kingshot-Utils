@@ -78,5 +78,24 @@ public interface IMightPulseClient
         CancellationToken ct = default
     );
 
+    /// <summary>The recorded transfers with their groups.</summary>
+    Task<MightPulseResult<TransferIndexDto>> GetTransfersAsync(CallPriority priority = CallPriority.Interactive, CancellationToken ct = default);
+
+    /// <summary>Everyone who moved in one group of a transfer. <paramref name="month"/> is <c>yyyy-MM</c>.</summary>
+    Task<MightPulseResult<TransferGroupDto>> GetTransferGroupAsync(
+        string month,
+        int group,
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    );
+
+    /// <summary>Who moved into and out of one kingdom in a transfer. <paramref name="month"/> is <c>yyyy-MM</c>.</summary>
+    Task<MightPulseResult<KingdomTransfersDto>> GetKingdomTransfersAsync(
+        int kid,
+        string month,
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    );
+
     Task<MightPulseResult<UsageDto>> GetUsageAsync(CancellationToken ct = default);
 }

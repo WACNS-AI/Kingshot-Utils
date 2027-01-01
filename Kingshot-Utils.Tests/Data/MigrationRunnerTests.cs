@@ -18,6 +18,10 @@ public class MigrationRunnerTests
             var table in new[]
             {
                 "user_feedback",
+                "transfer_windows",
+                "transfer_groups",
+                "transfer_moves",
+                "transfer_loads",
                 "user_home_visit",
                 "target_alerts",
                 "user_targets",
@@ -220,6 +224,7 @@ public class MigrationRunnerTests
                 "0108_verdict_feedback",
                 "0109_user_feedback",
                 "0110_removal_hidden_name",
+                "0120_transfer_feed",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );

@@ -262,6 +262,7 @@ public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time, IDomainEventP
                     "DELETE FROM user_targets WHERE kind = 'player' AND (governor_id = @governorId OR (@uid IS NOT NULL AND uid = @uid))",
                     new { governorId, uid = uidValue }
                 );
+                await Exec("DELETE FROM transfer_moves WHERE governor_id = @gid OR (@uid IS NOT NULL AND uid = @uid)", new { gid, uid = uidValue });
                 if (uidValue is not null)
                 {
                     await Exec(

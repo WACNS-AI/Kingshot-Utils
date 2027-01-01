@@ -167,6 +167,18 @@ public class AdminDataPageTests
     }
 
     [Fact]
+    public async Task A_transfer_answer_cannot_be_refreshed_here_either()
+    {
+        using var e = new Env();
+        var owner = await AdminSession.SignedInAsync(e.Site);
+
+        var res = await owner.PostFormAsync("/admin/data", "/admin/data/refresh", new() { ["resourceKey"] = new TransfersResource().Key });
+
+        Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
+        Assert.Equal(0, e.Fake.TotalCalls);
+    }
+
+    [Fact]
     public async Task Admin_refresh_works_when_data_refresh_is_off_but_the_public_endpoint_refuses_the_owner()
     {
         using var e = new Env();

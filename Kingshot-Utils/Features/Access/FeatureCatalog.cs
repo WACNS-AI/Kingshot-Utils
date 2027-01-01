@@ -38,6 +38,9 @@ public static class FeatureCatalog
     [
         new("player.location", "signed-in", FeatureGroups.Intel, Sensitivity: FeatureSensitivity.Location),
         new("kingdom.browse-other", "everyone", FeatureGroups.Intel, Previewable: true),
+        // Kingdom feeds: the transfers pages, and who may make a feed's page fetch what is not stored.
+        new("kingdom.transfers", "everyone", FeatureGroups.Intel),
+        new("kingdom.feed-load", "everyone", FeatureGroups.Intel),
         new("player.full-image", "everyone", FeatureGroups.Intel),
         new("player.lookup", "everyone", FeatureGroups.Intel, Previewable: true),
         new("player.compare", "everyone", FeatureGroups.Intel),

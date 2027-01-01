@@ -30,6 +30,12 @@
     line-height: var(--k-lh-snug);
   }
 
+  /* One step of several in a panel: set apart from the one before by a line. */
+  .k-ad-step {
+    padding-block-start: var(--k-space-4);
+    border-block-start: 1px solid var(--k-line);
+  }
+
   .k-ad-lede,
   .k-ad-mute {
     margin: 0;

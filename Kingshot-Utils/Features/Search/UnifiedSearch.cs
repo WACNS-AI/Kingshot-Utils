@@ -451,6 +451,8 @@ public sealed class UnifiedSearch(
         {
             if (hits.Count >= perGroup)
                 break;
+            if (row.Switch is { } feed && !settings.Current(feed))
+                continue;
             // A menu page is hidden by the menu's own rule (one shared hidden-key set), so Compare needs the same gates as its menu link.
             if (row.ItemKey is not null)
             {

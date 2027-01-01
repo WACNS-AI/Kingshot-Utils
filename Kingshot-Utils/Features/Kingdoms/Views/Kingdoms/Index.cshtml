@@ -1,8 +1,13 @@
 @using System.Globalization
+@using Kingshot_Utils.Features.Access
 @using Kingshot_Utils.Features.Kingdoms
+@using Kingshot_Utils.Features.Transfers
+@using Kingshot_Utils.Settings
 @using Kingshot_Utils.MightPulse
 @using Kingshot_Utils.Paging
 @model KingdomsIndexVm
+@inject ISettings Settings
+@inject IAccessService Access
 @{
     ViewData["Title"] = L["Kingdoms.Title"].Value;
     var inv = CultureInfo.InvariantCulture;
@@ -44,6 +49,11 @@
 <k-card kind="glass" class="k-kingdom-lookup">
     <partial name="~/Features/Search/Views/Intel/_SearchField.cshtml" model="@((string?)null)" view-data='new ViewDataDictionary(ViewData) { ["IntelType"] = "kingdoms" }' />
 </k-card>
+
+@if (Settings.Current(TransferSettings.Enabled) && await Access.CanAsync(TransferService.Feature))
+{
+    <p><a href="/transfers" data-transfers-link>@L["Transfers.Ranking"]</a></p>
+}
 
 <h2 id="kingdoms-title" class="k-kingdom-section">@L["Kingdoms.ListTitle"]</h2>
 

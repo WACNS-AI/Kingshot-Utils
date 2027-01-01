@@ -1,0 +1,108 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Feeds
+@using Kingshot_Utils.Features.Feeds.Controllers
+@using Kingshot_Utils.MightPulse
+@model AdminKingdomFeedsVm
+@{
+    ViewData["Title"] = L["Admin.Feeds.Title"].Value;
+    string Fmt(string key, params object[] args) => string.Format(CultureInfo.CurrentCulture, L[key].Value, args);
+    string Code(FeedProbeStep s) => s.ErrorCode is { } code ? s.Status + " (" + code + ")" : s.Status.ToString();
+}
+
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.Feeds.Title"].Value, L["Admin.Feeds.Help"].Value)' />
+
+<div class="k-ad-panes">
+    @foreach (var feed in Model.Feeds)
+    {
+        <k-card class="k-ad-panel" role="region" aria-labelledby="@(feed.Key + "-title")" id="@feed.Key" data-feed="@feed.Key">
+            <header class="k-ad-head">
+                <h2 class="k-ad-title" id="@(feed.Key + "-title")">@L[feed.TitleKey]</h2>
+            </header>
+            <dl class="k-ad-facts">
+                @foreach (var fact in feed.Facts)
+                {
+                    <dt>@L[fact.LabelKey]</dt>
+                    <dd data-feed-fact="@fact.LabelKey"><bdi>@fact.Value</bdi></dd>
+                }
+            </dl>
+
+            @if (Model.CanTest)
+            {
+                <form method="post" action="/admin/kingdom-feeds/@feed.Key/test#@feed.Key">
+                    @Html.AntiForgeryToken()
+                    <p class="k-ad-mute">@L["Admin.Feeds.Test.Help"]</p>
+                    <k-button type="submit" kind="glass">@L["Admin.Feeds.Test.Button"]</k-button>
+                </form>
+            }
+
+            @if (feed.Test is { } steps)
+            {
+                <h3 class="k-adm-row-title">@L["Admin.Feeds.Test.Result"]</h3>
+                <p role="status">@Fmt("Admin.Feeds.Test.Summary", steps.Count, steps.Count(s => s.Usable))</p>
+                @foreach (var step in steps)
+                {
+                    <div class="k-ad-step" data-probe-step="@step.Call" data-probe-status="@step.Status">
+                        <p><code dir="ltr">@step.Call</code></p>
+                        @if (step.Usable)
+                        {
+                            <p>@L["Admin.Feeds.Test.Understood"]</p>
+                        }
+                        else
+                        {
+                            @* The code is Latin whatever the page's language: isolated, so it keeps its order. *@
+                            <partial name="K/_Notice" model='new KNoticeVm("error", L["Admin.Feeds.Test.Refused"].Value + " \u2066" + (step.Rejected ?? Code(step)) + "\u2069", null)' />
+                        }
+                        <p>@(step.Billed is { } billed ? Fmt("Admin.Feeds.Test.Billed", billed) : L["Admin.Feeds.Test.BilledUnknown"].Value)</p>
+                        @if (step.Rows is { } rows)
+                        {
+                            <p>@Fmt("Admin.Feeds.Test.Rows", rows)</p>
+                        }
+                        @if (step.Facts.Count > 0)
+                        {
+                            <ul>
+                                @foreach (var fact in step.Facts)
+                                {
+                                    <li dir="auto">@fact.Value</li>
+                                }
+                            </ul>
+                        }
+                        @if (step.Status == MightPulseStatus.Ok)
+                        {
+                            if (step.UnknownFields.Count > 0)
+                            {
+                                <p>@L["Admin.Feeds.Test.Unknown"]</p>
+                                <ul>
+                                    @foreach (var field in step.UnknownFields)
+                                    {
+                                        <li><code dir="ltr">@field</code></li>
+                                    }
+                                </ul>
+                            }
+                            else
+                            {
+                                <p>@L["Admin.Feeds.Test.NoUnknown"]</p>
+                            }
+                            if (step.MissingFields.Count > 0)
+                            {
+                                <p>@L["Admin.Feeds.Test.Missing"]</p>
+                                <ul>
+                                    @foreach (var field in step.MissingFields)
+                                    {
+                                        <li><code dir="ltr">@field</code></li>
+                                    }
+                                </ul>
+                            }
+                            else
+                            {
+                                <p>@L["Admin.Feeds.Test.NoMissing"]</p>
+                            }
+                        }
+                        <span data-probe-end hidden></span>
+                    </div>
+                }
+            }
+
+            <settings-group group="@feed.Key" return-url="/admin/kingdom-feeds" />
+        </k-card>
+    }
+</div>

@@ -996,6 +996,10 @@
   <data name="Feature.player.location.Description" xml:space="preserve"><value>Shows which kingdom and region a player is in.</value></data>
   <data name="Feature.kingdom.browse-other.Name" xml:space="preserve"><value>Browse other kingdoms</value></data>
   <data name="Feature.kingdom.browse-other.Description" xml:space="preserve"><value>Opening kingdoms other than the visitor's own.</value></data>
+  <data name="Feature.kingdom.transfers.Name" xml:space="preserve"><value>Kingdom transfers</value></data>
+  <data name="Feature.kingdom.transfers.Description" xml:space="preserve"><value>Seeing who moved into and out of a kingdom in a transfer.</value></data>
+  <data name="Feature.kingdom.feed-load.Name" xml:space="preserve"><value>Load kingdom data</value></data>
+  <data name="Feature.kingdom.feed-load.Description" xml:space="preserve"><value>Opening a page may fetch data that is not stored yet, within the daily limits.</value></data>
   <data name="Feature.player.full-image.Name" xml:space="preserve"><value>Full player image</value></data>
   <data name="Feature.player.full-image.Description" xml:space="preserve"><value>Controls the enlarged view of player pictures, alliance flags and kingdom banners only. The small thumbnail uses the same image address, so it cannot be hidden separately.</value></data>
   <data name="Feature.player.lookup.Name" xml:space="preserve"><value>Player lookup</value></data>
@@ -3932,6 +3936,7 @@
   <data name="Page.gift-codes.Words" xml:space="preserve"><value>code, codes, gift, redeem, rewards</value></data>
   <data name="Page.watchlist.Words" xml:space="preserve"><value>watchlist, watch, follow, saved, favourites</value></data>
   <data name="Page.history.Words" xml:space="preserve"><value>history, quiet, inactive, idle, members</value></data>
+  <data name="Page.transfers.Words" xml:space="preserve"><value>transfer, transfers, migration, moved, net power</value></data>
   <data name="Page.plans.Words" xml:space="preserve"><value>plans, plan, subscription, premium, tier</value></data>
   <data name="Page.privacy.Words" xml:space="preserve"><value>privacy, data, delete, remove, policy</value></data>
   <data name="Page.account.Words" xml:space="preserve"><value>account, profile, sign out, claim, link, home kingdom</value></data>
@@ -4119,6 +4124,8 @@
   <data name="Admin.History.Insights" xml:space="preserve"><value>Insights</value></data>
   <data name="Admin.Tab.Quota" xml:space="preserve"><value>Quota planner</value></data>
   <data name="Admin.Usage.Source.roster" xml:space="preserve"><value>Roster sync</value></data>
+  <data name="Admin.Usage.Source.transfers" xml:space="preserve"><value>Transfers job</value></data>
+  <data name="Admin.Usage.Source.transfers-page" xml:space="preserve"><value>Transfers page loads</value></data>
   <data name="Admin.Quota.Title" xml:space="preserve"><value>Quota planner</value></data>
   <data name="Admin.Quota.Help" xml:space="preserve"><value>What every feature that calls MightPulse costs in a day, set against what the keys allow. This page makes no MightPulse call and changes nothing about how calls are spent.</value></data>
   <data name="Admin.Quota.State.Loading" xml:space="preserve"><value>Reading key limits…</value></data>
@@ -4251,6 +4258,9 @@
   <data name="Settings.Quota.Cost.kvkranks.Label" xml:space="preserve"><value>Cost of KvK ranking reads</value></data>
   <data name="Settings.Quota.Cost.eventscores.Label" xml:space="preserve"><value>Cost of event score reads</value></data>
   <data name="Settings.Quota.Cost.outposts.Label" xml:space="preserve"><value>Cost of outpost reads</value></data>
+  <data name="Settings.Quota.Cost.transfers.Label" xml:space="preserve"><value>Cost of transfer list reads</value></data>
+  <data name="Settings.Quota.Cost.transfergroup.Label" xml:space="preserve"><value>Cost of transfer group reads</value></data>
+  <data name="Settings.Quota.Cost.kingdomtransfers.Label" xml:space="preserve"><value>Cost of kingdom transfer reads</value></data>
   <data name="GameData.Column.Building" xml:space="preserve"><value>Building</value></data>
   <data name="GameData.Column.Level" xml:space="preserve"><value>Level</value></data>
   <data name="GameData.Column.BuildTime" xml:space="preserve"><value>Base build time</value></data>
@@ -4875,6 +4885,7 @@
   <data name="Admin.Tab.ScheduleMapping" xml:space="preserve"><value>Schedule mapping</value></data>
   <data name="Page.admin-schedulemapping.Words" xml:space="preserve"><value>game calendar, api events, mapping, unmapped, reminders, hunt</value></data>
   <data name="Admin.Jobs.Name.schedule-mapping" xml:space="preserve"><value>Schedule mapping</value></data>
+  <data name="Admin.Jobs.Name.transfers" xml:space="preserve"><value>Kingdom transfers</value></data>
   <data name="Admin.ScheduleMapping.Title" xml:space="preserve"><value>Schedule mapping</value></data>
   <data name="Admin.ScheduleMapping.Help" xml:space="preserve"><value>A mapping turns an event from the game's calendar into one of your event types, so its sign-up page and its Hunt record are created for you.</value></data>
   <data name="Admin.ScheduleMapping.Mappings" xml:space="preserve"><value>Mappings</value></data>
@@ -5219,6 +5230,7 @@
   <data name="Nav.NewDot" xml:space="preserve"><value>New</value></data>
   <data name="Page.whats-new.Words" xml:space="preserve"><value>what's new, changelog, news, updates, release notes, new</value></data>
   <data name="Page.admin-targetsfeeds.Words" xml:space="preserve"><value>targets, watchlist, feeds, accounts, snapshots, refresh</value></data>
+  <data name="Page.admin-kingdomfeeds.Words" xml:space="preserve"><value>feeds, kingdom feeds, kingdom data, transfers, test read</value></data>
   <data name="Page.admin-changelog.Words" xml:space="preserve"><value>changelog, what's new, release notes, news, updates</value></data>
   <data name="Admin.Tab.Changelog" xml:space="preserve"><value>Changelog</value></data>
   <data name="Feature.changelog.view.Name" xml:space="preserve"><value>What's new page</value></data>
@@ -6531,6 +6543,10 @@ After it works you can change your name back.</value></data>
   <data name="Privacy.Store.player_troops.What" xml:space="preserve"><value>The troop counts a player's public data shows.</value></data>
   <data name="Privacy.Store.player_troops.Why" xml:space="preserve"><value>To show troop details on a player page.</value></data>
   <data name="Privacy.Store.player_troops.Remove" xml:space="preserve"><value>Ask to be removed (the form below).</value></data>
+  <data name="Privacy.Store.transfer_moves.Name" xml:space="preserve"><value>Kingdom transfers</value></data>
+  <data name="Privacy.Store.transfer_moves.What" xml:space="preserve"><value>For each recorded transfer, a player who moved: player ID, governor ID, name, alliance tag, power, Town Center, the kingdom left, the kingdom joined and when the move was noticed.</value></data>
+  <data name="Privacy.Store.transfer_moves.Why" xml:space="preserve"><value>To show who moved into and out of each kingdom.</value></data>
+  <data name="Privacy.Store.transfer_moves.Remove" xml:space="preserve"><value>Ask to be removed (the form below).</value></data>
   <data name="Privacy.Store.change_events.Name" xml:space="preserve"><value>Detected changes</value></data>
   <data name="Privacy.Store.change_events.What" xml:space="preserve"><value>Changes the site noticed, like a new name or a move to another alliance.</value></data>
   <data name="Privacy.Store.change_events.Why" xml:space="preserve"><value>To show what changed and when.</value></data>
@@ -6701,6 +6717,7 @@ After it works you can change your name back.</value></data>
   <data name="Privacy.Retention.Text.LoginFailures" xml:space="preserve"><value>A few days, then removed by the site</value></data>
   <data name="Privacy.Retention.Text.IpBlocks" xml:space="preserve"><value>Until the block expires or is lifted</value></data>
   <data name="Privacy.Retention.Text.WithRun" xml:space="preserve"><value>As long as its run</value></data>
+  <data name="Privacy.Retention.Text.TransferMonths" xml:space="preserve"><value>For the number of months the owner sets, 12 by default; 0 means they are kept until removed</value></data>
   <data name="MyData.Title" xml:space="preserve"><value>What we hold about you</value></data>
   <data name="MyData.Intro" xml:space="preserve"><value>Every place the site keeps something tied to your account, with how many rows and when it last changed.</value></data>
   <data name="MyData.Cleared.One" xml:space="preserve"><value>Cleared {0} item.</value></data>
@@ -6989,6 +7006,10 @@ After it works you can change your name back.</value></data>
   <data name="Feature.schedule.personal.Name" xml:space="preserve"><value>Schedule, personal actions</value></data>
   <data name="Feature.schedule.personal.Description" xml:space="preserve"><value>The Mine filter on the schedule page, and reminders when they arrive.</value></data>
   <data name="Quota.Consumer.ScheduleFetch" xml:space="preserve"><value>Schedule: load another kingdom's calendar</value></data>
+  <data name="Quota.Consumer.Transfers" xml:space="preserve"><value>Kingdom transfers</value></data>
+  <data name="Quota.Consumer.TransfersPage" xml:space="preserve"><value>Transfers: load a kingdom on page view</value></data>
+  <data name="Quota.Transfers.Freq.LiveGroups" xml:space="preserve"><value>every {0} min while a transfer runs (groups read: {1})</value></data>
+  <data name="Quota.Transfers.Freq.PageLoads" xml:space="preserve"><value>when a page is opened for a kingdom no stored group covers (at most {0} a day)</value></data>
   <data name="Admin.Quota.Freq.WhenUserLoadsCalendar" xml:space="preserve"><value>when a member presses Load it now for a kingdom's game calendar (planned loads a day)</value></data>
   <data name="Settings.Schedule.Page.DefaultView" xml:space="preserve"><value>View that opens first</value></data>
   <data name="Settings.Schedule.Page.DefaultViewHelp" xml:space="preserve"><value>Which tab the schedule page opens on when the address names none: now, today or week.</value></data>
@@ -7224,4 +7245,116 @@ After it works you can change your name back.</value></data>
   <data name="Settings.Def.alliance.compare_pick_max.Help" xml:space="preserve"><value>How many members can be ticked on the roster and sent to the compare page.</value></data>
   <data name="Settings.Def.alliance.changes_rows.Label" xml:space="preserve"><value>Changes tab rows</value></data>
   <data name="Settings.Def.alliance.changes_rows.Help" xml:space="preserve"><value>How many events the Changes tab lists before its Show more link.</value></data>
+  <data name="Settings.GroupName.transfers" xml:space="preserve"><value>Kingdom transfers</value></data>
+  <data name="Settings.Transfers.Enabled.Label" xml:space="preserve"><value>Read kingdom transfers</value></data>
+  <data name="Settings.Transfers.Enabled.Help" xml:space="preserve"><value>The switch for the transfers feature. While it is off, no request is made and the transfer pages and sections are hidden.</value></data>
+  <data name="Settings.Transfers.Groups.Label" xml:space="preserve"><value>Transfer groups to read</value></data>
+  <data name="Settings.Transfers.Groups.Help" xml:space="preserve"><value>all: every group. tracked: the groups of the home kingdom, the KvK opponent and the kingdoms members track. home: the home kingdom's group only.</value></data>
+  <data name="Settings.Transfers.IndexHours.Label" xml:space="preserve"><value>Hours between reads of the transfer list</value></data>
+  <data name="Settings.Transfers.IndexHours.Help" xml:space="preserve"><value>How often the list of transfers, with their dates and groups, is read.</value></data>
+  <data name="Settings.Transfers.LiveMinutes.Label" xml:space="preserve"><value>Minutes between group reads during a transfer</value></data>
+  <data name="Settings.Transfers.LiveMinutes.Help" xml:space="preserve"><value>How often each group is read while a transfer is running.</value></data>
+  <data name="Settings.Transfers.SettleDays.Label" xml:space="preserve"><value>Daily reads after a transfer ends</value></data>
+  <data name="Settings.Transfers.SettleDays.Help" xml:space="preserve"><value>Moves are sometimes noticed late. Each group is read once a day for this many days after the end, then never again.</value></data>
+  <data name="Settings.Transfers.BackfillMonths.Label" xml:space="preserve"><value>Past transfers to read once</value></data>
+  <data name="Settings.Transfers.BackfillMonths.Help" xml:space="preserve"><value>The first run also reads this many of the latest transfers once. 0 reads none.</value></data>
+  <data name="Settings.Transfers.KeepMonths.Label" xml:space="preserve"><value>Months to keep transfers</value></data>
+  <data name="Settings.Transfers.KeepMonths.Help" xml:space="preserve"><value>Older transfers are deleted. 0 keeps everything.</value></data>
+  <data name="Settings.Transfers.PageLoad.Label" xml:space="preserve"><value>Load a kingdom when its page is opened</value></data>
+  <data name="Settings.Transfers.PageLoad.Help" xml:space="preserve"><value>Reads a kingdom that no stored group covers when someone opens its transfers page. Off: pages show stored data only.</value></data>
+  <data name="Settings.Transfers.PageLoadMaxPerDay.Label" xml:space="preserve"><value>Page loads a day, whole site</value></data>
+  <data name="Settings.Transfers.PageLoadMaxPerDay.Help" xml:space="preserve"><value>The most kingdoms that page views may load in one day. 0 loads none.</value></data>
+  <data name="Settings.Transfers.PageLoadMaxPerVisitor.Label" xml:space="preserve"><value>Page loads a day, per visitor</value></data>
+  <data name="Settings.Transfers.PageLoadMaxPerVisitor.Help" xml:space="preserve"><value>The most loads one visitor's page views may start in one day. 0 loads none.</value></data>
+  <data name="Settings.Transfers.PageReloadMinutes.Label" xml:space="preserve"><value>Minutes before a page load is repeated</value></data>
+  <data name="Settings.Transfers.PageReloadMinutes.Help" xml:space="preserve"><value>How old a copy that is not final may get before a view loads it again.</value></data>
+  <data name="Settings.Transfers.PageRetryMinutes.Label" xml:space="preserve"><value>Minutes to wait after a failed load</value></data>
+  <data name="Settings.Transfers.PageRetryMinutes.Help" xml:space="preserve"><value>A kingdom whose load failed is not asked for again before this time has passed.</value></data>
+  <data name="Settings.Transfers.TopShown.Label" xml:space="preserve"><value>Arrivals shown on the kingdom page</value></data>
+  <data name="Settings.Transfers.TopShown.Help" xml:space="preserve"><value>How many of the strongest arrivals the kingdom page lists. 0 lists none.</value></data>
+  <data name="Transfers.Title" xml:space="preserve"><value>Transfers</value></data>
+  <data name="Transfers.Ranking" xml:space="preserve"><value>Transfer ranking</value></data>
+  <data name="Transfers.Months" xml:space="preserve"><value>Transfer month</value></data>
+  <data name="Transfers.Groups" xml:space="preserve"><value>Transfer group</value></data>
+  <data name="Transfers.AllGroups" xml:space="preserve"><value>All groups</value></data>
+  <data name="Transfers.Group" xml:space="preserve"><value>Group {0} ({1})</value></data>
+  <data name="Transfers.Lists" xml:space="preserve"><value>Came in or left</value></data>
+  <data name="Transfers.CameIn" xml:space="preserve"><value>Came in</value></data>
+  <data name="Transfers.Left" xml:space="preserve"><value>Left</value></data>
+  <data name="Transfers.NetPower" xml:space="preserve"><value>Net power</value></data>
+  <data name="Transfers.PowerUnknown.One" xml:space="preserve"><value>Net power leaves out 1 player whose power is not known.</value></data>
+  <data name="Transfers.PowerUnknown.Two" xml:space="preserve"><value>Net power leaves out {0} players whose power is not known.</value></data>
+  <data name="Transfers.PowerUnknown.Few" xml:space="preserve"><value>Net power leaves out {0} players whose power is not known.</value></data>
+  <data name="Transfers.PowerUnknown.Many" xml:space="preserve"><value>Net power leaves out {0} players whose power is not known.</value></data>
+  <data name="Transfers.PowerUnknown.Other" xml:space="preserve"><value>Net power leaves out {0} players whose power is not known.</value></data>
+  <data name="Transfers.PowerUnknownRanking" xml:space="preserve"><value>Players whose power is not known are left out of net power.</value></data>
+  <data name="Transfers.From" xml:space="preserve"><value>From</value></data>
+  <data name="Transfers.To" xml:space="preserve"><value>To</value></data>
+  <data name="Transfers.Strongest" xml:space="preserve"><value>Strongest arrivals</value></data>
+  <data name="Transfers.SeeAll" xml:space="preserve"><value>See everyone who moved</value></data>
+  <data name="Transfers.NobodyMoved" xml:space="preserve"><value>Nobody moved into or out of this kingdom.</value></data>
+  <data name="Transfers.NobodyMovedAtAll" xml:space="preserve"><value>Nobody moved.</value></data>
+  <data name="Transfers.NoneCameIn" xml:space="preserve"><value>Nobody came in.</value></data>
+  <data name="Transfers.NoneLeft" xml:space="preserve"><value>Nobody left.</value></data>
+  <data name="Transfers.NotRecorded" xml:space="preserve"><value>No transfer is recorded for this kingdom.</value></data>
+  <data name="Transfers.Failed" xml:space="preserve"><value>The transfer could not be loaded. Try again later.</value></data>
+  <data name="Transfers.NotLoaded" xml:space="preserve"><value>This transfer is not loaded yet.</value></data>
+  <data name="Transfers.NoRanking" xml:space="preserve"><value>There is no ranking for this transfer. Open a kingdom to see its moves.</value></data>
+  <data name="Transfers.NoneYet" xml:space="preserve"><value>No transfer has started yet.</value></data>
+  <data name="Transfers.BrowseKingdoms" xml:space="preserve"><value>Browse kingdoms</value></data>
+  <data name="Transfers.SeeCameIn" xml:space="preserve"><value>See who came in</value></data>
+  <data name="Transfers.SeeLeft" xml:space="preserve"><value>See who left</value></data>
+  <data name="Transfers.AsOf" xml:space="preserve"><value>As of {0}</value></data>
+  <data name="Transfers.SomeGroups.One" xml:space="preserve"><value>Only {0} of {1} groups are loaded. Kingdoms in the other groups are not listed.</value></data>
+  <data name="Transfers.SomeGroups.Two" xml:space="preserve"><value>Only {0} of {1} groups are loaded. Kingdoms in the other groups are not listed.</value></data>
+  <data name="Transfers.SomeGroups.Few" xml:space="preserve"><value>Only {0} of {1} groups are loaded. Kingdoms in the other groups are not listed.</value></data>
+  <data name="Transfers.SomeGroups.Many" xml:space="preserve"><value>Only {0} of {1} groups are loaded. Kingdoms in the other groups are not listed.</value></data>
+  <data name="Transfers.SomeGroups.Other" xml:space="preserve"><value>Only {0} of {1} groups are loaded. Kingdoms in the other groups are not listed.</value></data>
+  <data name="Transfers.MayStillGrow" xml:space="preserve"><value>This list may still grow until the transfer ends.</value></data>
+  <data name="Transfers.MayBeIncomplete.One" xml:space="preserve"><value>This list may be incomplete: moves are noticed up to 1 day after the transfer.</value></data>
+  <data name="Transfers.MayBeIncomplete.Two" xml:space="preserve"><value>This list may be incomplete: moves are noticed up to {0} days after the transfer.</value></data>
+  <data name="Transfers.MayBeIncomplete.Few" xml:space="preserve"><value>This list may be incomplete: moves are noticed up to {0} days after the transfer.</value></data>
+  <data name="Transfers.MayBeIncomplete.Many" xml:space="preserve"><value>This list may be incomplete: moves are noticed up to {0} days after the transfer.</value></data>
+  <data name="Transfers.MayBeIncomplete.Other" xml:space="preserve"><value>This list may be incomplete: moves are noticed up to {0} days after the transfer.</value></data>
+  <data name="Admin.Tab.KingdomFeeds" xml:space="preserve"><value>Kingdom feeds</value></data>
+  <data name="Admin.Feeds.Title" xml:space="preserve"><value>Kingdom feeds</value></data>
+  <data name="Admin.Feeds.Help" xml:space="preserve"><value>Data about whole kingdoms, read from MightPulse: each feed’s state, settings and a test read.</value></data>
+  <data name="Admin.Feeds.Transfers.Title" xml:space="preserve"><value>Kingdom transfers</value></data>
+  <data name="Admin.Feeds.On" xml:space="preserve"><value>On</value></data>
+  <data name="Admin.Feeds.Off" xml:space="preserve"><value>Off</value></data>
+  <data name="Admin.Feeds.Never" xml:space="preserve"><value>Never</value></data>
+  <data name="Admin.Feeds.NoError" xml:space="preserve"><value>No error</value></data>
+  <data name="Admin.Feeds.Capped" xml:space="preserve"><value>{0} of at most {1}</value></data>
+  <data name="Admin.Feeds.Fact.State" xml:space="preserve"><value>State</value></data>
+  <data name="Admin.Feeds.Fact.LastRead" xml:space="preserve"><value>Last read</value></data>
+  <data name="Admin.Feeds.Fact.NextRead" xml:space="preserve"><value>Next read</value></data>
+  <data name="Admin.Feeds.Fact.LastError" xml:space="preserve"><value>Last error</value></data>
+  <data name="Admin.Feeds.Fact.JobToday" xml:space="preserve"><value>Job requests today</value></data>
+  <data name="Admin.Feeds.Fact.PageToday" xml:space="preserve"><value>Page load requests today</value></data>
+  <data name="Admin.Feeds.Transfers.Months" xml:space="preserve"><value>Months stored</value></data>
+  <data name="Admin.Feeds.Transfers.Groups" xml:space="preserve"><value>Groups stored</value></data>
+  <data name="Admin.Feeds.Transfers.Moves" xml:space="preserve"><value>Moves stored</value></data>
+  <data name="Admin.Feeds.Transfers.Month" xml:space="preserve"><value>Month</value></data>
+  <data name="Admin.Feeds.Test.Button" xml:space="preserve"><value>Test read</value></data>
+  <data name="Admin.Feeds.Test.Help" xml:space="preserve"><value>Makes real calls to MightPulse, also while the feed is off, and saves nothing. The calls are billed.</value></data>
+  <data name="Admin.Feeds.Test.Result" xml:space="preserve"><value>Test read result</value></data>
+  <data name="Admin.Feeds.Test.Understood" xml:space="preserve"><value>The answer was understood.</value></data>
+  <data name="Admin.Feeds.Test.Refused" xml:space="preserve"><value>No usable answer:</value></data>
+  <data name="Admin.Feeds.Test.Billed" xml:space="preserve"><value>Billed: about {0}</value></data>
+  <data name="Admin.Feeds.Test.BilledUnknown" xml:space="preserve"><value>Billed: not known</value></data>
+  <data name="Admin.Feeds.Test.Rows" xml:space="preserve"><value>Rows: {0}</value></data>
+  <data name="Admin.Feeds.Test.Unknown" xml:space="preserve"><value>Fields we do not know</value></data>
+  <data name="Admin.Feeds.Test.NoUnknown" xml:space="preserve"><value>No unknown fields</value></data>
+  <data name="Admin.Feeds.Test.Missing" xml:space="preserve"><value>Fields not sent</value></data>
+  <data name="Admin.Feeds.Test.NoMissing" xml:space="preserve"><value>Every known field was sent</value></data>
+  <data name="Admin.Feeds.NextNow" xml:space="preserve"><value>At the next check</value></data>
+  <data name="Admin.Feeds.NextOff" xml:space="preserve"><value>Not while the feed is off</value></data>
+  <data name="Admin.Feeds.Transfers.MonthGroups.One" xml:space="preserve"><value>{0}: 1 group</value></data>
+  <data name="Admin.Feeds.Transfers.MonthGroups.Two" xml:space="preserve"><value>{0}: {1} groups</value></data>
+  <data name="Admin.Feeds.Transfers.MonthGroups.Few" xml:space="preserve"><value>{0}: {1} groups</value></data>
+  <data name="Admin.Feeds.Transfers.MonthGroups.Many" xml:space="preserve"><value>{0}: {1} groups</value></data>
+  <data name="Admin.Feeds.Transfers.MonthGroups.Other" xml:space="preserve"><value>{0}: {1} groups</value></data>
+  <data name="Admin.Feeds.Transfers.MonthNoGroupsField" xml:space="preserve"><value>{0}: no groups field sent</value></data>
+  <data name="Admin.Feeds.Transfers.MonthEmptyGroups" xml:space="preserve"><value>{0}: empty list of groups</value></data>
+  <data name="Admin.Feeds.Test.Summary" xml:space="preserve"><value>Test read done: {1} of {0} answers were usable.</value></data>
 </root>

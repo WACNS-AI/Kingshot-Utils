@@ -183,6 +183,29 @@ public sealed class ResilientMightPulseClient(
         CancellationToken ct = default
     ) => KvkMatchups(new KvkMatchupsResource(), priority, false, null, ct);
 
+    /// <summary>
+    /// The three transfer answers are transient (never kept or stored: the feature stores their rows itself), so each read is a live
+    /// call, except that a NotFound is remembered and repeated for <see cref="NegativeTtl"/>.
+    /// </summary>
+    public Task<MightPulseResult<TransferIndexDto>> GetTransfersAsync(
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    ) => Transfers(new TransfersResource(), priority, false, null, ct);
+
+    public Task<MightPulseResult<TransferGroupDto>> GetTransferGroupAsync(
+        string month,
+        int group,
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    ) => TransferGroup(new TransferGroupResource(month, group), priority, false, null, ct);
+
+    public Task<MightPulseResult<KingdomTransfersDto>> GetKingdomTransfersAsync(
+        int kid,
+        string month,
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    ) => KingdomTransfers(new KingdomTransfersResource(kid, month), priority, false, null, ct);
+
     public async Task<MightPulseResult<object>> RefreshAsync(MightPulseResource r, CallPriority p, long? userId, CancellationToken ct) =>
         r switch
         {
@@ -197,6 +220,9 @@ public sealed class ResilientMightPulseClient(
             KvkScoresResource x => Box(await KvkScores(x, p, true, userId, ct).ConfigureAwait(false)),
             KvkMatchupsResource x => Box(await KvkMatchups(x, p, true, userId, ct).ConfigureAwait(false)),
             KingdomsPageResource x => Box(await KingdomsList(x, p, true, userId, ct).ConfigureAwait(false)),
+            TransfersResource x => Box(await Transfers(x, p, true, userId, ct).ConfigureAwait(false)),
+            TransferGroupResource x => Box(await TransferGroup(x, p, true, userId, ct).ConfigureAwait(false)),
+            KingdomTransfersResource x => Box(await KingdomTransfers(x, p, true, userId, ct).ConfigureAwait(false)),
             _ => throw new ArgumentException("Unknown resource type.", nameof(r)),
         };
 
@@ -216,6 +242,9 @@ public sealed class ResilientMightPulseClient(
             KvkScoresResource x => Box(await KvkScores(x, p, false, null, ct, true).ConfigureAwait(false)),
             KvkMatchupsResource x => Box(await KvkMatchups(x, p, false, null, ct, true).ConfigureAwait(false)),
             KingdomsPageResource x => Box(await KingdomsList(x, p, false, null, ct, true).ConfigureAwait(false)),
+            TransfersResource x => Box(await Transfers(x, p, false, null, ct, true).ConfigureAwait(false)),
+            TransferGroupResource x => Box(await TransferGroup(x, p, false, null, ct, true).ConfigureAwait(false)),
+            KingdomTransfersResource x => Box(await KingdomTransfers(x, p, false, null, ct, true).ConfigureAwait(false)),
             _ => throw new ArgumentException("Unknown resource type.", nameof(r)),
         };
     }
@@ -244,6 +273,26 @@ public sealed class ResilientMightPulseClient(
         }
 
         return cache.AgeOf(NegativeKey(key)) is { } age && age <= NegativeTtl ? FetchState.NotFound : FetchState.Unavailable;
+    }
+
+    /// <summary>
+    /// Hands <paramref name="result"/> over in memory for <see cref="HandOffTtl"/>, so that whoever waits on this key, and
+    /// <see cref="StateOfAsync"/>, see that the fetch has an answer.
+    /// </summary>
+    public void HandOver<T>(string key, MightPulseResult<T> result)
+    {
+        cache.Set(HandOffKey(key), result);
+        _ = Task.Delay(HandOffTtl, time).ContinueWith(_ => cache.Remove(HandOffKey(key)), TaskScheduler.Default);
+    }
+
+    /// <summary>
+    /// Takes back what a fetch left in memory for <paramref name="key"/> (the hand-over, a remembered "not found"), for an answer
+    /// that turned out unusable: <see cref="StateOfAsync"/> then reports it as unavailable.
+    /// </summary>
+    public void Withdraw(string key)
+    {
+        cache.Remove(HandOffKey(key));
+        cache.Remove(NegativeKey(key));
     }
 
     private static MightPulseResult<object> Box<T>(MightPulseResult<T> r) =>
@@ -337,6 +386,33 @@ public sealed class ResilientMightPulseClient(
         CancellationToken ct,
         bool miss = false
     ) => Run(r, p, refresh, user, ct, (c, t) => c.GetKvkMatchupsAsync(p, t), miss);
+
+    private Task<MightPulseResult<TransferIndexDto>> Transfers(
+        TransfersResource r,
+        CallPriority p,
+        bool refresh,
+        long? user,
+        CancellationToken ct,
+        bool miss = false
+    ) => Run(r, p, refresh, user, ct, (c, t) => c.GetTransfersAsync(p, t), miss);
+
+    private Task<MightPulseResult<TransferGroupDto>> TransferGroup(
+        TransferGroupResource r,
+        CallPriority p,
+        bool refresh,
+        long? user,
+        CancellationToken ct,
+        bool miss = false
+    ) => Run(r, p, refresh, user, ct, (c, t) => c.GetTransferGroupAsync(r.Month, r.Group, p, t), miss);
+
+    private Task<MightPulseResult<KingdomTransfersDto>> KingdomTransfers(
+        KingdomTransfersResource r,
+        CallPriority p,
+        bool refresh,
+        long? user,
+        CancellationToken ct,
+        bool miss = false
+    ) => Run(r, p, refresh, user, ct, (c, t) => c.GetKingdomTransfersAsync(r.Kid, r.Month, p, t), miss);
 
     /// <summary>
     /// Ruling R9: /v1/usage does not count against rate limits and is the admin's view of quota health, so it
@@ -464,6 +540,20 @@ public sealed class ResilientMightPulseClient(
         if (onDeadline)
             wait = null;
 
+        void Log(ApiKeyLease lease, MightPulseStatus status, string? error) =>
+            callLog?.Record(
+                new ApiCall(
+                    time.GetUtcNow().UtcDateTime,
+                    ApiCallSource.Now,
+                    key,
+                    status.ToString(),
+                    error,
+                    lease.KeyId,
+                    lease.Governor.Latest?.RemainingDay,
+                    maxAge
+                )
+            );
+
         // A Refresh press that is cut off is never simply lost: the update it asked for is picked up by a follow-up fetch on the
         // background queue (de-duplicated, with its usual cool-down). The same follow-up covers an answer with the update still queued.
         void FollowUp()
@@ -533,6 +623,10 @@ public sealed class ResilientMightPulseClient(
                     // The caller gave up, or the deadline passed: release both the local call slot and a half-open trial. Neither
                     // says anything about the key, so it is not reported as failed.
                     pool.Abort(lease);
+                    // A call cut off by the deadline was sent all the same, and the daily caps count the ledger: without this row a
+                    // source that hangs would never fill them.
+                    if (!ct.IsCancellationRequested && deadline is { IsCancellationRequested: true })
+                        Log(lease, MightPulseStatus.Unavailable, TimedOut<T>(key).ErrorCode);
                     throw;
                 }
                 catch
@@ -550,18 +644,7 @@ public sealed class ResilientMightPulseClient(
                     result.FreeCall,
                     resource.HasFreeFollowUp && (result.UpdateQueued || result.Status == MightPulseStatus.Pending)
                 );
-                callLog?.Record(
-                    new ApiCall(
-                        time.GetUtcNow().UtcDateTime,
-                        ApiCallSource.Now,
-                        key,
-                        result.Status.ToString(),
-                        result.ErrorCode,
-                        lease.KeyId,
-                        lease.Governor.Latest?.RemainingDay,
-                        maxAge
-                    )
-                );
+                Log(lease, result.Status, result.ErrorCode);
                 if (!IsRefusal(result.Status))
                     break;
             }
@@ -578,10 +661,7 @@ public sealed class ResilientMightPulseClient(
                 FollowUp();
             // A Transient answer is never kept, so the lane's waiting request gets it through a short-lived memory entry.
             if (miss && resource.Transient && finished is { Status: MightPulseStatus.Ok, Value: not null })
-            {
-                cache.Set(HandOffKey(key), finished);
-                _ = Task.Delay(HandOffTtl, time).ContinueWith(_ => cache.Remove(HandOffKey(key)), TaskScheduler.Default);
-            }
+                HandOver(key, finished);
 
             return finished;
         }
@@ -849,8 +929,10 @@ public sealed class ResilientMightPulseClient(
     }
 
     /// <summary>A request whose user agent names a bot or script. An empty user agent is not enough to refuse data.</summary>
-    private bool IsBotVisitor() =>
-        http?.HttpContext?.Request.Headers.UserAgent.ToString() is { Length: > 0 } ua && Traffic.UserAgentInfo.Parse(ua).IsBot;
+    public static bool IsBotVisitor(HttpContext? request) =>
+        request?.Request.Headers.UserAgent.ToString() is { Length: > 0 } ua && Traffic.UserAgentInfo.Parse(ua).IsBot;
+
+    private bool IsBotVisitor() => IsBotVisitor(http?.HttpContext);
 
     /// <summary>
     /// The stored copy, or null. A database failure (other than the caller giving up) is logged and treated as "no

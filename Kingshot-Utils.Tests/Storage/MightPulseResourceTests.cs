@@ -20,6 +20,9 @@ public class MightPulseResourceTests
             { new KvkScoresResource(245), "kvkscores:245" },
             { new KvkMatchupsResource(), "kvkmatchups" },
             { new KingdomsPageResource(2, 24), "kingdoms:2:24" },
+            { new TransfersResource(), "transfers" },
+            { new TransferGroupResource("2026-11", 6), "transfergroup:2026-11:6" },
+            { new KingdomTransfersResource(1501, "2026-11"), "kingdomtransfers:1501:2026-11" },
         };
 
     [Theory]

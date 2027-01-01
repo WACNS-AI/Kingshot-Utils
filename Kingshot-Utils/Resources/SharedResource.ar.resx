@@ -996,6 +996,10 @@
   <data name="Feature.player.location.Description" xml:space="preserve"><value>يعرض المملكة والمنطقة التي ينتمي إليها اللاعب.</value></data>
   <data name="Feature.kingdom.browse-other.Name" xml:space="preserve"><value>تصفّح الممالك الأخرى</value></data>
   <data name="Feature.kingdom.browse-other.Description" xml:space="preserve"><value>فتح ممالك غير مملكة الزائر.</value></data>
+  <data name="Feature.kingdom.transfers.Name" xml:space="preserve"><value>انتقالات الممالك</value></data>
+  <data name="Feature.kingdom.transfers.Description" xml:space="preserve"><value>الاطلاع على من انتقل إلى المملكة ومن غادرها في الانتقال.</value></data>
+  <data name="Feature.kingdom.feed-load.Name" xml:space="preserve"><value>تحميل بيانات الممالك</value></data>
+  <data name="Feature.kingdom.feed-load.Description" xml:space="preserve"><value>قد يجلب فتح الصفحة بيانات غير محفوظة بعد، ضمن الحدود اليومية.</value></data>
   <data name="Feature.player.full-image.Name" xml:space="preserve"><value>صورة اللاعب الكاملة</value></data>
   <data name="Feature.player.full-image.Description" xml:space="preserve"><value>تتحكم فقط في العرض المكبّر لصور اللاعبين وأعلام التحالفات وشعارات الممالك. الصورة المصغّرة تستخدم عنوان الصورة نفسه فلا يمكن إخفاؤها على حدة.</value></data>
   <data name="Feature.player.lookup.Name" xml:space="preserve"><value>البحث عن لاعب</value></data>
@@ -3932,6 +3936,7 @@
   <data name="Page.gift-codes.Words" xml:space="preserve"><value>كود, رمز, رموز, هدية, هدايا, استرداد</value></data>
   <data name="Page.watchlist.Words" xml:space="preserve"><value>متابعة, قائمة, مفضلة, حفظ</value></data>
   <data name="Page.history.Words" xml:space="preserve"><value>هادئ, خامل, غير نشط, تاريخ, سجل</value></data>
+  <data name="Page.transfers.Words" xml:space="preserve"><value>انتقال, انتقالات, نقل, هجرة, مهاجرين</value></data>
   <data name="Page.plans.Words" xml:space="preserve"><value>خطط, خطة, اشتراك, مميز</value></data>
   <data name="Page.privacy.Words" xml:space="preserve"><value>خصوصية, بيانات, حذف, سياسة</value></data>
   <data name="Page.account.Words" xml:space="preserve"><value>حساب, ملف, تسجيل خروج, ربط, مطالبة</value></data>
@@ -4119,6 +4124,8 @@
   <data name="Admin.History.Insights" xml:space="preserve"><value>التحليلات</value></data>
   <data name="Admin.Tab.Quota" xml:space="preserve"><value>مخطط الحصة</value></data>
   <data name="Admin.Usage.Source.roster" xml:space="preserve"><value>مزامنة قوائم الأعضاء</value></data>
+  <data name="Admin.Usage.Source.transfers" xml:space="preserve"><value>مهمة الانتقالات</value></data>
+  <data name="Admin.Usage.Source.transfers-page" xml:space="preserve"><value>تحميلات صفحات الانتقالات</value></data>
   <data name="Admin.Quota.Title" xml:space="preserve"><value>مخطط الحصة</value></data>
   <data name="Admin.Quota.Help" xml:space="preserve"><value>كم تكلّف كل ميزة تستدعي MightPulse في اليوم مقارنةً بما تسمح به المفاتيح. هذه الصفحة لا تستدعي MightPulse ولا تغيّر شيئًا في طريقة صرف الاستدعاءات.</value></data>
   <data name="Admin.Quota.State.Loading" xml:space="preserve"><value>جارٍ قراءة حدود المفاتيح…</value></data>
@@ -4251,6 +4258,9 @@
   <data name="Settings.Quota.Cost.kvkranks.Label" xml:space="preserve"><value>تكلفة قراءات تصنيفات ⁦KvK⁩</value></data>
   <data name="Settings.Quota.Cost.eventscores.Label" xml:space="preserve"><value>تكلفة قراءات نتائج الأحداث</value></data>
   <data name="Settings.Quota.Cost.outposts.Label" xml:space="preserve"><value>تكلفة قراءات المواقع المتقدمة</value></data>
+  <data name="Settings.Quota.Cost.transfers.Label" xml:space="preserve"><value>تكلفة قراءات قائمة الانتقالات</value></data>
+  <data name="Settings.Quota.Cost.transfergroup.Label" xml:space="preserve"><value>تكلفة قراءات مجموعات الانتقال</value></data>
+  <data name="Settings.Quota.Cost.kingdomtransfers.Label" xml:space="preserve"><value>تكلفة قراءات انتقالات المملكة</value></data>
   <data name="GameData.Column.Building" xml:space="preserve"><value>المبنى</value></data>
   <data name="GameData.Column.Level" xml:space="preserve"><value>المستوى</value></data>
   <data name="GameData.Column.BuildTime" xml:space="preserve"><value>وقت البناء الأساسي</value></data>
@@ -4875,6 +4885,7 @@
   <data name="Admin.Tab.ScheduleMapping" xml:space="preserve"><value>ربط الجدول</value></data>
   <data name="Page.admin-schedulemapping.Words" xml:space="preserve"><value>تقويم اللعبة, فعاليات الواجهة, ربط, غير مربوط, تذكير, صيد</value></data>
   <data name="Admin.Jobs.Name.schedule-mapping" xml:space="preserve"><value>ربط الجدول</value></data>
+  <data name="Admin.Jobs.Name.transfers" xml:space="preserve"><value>انتقالات الممالك</value></data>
   <data name="Admin.ScheduleMapping.Title" xml:space="preserve"><value>ربط الجدول</value></data>
   <data name="Admin.ScheduleMapping.Help" xml:space="preserve"><value>الربط يحوّل فعالية من تقويم اللعبة إلى أحد أنواع فعالياتك، فتُنشأ لك صفحة التسجيل وسجل الصيد تلقائيًا.</value></data>
   <data name="Admin.ScheduleMapping.Mappings" xml:space="preserve"><value>قواعد الربط</value></data>
@@ -5219,6 +5230,7 @@
   <data name="Nav.NewDot" xml:space="preserve"><value>جديد</value></data>
   <data name="Page.whats-new.Words" xml:space="preserve"><value>ما الجديد, جديد, سجل التغييرات, أخبار, تحديثات</value></data>
   <data name="Page.admin-targetsfeeds.Words" xml:space="preserve"><value>أهداف, خلاصات, قائمة المتابعة, حسابات, لقطات, تحديث</value></data>
+  <data name="Page.admin-kingdomfeeds.Words" xml:space="preserve"><value>خلاصات, خلاصات الممالك, بيانات المملكة, الانتقالات, قراءة تجريبية</value></data>
   <data name="Page.admin-changelog.Words" xml:space="preserve"><value>سجل التغييرات, ما الجديد, أخبار, تحديثات</value></data>
   <data name="Admin.Tab.Changelog" xml:space="preserve"><value>سجل التغييرات</value></data>
   <data name="Feature.changelog.view.Name" xml:space="preserve"><value>صفحة ما الجديد</value></data>
@@ -6531,6 +6543,10 @@
   <data name="Privacy.Store.player_troops.What" xml:space="preserve"><value>أعداد القوات التي تظهرها بيانات اللاعب العامة.</value></data>
   <data name="Privacy.Store.player_troops.Why" xml:space="preserve"><value>لإظهار تفاصيل القوات في صفحة اللاعب.</value></data>
   <data name="Privacy.Store.player_troops.Remove" xml:space="preserve"><value>اطلب الإزالة (النموذج أدناه).</value></data>
+  <data name="Privacy.Store.transfer_moves.Name" xml:space="preserve"><value>انتقالات الممالك</value></data>
+  <data name="Privacy.Store.transfer_moves.What" xml:space="preserve"><value>لكل انتقال مسجّل، اللاعب الذي انتقل: معرّف اللاعب ومعرّف الحاكم والاسم ووسم التحالف والقوة ومركز المدينة والمملكة التي غادرها والمملكة التي انضم إليها ووقت رصد الانتقال.</value></data>
+  <data name="Privacy.Store.transfer_moves.Why" xml:space="preserve"><value>لإظهار من انتقل إلى كل مملكة ومن غادرها.</value></data>
+  <data name="Privacy.Store.transfer_moves.Remove" xml:space="preserve"><value>اطلب الإزالة (النموذج أدناه).</value></data>
   <data name="Privacy.Store.change_events.Name" xml:space="preserve"><value>التغييرات المرصودة</value></data>
   <data name="Privacy.Store.change_events.What" xml:space="preserve"><value>تغييرات لاحظها الموقع مثل اسم جديد أو انتقال إلى تحالف آخر.</value></data>
   <data name="Privacy.Store.change_events.Why" xml:space="preserve"><value>لإظهار ما تغيّر ومتى.</value></data>
@@ -6701,6 +6717,7 @@
   <data name="Privacy.Retention.Text.LoginFailures" xml:space="preserve"><value>بضعة أيام ثم يزيلها الموقع</value></data>
   <data name="Privacy.Retention.Text.IpBlocks" xml:space="preserve"><value>حتى ينتهي الحظر أو يُرفع</value></data>
   <data name="Privacy.Retention.Text.WithRun" xml:space="preserve"><value>بقدر مدة عمليته</value></data>
+  <data name="Privacy.Retention.Text.TransferMonths" xml:space="preserve"><value>لعدد الأشهر الذي يحدده المالك، وهو 12 افتراضيًا؛ والقيمة 0 تعني حفظها إلى أن تُزال</value></data>
   <data name="MyData.Title" xml:space="preserve"><value>ما نحتفظ به عنك</value></data>
   <data name="MyData.Intro" xml:space="preserve"><value>كل مكان يحتفظ فيه الموقع بشيء مرتبط بحسابك مع عدد الصفوف وآخر تغيير.</value></data>
   <data name="MyData.Cleared.One" xml:space="preserve"><value>مُسح عنصر واحد.</value></data>
@@ -6989,6 +7006,10 @@
   <data name="Feature.schedule.personal.Name" xml:space="preserve"><value>الجدول، الإجراءات الشخصية</value></data>
   <data name="Feature.schedule.personal.Description" xml:space="preserve"><value>مرشّح خاصتي في صفحة الجدول، والتذكيرات عند توفرها.</value></data>
   <data name="Quota.Consumer.ScheduleFetch" xml:space="preserve"><value>الجدول: تحميل تقويم مملكة أخرى</value></data>
+  <data name="Quota.Consumer.Transfers" xml:space="preserve"><value>انتقالات الممالك</value></data>
+  <data name="Quota.Consumer.TransfersPage" xml:space="preserve"><value>الانتقالات: تحميل مملكة عند فتح صفحتها</value></data>
+  <data name="Quota.Transfers.Freq.LiveGroups" xml:space="preserve"><value>كل {0} دقيقة أثناء الانتقال (عدد المجموعات المقروءة: {1})</value></data>
+  <data name="Quota.Transfers.Freq.PageLoads" xml:space="preserve"><value>عند فتح صفحة مملكة لا تغطيها أي مجموعة محفوظة (بحد أقصى {0} يومياً)</value></data>
   <data name="Admin.Quota.Freq.WhenUserLoadsCalendar" xml:space="preserve"><value>عند ضغط عضو على تحميله الآن لتقويم اللعبة الخاص بمملكة (التحميلات المخططة في اليوم)</value></data>
   <data name="Settings.Schedule.Page.DefaultView" xml:space="preserve"><value>العرض الذي يُفتح أولاً</value></data>
   <data name="Settings.Schedule.Page.DefaultViewHelp" xml:space="preserve"><value>التبويب الذي تفتحه صفحة الجدول عندما لا يحدده العنوان: الآن أو اليوم أو الأسبوع.</value></data>
@@ -7224,4 +7245,116 @@
   <data name="Settings.Def.alliance.compare_pick_max.Help" xml:space="preserve"><value>عدد الأعضاء الذين يمكن تحديدهم في القائمة وإرسالهم إلى صفحة المقارنة.</value></data>
   <data name="Settings.Def.alliance.changes_rows.Label" xml:space="preserve"><value>صفوف تبويب التغييرات</value></data>
   <data name="Settings.Def.alliance.changes_rows.Help" xml:space="preserve"><value>عدد الأحداث التي يعرضها تبويب التغييرات قبل رابط عرض المزيد.</value></data>
+  <data name="Settings.GroupName.transfers" xml:space="preserve"><value>انتقالات الممالك</value></data>
+  <data name="Settings.Transfers.Enabled.Label" xml:space="preserve"><value>قراءة انتقالات الممالك</value></data>
+  <data name="Settings.Transfers.Enabled.Help" xml:space="preserve"><value>مفتاح ميزة الانتقالات. عند إيقافه لا يُرسل أي طلب، وتبقى صفحات الانتقالات وأقسامها مخفية.</value></data>
+  <data name="Settings.Transfers.Groups.Label" xml:space="preserve"><value>مجموعات الانتقال المقروءة</value></data>
+  <data name="Settings.Transfers.Groups.Help" xml:space="preserve"><value>all: كل المجموعات. tracked: مجموعات المملكة الرئيسية وخصم ⁦KvK⁩ والممالك التي يتابعها الأعضاء. home: مجموعة المملكة الرئيسية فقط.</value></data>
+  <data name="Settings.Transfers.IndexHours.Label" xml:space="preserve"><value>الساعات بين قراءات قائمة الانتقالات</value></data>
+  <data name="Settings.Transfers.IndexHours.Help" xml:space="preserve"><value>كم مرة تُقرأ قائمة الانتقالات مع تواريخها ومجموعاتها.</value></data>
+  <data name="Settings.Transfers.LiveMinutes.Label" xml:space="preserve"><value>الدقائق بين قراءات المجموعة أثناء الانتقال</value></data>
+  <data name="Settings.Transfers.LiveMinutes.Help" xml:space="preserve"><value>كم مرة تُقرأ كل مجموعة ما دام الانتقال جارياً.</value></data>
+  <data name="Settings.Transfers.SettleDays.Label" xml:space="preserve"><value>أيام القراءة بعد انتهاء الانتقال</value></data>
+  <data name="Settings.Transfers.SettleDays.Help" xml:space="preserve"><value>قد يُرصد بعض الانتقالات متأخراً. تُقرأ كل مجموعة مرة في اليوم طوال هذا العدد من الأيام بعد النهاية، ثم لا تُقرأ مجدداً.</value></data>
+  <data name="Settings.Transfers.BackfillMonths.Label" xml:space="preserve"><value>الانتقالات السابقة المقروءة مرة واحدة</value></data>
+  <data name="Settings.Transfers.BackfillMonths.Help" xml:space="preserve"><value>يقرأ التشغيل الأول أيضاً هذا العدد من أحدث الانتقالات مرة واحدة. القيمة 0 تعني عدم قراءة أي منها.</value></data>
+  <data name="Settings.Transfers.KeepMonths.Label" xml:space="preserve"><value>أشهر الاحتفاظ بالانتقالات</value></data>
+  <data name="Settings.Transfers.KeepMonths.Help" xml:space="preserve"><value>تُحذف الانتقالات الأقدم. القيمة 0 تحتفظ بكل شيء.</value></data>
+  <data name="Settings.Transfers.PageLoad.Label" xml:space="preserve"><value>تحميل المملكة عند فتح صفحتها</value></data>
+  <data name="Settings.Transfers.PageLoad.Help" xml:space="preserve"><value>يقرأ بيانات مملكة لا تغطيها أي مجموعة محفوظة عند فتح صفحة انتقالاتها. عند الإيقاف تعرض الصفحات البيانات المحفوظة فقط.</value></data>
+  <data name="Settings.Transfers.PageLoadMaxPerDay.Label" xml:space="preserve"><value>تحميلات الصفحات يومياً للموقع كله</value></data>
+  <data name="Settings.Transfers.PageLoadMaxPerDay.Help" xml:space="preserve"><value>أقصى عدد من الممالك تحمّلها مشاهدات الصفحات في اليوم الواحد. القيمة 0 تعني عدم تحميل أي مملكة.</value></data>
+  <data name="Settings.Transfers.PageLoadMaxPerVisitor.Label" xml:space="preserve"><value>تحميلات الصفحات يومياً لكل زائر</value></data>
+  <data name="Settings.Transfers.PageLoadMaxPerVisitor.Help" xml:space="preserve"><value>أقصى عدد من التحميلات تبدؤها مشاهدات زائر واحد في اليوم. القيمة 0 تعني عدم التحميل.</value></data>
+  <data name="Settings.Transfers.PageReloadMinutes.Label" xml:space="preserve"><value>الدقائق قبل إعادة التحميل</value></data>
+  <data name="Settings.Transfers.PageReloadMinutes.Help" xml:space="preserve"><value>العمر الذي تبلغه نسخة غير نهائية قبل أن تعيد مشاهدة الصفحة تحميلها.</value></data>
+  <data name="Settings.Transfers.PageRetryMinutes.Label" xml:space="preserve"><value>دقائق الانتظار بعد تحميل فاشل</value></data>
+  <data name="Settings.Transfers.PageRetryMinutes.Help" xml:space="preserve"><value>لا يُعاد طلب مملكة فشل تحميلها قبل مرور هذه المدة.</value></data>
+  <data name="Settings.Transfers.TopShown.Label" xml:space="preserve"><value>القادمون المعروضون في صفحة المملكة</value></data>
+  <data name="Settings.Transfers.TopShown.Help" xml:space="preserve"><value>عدد أقوى القادمين الذين تعرضهم صفحة المملكة. القيمة 0 لا تعرض أحداً.</value></data>
+  <data name="Transfers.Title" xml:space="preserve"><value>الانتقالات</value></data>
+  <data name="Transfers.Ranking" xml:space="preserve"><value>ترتيب الانتقالات</value></data>
+  <data name="Transfers.Months" xml:space="preserve"><value>شهر الانتقال</value></data>
+  <data name="Transfers.Groups" xml:space="preserve"><value>مجموعة الانتقال</value></data>
+  <data name="Transfers.AllGroups" xml:space="preserve"><value>كل المجموعات</value></data>
+  <data name="Transfers.Group" xml:space="preserve"><value>المجموعة {0} ({1})</value></data>
+  <data name="Transfers.Lists" xml:space="preserve"><value>القادمون والمغادرون</value></data>
+  <data name="Transfers.CameIn" xml:space="preserve"><value>القادمون</value></data>
+  <data name="Transfers.Left" xml:space="preserve"><value>المغادرون</value></data>
+  <data name="Transfers.NetPower" xml:space="preserve"><value>صافي القوة</value></data>
+  <data name="Transfers.PowerUnknown.One" xml:space="preserve"><value>صافي القوة لا يشمل لاعبًا واحدًا قوته غير معروفة.</value></data>
+  <data name="Transfers.PowerUnknown.Two" xml:space="preserve"><value>صافي القوة لا يشمل لاعبين اثنين قوتهما غير معروفة.</value></data>
+  <data name="Transfers.PowerUnknown.Few" xml:space="preserve"><value>صافي القوة لا يشمل {0} لاعبين قوتهم غير معروفة.</value></data>
+  <data name="Transfers.PowerUnknown.Many" xml:space="preserve"><value>صافي القوة لا يشمل {0} لاعبًا قوتهم غير معروفة.</value></data>
+  <data name="Transfers.PowerUnknown.Other" xml:space="preserve"><value>صافي القوة لا يشمل {0} لاعب قوتهم غير معروفة.</value></data>
+  <data name="Transfers.PowerUnknownRanking" xml:space="preserve"><value>صافي القوة لا يشمل اللاعبين الذين قوتهم غير معروفة.</value></data>
+  <data name="Transfers.From" xml:space="preserve"><value>من</value></data>
+  <data name="Transfers.To" xml:space="preserve"><value>إلى</value></data>
+  <data name="Transfers.Strongest" xml:space="preserve"><value>أقوى القادمين</value></data>
+  <data name="Transfers.SeeAll" xml:space="preserve"><value>عرض كل المنتقلين</value></data>
+  <data name="Transfers.NobodyMoved" xml:space="preserve"><value>لم ينتقل أي لاعب إلى هذه المملكة أو منها.</value></data>
+  <data name="Transfers.NobodyMovedAtAll" xml:space="preserve"><value>لم ينتقل أي لاعب.</value></data>
+  <data name="Transfers.NoneCameIn" xml:space="preserve"><value>لم ينضم أي لاعب إلى المملكة.</value></data>
+  <data name="Transfers.NoneLeft" xml:space="preserve"><value>لم يغادر أي لاعب المملكة.</value></data>
+  <data name="Transfers.NotRecorded" xml:space="preserve"><value>لا يوجد انتقال مسجّل لهذه المملكة.</value></data>
+  <data name="Transfers.Failed" xml:space="preserve"><value>تعذّر تحميل الانتقال. حاول مرة أخرى لاحقًا.</value></data>
+  <data name="Transfers.NotLoaded" xml:space="preserve"><value>لم تُحمَّل بيانات هذا الانتقال بعد.</value></data>
+  <data name="Transfers.NoRanking" xml:space="preserve"><value>لا يوجد ترتيب لهذا الانتقال. افتح أي مملكة لترى المنتقلين منها وإليها.</value></data>
+  <data name="Transfers.NoneYet" xml:space="preserve"><value>لم يبدأ أي انتقال بعد.</value></data>
+  <data name="Transfers.BrowseKingdoms" xml:space="preserve"><value>تصفّح الممالك</value></data>
+  <data name="Transfers.SeeCameIn" xml:space="preserve"><value>عرض القادمين</value></data>
+  <data name="Transfers.SeeLeft" xml:space="preserve"><value>عرض المغادرين</value></data>
+  <data name="Transfers.AsOf" xml:space="preserve"><value>بيانات بتاريخ {0}</value></data>
+  <data name="Transfers.SomeGroups.One" xml:space="preserve"><value>حُمِّلت {0} فقط من مجموعة واحدة. ممالك المجموعات الأخرى غير مدرجة.</value></data>
+  <data name="Transfers.SomeGroups.Two" xml:space="preserve"><value>لم يُحمَّل من المجموعتين سوى {0}. ممالك المجموعة الأخرى غير مدرجة.</value></data>
+  <data name="Transfers.SomeGroups.Few" xml:space="preserve"><value>حُمِّلت {0} فقط من أصل {1} مجموعات. ممالك المجموعات الأخرى غير مدرجة.</value></data>
+  <data name="Transfers.SomeGroups.Many" xml:space="preserve"><value>حُمِّلت {0} فقط من أصل {1} مجموعةً. ممالك المجموعات الأخرى غير مدرجة.</value></data>
+  <data name="Transfers.SomeGroups.Other" xml:space="preserve"><value>حُمِّلت {0} فقط من أصل {1} مجموعة. ممالك المجموعات الأخرى غير مدرجة.</value></data>
+  <data name="Transfers.MayStillGrow" xml:space="preserve"><value>قد تزيد هذه القائمة حتى انتهاء الانتقال.</value></data>
+  <data name="Transfers.MayBeIncomplete.One" xml:space="preserve"><value>قد لا تكون هذه القائمة مكتملة: يستمر رصد المنتقلين حتى يوم واحد بعد انتهاء الانتقال.</value></data>
+  <data name="Transfers.MayBeIncomplete.Two" xml:space="preserve"><value>قد لا تكون هذه القائمة مكتملة: يستمر رصد المنتقلين حتى يومين بعد انتهاء الانتقال.</value></data>
+  <data name="Transfers.MayBeIncomplete.Few" xml:space="preserve"><value>قد لا تكون هذه القائمة مكتملة: يستمر رصد المنتقلين حتى {0} أيام بعد انتهاء الانتقال.</value></data>
+  <data name="Transfers.MayBeIncomplete.Many" xml:space="preserve"><value>قد لا تكون هذه القائمة مكتملة: يستمر رصد المنتقلين حتى {0} يومًا بعد انتهاء الانتقال.</value></data>
+  <data name="Transfers.MayBeIncomplete.Other" xml:space="preserve"><value>قد لا تكون هذه القائمة مكتملة: يستمر رصد المنتقلين حتى {0} يوم بعد انتهاء الانتقال.</value></data>
+  <data name="Admin.Tab.KingdomFeeds" xml:space="preserve"><value>بيانات الممالك</value></data>
+  <data name="Admin.Feeds.Title" xml:space="preserve"><value>بيانات الممالك</value></data>
+  <data name="Admin.Feeds.Help" xml:space="preserve"><value>بيانات على مستوى الممالك تُقرأ من MightPulse: حالة كل مصدر وإعداداته وقراءة تجريبية.</value></data>
+  <data name="Admin.Feeds.Transfers.Title" xml:space="preserve"><value>انتقالات الممالك</value></data>
+  <data name="Admin.Feeds.On" xml:space="preserve"><value>مفعّل</value></data>
+  <data name="Admin.Feeds.Off" xml:space="preserve"><value>متوقف</value></data>
+  <data name="Admin.Feeds.Never" xml:space="preserve"><value>لم تتم أي قراءة</value></data>
+  <data name="Admin.Feeds.NoError" xml:space="preserve"><value>لا يوجد خطأ</value></data>
+  <data name="Admin.Feeds.Capped" xml:space="preserve"><value>{0} من أصل {1} كحد أقصى</value></data>
+  <data name="Admin.Feeds.Fact.State" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Admin.Feeds.Fact.LastRead" xml:space="preserve"><value>آخر قراءة</value></data>
+  <data name="Admin.Feeds.Fact.NextRead" xml:space="preserve"><value>القراءة التالية</value></data>
+  <data name="Admin.Feeds.Fact.LastError" xml:space="preserve"><value>آخر خطأ</value></data>
+  <data name="Admin.Feeds.Fact.JobToday" xml:space="preserve"><value>طلبات المهمة اليوم</value></data>
+  <data name="Admin.Feeds.Fact.PageToday" xml:space="preserve"><value>طلبات تحميل الصفحات اليوم</value></data>
+  <data name="Admin.Feeds.Transfers.Months" xml:space="preserve"><value>الأشهر المحفوظة</value></data>
+  <data name="Admin.Feeds.Transfers.Groups" xml:space="preserve"><value>المجموعات المحفوظة</value></data>
+  <data name="Admin.Feeds.Transfers.Moves" xml:space="preserve"><value>الانتقالات المحفوظة</value></data>
+  <data name="Admin.Feeds.Transfers.Month" xml:space="preserve"><value>الشهر</value></data>
+  <data name="Admin.Feeds.Test.Button" xml:space="preserve"><value>قراءة تجريبية</value></data>
+  <data name="Admin.Feeds.Test.Help" xml:space="preserve"><value>ترسل طلبات حقيقية إلى MightPulse، حتى والمصدر متوقف، ولا تحفظ شيئًا. تُحتسب هذه الطلبات من الحصة.</value></data>
+  <data name="Admin.Feeds.Test.Result" xml:space="preserve"><value>نتيجة القراءة التجريبية</value></data>
+  <data name="Admin.Feeds.Test.Understood" xml:space="preserve"><value>فُهمت الإجابة.</value></data>
+  <data name="Admin.Feeds.Test.Refused" xml:space="preserve"><value>لا توجد إجابة صالحة:</value></data>
+  <data name="Admin.Feeds.Test.Billed" xml:space="preserve"><value>المحتسب: نحو {0}</value></data>
+  <data name="Admin.Feeds.Test.BilledUnknown" xml:space="preserve"><value>المحتسب: غير معروف</value></data>
+  <data name="Admin.Feeds.Test.Rows" xml:space="preserve"><value>عدد الصفوف: {0}</value></data>
+  <data name="Admin.Feeds.Test.Unknown" xml:space="preserve"><value>حقول لا نعرفها</value></data>
+  <data name="Admin.Feeds.Test.NoUnknown" xml:space="preserve"><value>لا توجد حقول غير معروفة</value></data>
+  <data name="Admin.Feeds.Test.Missing" xml:space="preserve"><value>حقول لم تُرسل</value></data>
+  <data name="Admin.Feeds.Test.NoMissing" xml:space="preserve"><value>أُرسلت جميع الحقول المعروفة</value></data>
+  <data name="Admin.Feeds.NextNow" xml:space="preserve"><value>عند الفحص التالي</value></data>
+  <data name="Admin.Feeds.NextOff" xml:space="preserve"><value>لا قراءة ما دام المصدر متوقفًا</value></data>
+  <data name="Admin.Feeds.Transfers.MonthGroups.One" xml:space="preserve"><value>{0}: مجموعة واحدة</value></data>
+  <data name="Admin.Feeds.Transfers.MonthGroups.Two" xml:space="preserve"><value>{0}: مجموعتان</value></data>
+  <data name="Admin.Feeds.Transfers.MonthGroups.Few" xml:space="preserve"><value>{0}: {1} مجموعات</value></data>
+  <data name="Admin.Feeds.Transfers.MonthGroups.Many" xml:space="preserve"><value>{0}: {1} مجموعة</value></data>
+  <data name="Admin.Feeds.Transfers.MonthGroups.Other" xml:space="preserve"><value>{0}: {1} مجموعة</value></data>
+  <data name="Admin.Feeds.Transfers.MonthNoGroupsField" xml:space="preserve"><value>{0}: لم يُرسل حقل المجموعات</value></data>
+  <data name="Admin.Feeds.Transfers.MonthEmptyGroups" xml:space="preserve"><value>{0}: قائمة مجموعات فارغة</value></data>
+  <data name="Admin.Feeds.Test.Summary" xml:space="preserve"><value>انتهت القراءة التجريبية: الإجابات الصالحة {1} من {0}.</value></data>
 </root>

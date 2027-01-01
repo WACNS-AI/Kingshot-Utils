@@ -166,6 +166,7 @@ public static class SiteNavigation
         ("/alliances", ScoutTab, "scout.search"),
         ("/alliances/compare", ScoutTab, "scout.compare"),
         ("/kingdoms", ScoutTab, "scout.kingdoms"),
+        ("/transfers", ScoutTab, "scout.kingdoms"),
         ("/watchlist", ScoutTab, "scout.targets"),
         ("/kvk", KvkTab, "kvk.warroom"),
         ("/kvk/matchups", KvkTab, "kvk.pairings"),

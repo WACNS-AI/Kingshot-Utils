@@ -3664,6 +3664,12 @@
     display: none;
   }
 
+  /* For a bar with more tabs than a row holds: they wrap, so none is out of sight. */
+  .k-tabs--wrap .k-tabs-list {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+
   /* Scoped to .k-tabs: the phone tab bar scopes its own .k-tab to .k-tabbar (10-shell.css). */
   .k-tabs .k-tab {
     position: relative;
@@ -10232,6 +10238,29 @@
       position: sticky;
       inset-block-end: calc(var(--k-tabbar-h) + var(--k-space-4) + var(--k-safe-bottom));
     }
+  }
+}
+/* Transfers pages and the kingdom page's section: only the layout of the shared parts (tabs, stats, table, pager). */
+@layer k-pages {
+  .k-transfer-stats {
+    margin-block: var(--k-space-4);
+  }
+
+  /* On a phone the net power, which answers the page's question, has a row of its own. */
+  @media (max-width: 639.98px) {
+    .k-transfer-stats > .k-transfer-stats__net {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .k-transfer-text {
+    margin-block: var(--k-space-4);
+  }
+
+  .k-transfer-note {
+    margin-block: var(--k-space-2);
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
   }
 }
 /* "Viewing as" bar: the owner's view-as session, inside the sticky top bar. Tokens only; logical properties keep it RTL-safe. */

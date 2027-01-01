@@ -82,6 +82,20 @@ public class RefreshEndpointTests
         Assert.Equal(1, e.Fake.TotalCalls); // only the form page's own first fetch, never a refresh
     }
 
+    [Theory]
+    [InlineData("transfers")]
+    [InlineData("transfergroup:2026-11:6")]
+    [InlineData("kingdomtransfers:1501:2026-11")]
+    [InlineData("alliancefull:1241:ABC")]
+    public async Task Refresh_rejects_a_resource_whose_answer_is_never_kept(string key)
+    {
+        using var e = new Env();
+        var s = await e.UserAsync();
+        var res = await Refresh(s, key);
+        Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
+        Assert.Equal(1, e.Fake.TotalCalls); // only the form page's own first fetch, never a refresh
+    }
+
     [Fact]
     public async Task Refresh_rejects_non_local_return_url()
     {

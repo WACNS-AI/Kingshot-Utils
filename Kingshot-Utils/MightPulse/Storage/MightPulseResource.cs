@@ -98,6 +98,14 @@ public abstract record MightPulseResource
                     && TryInt(parts[2], KingdomsPageResource.MaxSize, out var size)
                     ? new KingdomsPageResource(page, size)
                     : null;
+            case "transfers" when parts.Length == 1:
+                return new TransfersResource();
+            case "transfergroup" when parts.Length == 3:
+                return IsMonth(parts[1]) && TryInt(parts[2], TransferGroupResource.MaxGroup, out var group)
+                    ? new TransferGroupResource(parts[1], group)
+                    : null;
+            case "kingdomtransfers" when parts.Length == 3:
+                return TryKid(parts[1], out var tkid) && IsMonth(parts[2]) ? new KingdomTransfersResource(tkid, parts[2]) : null;
             default:
                 return null;
         }
@@ -107,6 +115,10 @@ public abstract record MightPulseResource
 
     private static bool TryInt(string s, int max, out int value) =>
         int.TryParse(s, NumberStyles.None, CultureInfo.InvariantCulture, out value) && value >= 1 && value <= max;
+
+    /// <summary>Exactly <c>yyyy-MM</c>. The API also takes names and <c>latest</c>, which are no key of one month.</summary>
+    private static bool IsMonth(string s) =>
+        DateOnly.TryParseExact(s, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
 
     private static bool IsDigits(string s, int min, int max) => s.Length >= min && s.Length <= max && s.All(char.IsAsciiDigit);
 }
@@ -183,4 +195,30 @@ public sealed record KingdomsPageResource(int Page, int Size) : MightPulseResour
     public const int MaxSize = 96;
 
     public override string Key => $"kingdoms:{Page.ToString(CultureInfo.InvariantCulture)}:{Size.ToString(CultureInfo.InvariantCulture)}";
+}
+
+/// <summary>The recorded transfers and their groups. Transient: the transfers feature stores what it needs in its own tables.</summary>
+public sealed record TransfersResource : MightPulseResource
+{
+    public override string Key => "transfers";
+
+    public override bool Transient => true;
+}
+
+/// <summary>Everyone who moved in one group of one transfer. Transient: up to 3 MB, stored as rows by the transfers feature.</summary>
+public sealed record TransferGroupResource(string Month, int Group) : MightPulseResource
+{
+    public const int MaxGroup = 9999;
+
+    public override string Key => $"transfergroup:{Month}:{Group.ToString(CultureInfo.InvariantCulture)}";
+
+    public override bool Transient => true;
+}
+
+/// <summary>Who moved into and out of one kingdom in one transfer. Transient, as the group read.</summary>
+public sealed record KingdomTransfersResource(int Kid, string Month) : MightPulseResource
+{
+    public override string Key => $"kingdomtransfers:{Kid.ToString(CultureInfo.InvariantCulture)}:{Month}";
+
+    public override bool Transient => true;
 }

@@ -115,6 +115,7 @@ public class SiteNavigationTests
     [InlineData("/alliances", "scout", "scout.search")]
     [InlineData("/alliances/compare", "scout", "scout.compare")]
     [InlineData("/kingdoms", "scout", "scout.kingdoms")]
+    [InlineData("/transfers/2026-11", "scout", "scout.kingdoms")]
     [InlineData("/kingdoms/240", "scout", "scout.kingdoms")]
     [InlineData("/kingdoms/240/boards/personal_power", "scout", "scout.kingdoms")]
     [InlineData("/watchlist", "scout", "scout.targets")]

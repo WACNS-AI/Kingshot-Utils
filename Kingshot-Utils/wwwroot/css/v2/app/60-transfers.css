@@ -1,0 +1,23 @@
+/* Transfers pages and the kingdom page's section: only the layout of the shared parts (tabs, stats, table, pager). */
+@layer k-pages {
+  .k-transfer-stats {
+    margin-block: var(--k-space-4);
+  }
+
+  /* On a phone the net power, which answers the page's question, has a row of its own. */
+  @media (max-width: 639.98px) {
+    .k-transfer-stats > .k-transfer-stats__net {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .k-transfer-text {
+    margin-block: var(--k-space-4);
+  }
+
+  .k-transfer-note {
+    margin-block: var(--k-space-2);
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+}

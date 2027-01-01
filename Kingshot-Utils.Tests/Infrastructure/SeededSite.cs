@@ -9,6 +9,7 @@ using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.GiftCodes.Runs;
 using Kingshot_Utils.Features.History;
 using Kingshot_Utils.Features.Images;
+using Kingshot_Utils.Features.Transfers;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.MightPulse.Keys;
@@ -40,6 +41,7 @@ public sealed class SeededSite : IAsyncDisposable
     public const string AllianceName = "NewAgeMonarchs";
     public const int KingdomId = 1241;
     public const string BoardSlug = "personal_power";
+    public const string TransfersMonth = "2026-11";
     public const string EventSlug = "swordland-showdown";
 
     /// <summary>The active gift code on the public list.</summary>
@@ -210,6 +212,7 @@ public sealed class SeededSite : IAsyncDisposable
         await SeedGiftCodeAndRunAsync();
         await SeedWatchlistAsync();
         await SeedDiagnosticsAsync();
+        await SeedTransfersAsync();
         var imageHash = await SeedImageAsync(SeededImageSource);
         await SeedFixtureImagesAsync();
         var claimId = await SeedClaimAsync();
@@ -233,6 +236,39 @@ public sealed class SeededSite : IAsyncDisposable
             new { a = attempt, b = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==") }
         );
         return (attempt, image);
+    }
+
+    /// <summary>
+    /// The transfers feed on, with two settled transfers and in the newer one two groups, so the pages have both pickers. The newer
+    /// one's first group holds the home kingdom and its one arrival: the pages show it from the store and never ask the source.
+    /// </summary>
+    private async Task SeedTransfersAsync()
+    {
+        var enabled = await Get<ISettings>().SetAsync(TransferSettings.Enabled.Key, "true", "test");
+        if (!enabled.Ok)
+            throw new InvalidOperationException("Switching the transfers feed on failed.");
+        var store = Get<TransferStore>();
+        var now = DateTime.UtcNow;
+        var group = new TransferGroupRow(6, 1200, 1300, null);
+        var second = new TransferGroupRow(7, 1301, 1400, null);
+        await store.SaveIndexAsync(
+            [
+                new TransferWindow(TransfersMonth, null, now.AddDays(-15), now.AddDays(-10), false, [group, second]),
+                new TransferWindow("2026-09", null, now.AddDays(-75), now.AddDays(-70), false, [group]),
+            ],
+            now,
+            default
+        );
+        await store.SaveGroupAsync(TransfersMonth, second, [], null, now, default);
+        await store.SaveGroupAsync("2026-09", group, [], null, now, default);
+        await store.SaveGroupAsync(
+            TransfersMonth,
+            group,
+            [new TransferMove(1, 100000001, "Seed Mover", AllianceTag, 1_000_000, 30, KingdomId + 1, KingdomId, now.AddDays(-11))],
+            null,
+            now,
+            default
+        );
     }
 
     private void KnowPlayer(string governorId, string name, long power) =>
@@ -506,6 +542,8 @@ public sealed class SeededSite : IAsyncDisposable
         Set("kingdoms/{kid:int}/boards", "slug", BoardSlug);
         Set("kingdoms/{kid:int}/boards/{slug}", "kid", I(KingdomId));
         Set("kingdoms/{kid:int}/boards/{slug}", "slug", BoardSlug);
+        Set("kingdoms/{kid:int}/transfers", "kid", I(KingdomId));
+        Set("transfers/{month}", "month", TransfersMonth);
         Set("kingdoms/go", "kid", I(KingdomId));
         Set("kvk/{kid:int}", "kid", I(KingdomId));
         Set("kvk/{kid:int}/opponent", "kid", I(KingdomId));

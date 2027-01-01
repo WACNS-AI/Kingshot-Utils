@@ -11,7 +11,7 @@ public sealed record KTabVm(string Label, string Href, bool Active, int? Count =
 /// A row of in-page tabs (<c>K/_Tabs</c>). Each tab is a link, so the URL says which one is open and no script is needed;
 /// the active one carries <c>aria-current="page"</c>. <see cref="Label"/> names the group for screen readers.
 /// </summary>
-public sealed record KTabsVm(string Label, IReadOnlyList<KTabVm> Items);
+public sealed record KTabsVm(string Label, IReadOnlyList<KTabVm> Items, bool Wrap = false);
 
 /// <summary>
 /// A bottom sheet on phones and a centred panel on wide screens (<c>K/_Sheet</c>), drawn by a native <c>dialog</c>.

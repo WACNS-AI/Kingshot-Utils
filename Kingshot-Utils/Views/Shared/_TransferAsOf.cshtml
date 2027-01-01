@@ -1,0 +1,14 @@
+@using System.Globalization
+@using System.Net
+@using Kingshot_Utils.Features
+@model (DateTime ReadUtc, bool Incomplete, int SettleDays)
+@{
+    var (read, incomplete, days) = Model;
+    using var time = new System.IO.StringWriter();
+    Html.LocalTime(UtcTime.Iso(read), "both").WriteTo(time, System.Text.Encodings.Web.HtmlEncoder.Default);
+}
+<p class="k-transfer-note" data-transfer-asof>@Html.Raw(string.Format(CultureInfo.CurrentCulture, WebUtility.HtmlEncode(L["Transfers.AsOf"].Value), time.ToString()))</p>
+@if (incomplete)
+{
+    <p class="k-transfer-note" data-transfer-incomplete>@(days == 0 ? L["Transfers.MayStillGrow"] : L[Plural.Key("Transfers.MayBeIncomplete", days), days])</p>
+}

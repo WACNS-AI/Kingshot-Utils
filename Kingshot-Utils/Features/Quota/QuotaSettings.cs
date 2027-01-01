@@ -21,6 +21,9 @@ public static class QuotaKinds
         ("kvkranks", CostMode.PerCall), // S5-e adds the resource
         ("eventscores", CostMode.PerCall), // Q2
         ("outposts", CostMode.PerCall), // Q2
+        ("transfers", CostMode.PerCall),
+        ("transfergroup", CostMode.PerCall),
+        ("kingdomtransfers", CostMode.PerCall),
     ];
 
     public static bool IsKnown(string kind) => All.Any(k => k.Kind == kind);
@@ -46,6 +49,9 @@ public static class QuotaKinds
             "kvkranks" => "GET /kingdoms/{kid}/kvk/ranks",
             "eventscores" => "GET /players/{id}/event-scores",
             "outposts" => "GET /kingdoms/{kid}/outposts",
+            "transfers" => "GET /transfers",
+            "transfergroup" => "GET /transfers/{month}/groups/{n}",
+            "kingdomtransfers" => "GET /kingdoms/{kid}/transfers/{month}",
             _ => "GET /" + kind,
         };
 }

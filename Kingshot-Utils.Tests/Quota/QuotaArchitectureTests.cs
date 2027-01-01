@@ -13,8 +13,8 @@ namespace Kingshot_Utils.Tests.Quota;
 /// </summary>
 public class QuotaArchitectureTests
 {
-    // Interactive sources: a person's own press (visitor, refresh button, admin, a rename check, a "Load it now" press) is not background work.
-    private static readonly string[] Exempt = [ApiCallSource.Visitor, ApiCallSource.RefreshButton, ApiCallSource.Admin, ApiCallSource.Verify, ApiCallSource.ScheduleFetch];
+    // Interactive sources: a person's own press (visitor, refresh button, admin, a rename check, a "Load it now" press, a transfers page load) is not background work.
+    private static readonly string[] Exempt = [ApiCallSource.Visitor, ApiCallSource.RefreshButton, ApiCallSource.Admin, ApiCallSource.Verify, ApiCallSource.ScheduleFetch, ApiCallSource.TransfersPage];
 
     private static IReadOnlyList<IQuotaConsumer> Consumers() =>
         QuotaServiceCollectionExtensions.ConsumerTypes().Select(t => (IQuotaConsumer)Activator.CreateInstance(t)!).ToList();

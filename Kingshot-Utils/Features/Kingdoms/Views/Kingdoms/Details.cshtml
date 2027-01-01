@@ -176,6 +176,8 @@
     </section>
 }
 
+@await Component.InvokeAsync("KingdomTransfers", new { kid = Model.Kid })
+
 @if (k.Composition.Count > 0)
 {
     var compositionCaption = L["Kingdoms.CompositionCaption", Html.CompactPlain(k.CompositionTotal), Count(k.Power)].Value;

@@ -1,0 +1,42 @@
+@using System.Globalization
+@using Kingshot_Utils.Features
+@using Kingshot_Utils.Features.Transfers
+@using Kingshot_Utils.MightPulse
+@model (KingdomTransfersVm Transfers, bool Compact)
+@* What a kingdom's transfer says before its numbers and lists: the pending notice, the one state text, how old the copy is and
+   whether it may still grow. The transfers page and the kingdom page's section (compact) both render it. *@
+@{
+    var (t, compact) = Model;
+    var (state, key) = t.Text switch
+    {
+        TransferText.NobodyMoved => ("nobody", "Transfers.NobodyMoved"),
+        TransferText.NotRecorded => ("not-recorded", "Transfers.NotRecorded"),
+        TransferText.Failed => ("failed", "Transfers.Failed"),
+        TransferText.NotLoaded => ("not-loaded", "Transfers.NotLoaded"),
+        _ => ((string?)null, ""),
+    };
+}
+@if (t.Pending)
+{
+    <partial name="K/_ApiProblem" model="MightPulseStatus.Pending" view-data="@FetchingViewData.For(ViewData, t.Load!.FetchingKey)" />
+}
+@if (t.Text == TransferText.Failed)
+{
+    <div class="k-transfer-text" data-transfer-text="@state">
+        <partial name="K/_Notice" model='new KNoticeVm("warn", L[key].Value, null)' />
+    </div>
+}
+else if (state is not null && compact)
+{
+    <p class="k-transfer-text" data-transfer-text="@state">@L[key]</p>
+}
+else if (state is not null)
+{
+    <div data-transfer-text="@state">
+        <partial name="K/_Empty" model='new KEmptyVm(L[key].Value, null, "/transfers/" + t.Window.Month, L["Transfers.Ranking"].Value)' />
+    </div>
+}
+@if (t.ReadUtc is { } read)
+{
+    <partial name="_TransferAsOf" model="(read, t.ShowsLists && !t.Final, t.SettleDays)" />
+}

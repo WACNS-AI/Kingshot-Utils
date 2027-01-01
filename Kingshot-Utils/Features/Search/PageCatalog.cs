@@ -6,6 +6,8 @@ using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.History;
 using Kingshot_Utils.Features.Notifications;
+using Kingshot_Utils.Features.Transfers;
+using Kingshot_Utils.Settings;
 using Microsoft.Extensions.Localization;
 
 namespace Kingshot_Utils.Features.Search;
@@ -27,6 +29,7 @@ public enum PageAudience
 /// <paramref name="Gate"/> is the feature key whose gate must not be Hidden (null: no gate).
 /// <paramref name="OrGate"/> is a second feature: a row that stands for two (Search: player or alliance lookup) shows while either gate is open.
 /// <paramref name="MetaKey"/> is an optional resource key for the line under the label (admin rows say "Admin").
+/// <paramref name="Switch"/> is a setting that must be on as well (a feed's switch).
 /// <paramref name="ItemKey"/> is the menu item key of a row that comes from the menu: search hides it exactly when the menu does
 /// (<see cref="ShellModelFactory.HiddenSectionsAsync"/>), so the two never disagree.
 /// </summary>
@@ -38,7 +41,8 @@ public sealed record PageRow(
     PageAudience Audience = PageAudience.Everyone,
     string? MetaKey = null,
     string? OrGate = null,
-    string? ItemKey = null
+    string? ItemKey = null,
+    SettingKey<bool>? Switch = null
 );
 
 /// <summary>
@@ -94,6 +98,7 @@ public static class PageCatalog
         new("compare-alliances", "/alliances/compare", "Page.CompareAlliances", "alliance.compare"),
         new("boards", "/kingdoms/{kid}/boards/personal_power", "Page.Boards"),
         new("plans", "/plans", "Nav.Plans"),
+        new("transfers", "/transfers", "Transfers.Title", TransferService.Feature, Switch: TransferSettings.Enabled),
         new("signin", "/signin", "Auth.Nav.SignIn", null, PageAudience.SignedOut),
         new("verify", "/account/verify", "Verify.Title", null, PageAudience.SignedIn),
     ];

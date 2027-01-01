@@ -80,6 +80,15 @@ public sealed class FakeMightPulseClient : IMightPulseClient
     public Stub<KvkScoresDto> KvkScores { get; } = new();
     public Stub<KvkMatchupsDto> KvkMatchups { get; } = new();
     public Stub<UsageDto> Usage { get; } = new();
+    public Stub<TransferIndexDto> TransferIndex { get; } = new();
+    public Stub<TransferGroupDto> TransferGroup { get; } = new();
+    public Stub<KingdomTransfersDto> KingdomTransfers { get; } = new();
+
+    /// <summary>Arguments of every GetTransferGroupAsync call, in order.</summary>
+    public List<(string Month, int Group)> TransferGroupRequests { get; } = new();
+
+    /// <summary>Arguments of every GetKingdomTransfersAsync call, in order.</summary>
+    public List<(int Kid, string Month)> KingdomTransfersRequests { get; } = new();
 
     /// <summary>Per-id override for GetPlayerAsync (checked before <see cref="Player"/>): <c>Players["123"] = result</c>.</summary>
     public Dictionary<string, MightPulseResult<PlayerDto>> Players { get; } = new();
@@ -115,7 +124,10 @@ public sealed class FakeMightPulseClient : IMightPulseClient
         + Kvk.Calls
         + KvkScores.Calls
         + KvkMatchups.Calls
-        + Usage.Calls;
+        + Usage.Calls
+        + TransferIndex.Calls
+        + TransferGroup.Calls
+        + KingdomTransfers.Calls;
 
     /// <summary>When set, GetPlayerAsync waits for it after counting the call, so a test can hold several calls in flight.</summary>
     public Task? PlayerGate { get; set; }
@@ -223,6 +235,33 @@ public sealed class FakeMightPulseClient : IMightPulseClient
         CallPriority priority = CallPriority.Interactive,
         CancellationToken ct = default
     ) => Task.FromResult(KvkMatchups.Next(priority));
+
+    public Task<MightPulseResult<TransferIndexDto>> GetTransfersAsync(
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    ) => TransferIndex.NextAsync(priority, ct);
+
+    public Task<MightPulseResult<TransferGroupDto>> GetTransferGroupAsync(
+        string month,
+        int group,
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    )
+    {
+        TransferGroupRequests.Add((month, group));
+        return TransferGroup.NextAsync(priority, ct);
+    }
+
+    public Task<MightPulseResult<KingdomTransfersDto>> GetKingdomTransfersAsync(
+        int kid,
+        string month,
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    )
+    {
+        KingdomTransfersRequests.Add((kid, month));
+        return KingdomTransfers.NextAsync(priority, ct);
+    }
 
     /// <summary>When set, GetUsageAsync waits for it after counting the call. A gate that never opens models an outside service that never answers.</summary>
     public Task? UsageGate { get; set; }

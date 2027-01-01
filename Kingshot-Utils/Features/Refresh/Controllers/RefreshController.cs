@@ -1,6 +1,8 @@
 using Kingshot_Utils.Features.Privacy;
 using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features.Accounts;
+using Kingshot_Utils.Features.Transfers;
+using Kingshot_Utils.Settings;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Storage;
 using Kingshot_Utils.Features.SitePages;
@@ -25,7 +27,8 @@ public sealed class RefreshController(
     CurrentVisitor visitor,
     GovernorLinkStore links,
     HomeKingdomResolver homes,
-    StoredResourceStore stored
+    StoredResourceStore stored,
+    ISettings settings
 ) : Controller
 {
     public const string QueryKey = "refreshed";
@@ -39,6 +42,9 @@ public sealed class RefreshController(
     public async Task<IActionResult> Refresh([FromForm] string? resourceKey, [FromForm] string? returnUrl, CancellationToken ct)
     {
         if (!MightPulseResource.TryParse(resourceKey, out var resource) || resource is null)
+            return BadRequest();
+        // A Transient answer is kept nowhere, so refreshing it would only spend a request: no page offers it.
+        if (resource.Transient)
             return BadRequest();
 
         var back = string.IsNullOrEmpty(returnUrl) ? "/" : returnUrl;
@@ -113,6 +119,10 @@ public sealed class RefreshController(
             KvkScoresResource k => await BrowseAsync(k.Kid),
             KvkMatchupsResource => await access.CanAsync("kvk.matchups", ct),
             KingdomsPageResource => true, // the kingdom list pages have no gate of their own
+            // The transfers pages: the feed's switch, their feature and the browse rule. The job's own transfer keys are no page's.
+            KingdomTransfersResource k => settings.Current(TransferSettings.Enabled)
+                && await access.CanAsync(TransferService.Feature, ct)
+                && await BrowseAsync(k.Kid),
             _ => false, // a key no page fetches through the lane (a uid player, the crawler's roster copy, anything new)
         };
     }
