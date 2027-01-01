@@ -106,7 +106,7 @@ Setting keys, defaults and meanings: spec section 4's table. Ranges: `index_hour
 transfer_windows (month CHAR(7) PK, name VARCHAR(60) NULL, starts_utc DATETIME(6) NULL, ends_utc DATETIME(6) NULL, live TINYINT(1) NOT NULL, seen_utc DATETIME(6) NOT NULL)
 transfer_groups  (month CHAR(7), group_no INT, first_kid INT NOT NULL, last_kid INT NOT NULL, read_utc DATETIME(6) NULL, source_updated_utc DATETIME(6) NULL, moves INT NOT NULL DEFAULT 0, PRIMARY KEY (month, group_no))
 transfer_moves   (month CHAR(7), uid BIGINT, governor_id BIGINT NOT NULL, nick_name VARCHAR(100) NULL, alliance_tag VARCHAR(20) NULL, power BIGINT NULL, town_center SMALLINT NULL, from_kid INT NOT NULL, to_kid INT NOT NULL, seen_utc DATETIME(6) NULL,
-                  PRIMARY KEY (month, uid), INDEX (month, to_kid), INDEX (month, from_kid), INDEX (governor_id), INDEX (uid))
+                  PRIMARY KEY (month, uid), INDEX (month, to_kid, power, governor_id), INDEX (month, from_kid, power, governor_id), INDEX (governor_id), INDEX (uid))
 transfer_loads   (month CHAR(7), kid INT, read_utc DATETIME(6) NOT NULL, outcome VARCHAR(12) NOT NULL, source_updated_utc DATETIME(6) NULL, PRIMARY KEY (month, kid))
 ```
 
