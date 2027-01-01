@@ -112,3 +112,8 @@ owner:/admin/site-log
 owner:/admin/site-log/{sitelogid}
 /admin/login
 user:/admin/claim
+
+# transfers (the seeded month is 2026-11, SeededSite.TransfersMonth)
+/transfers/2026-11
+/kingdoms/{kid}/transfers
+owner:/admin/kingdom-feeds
