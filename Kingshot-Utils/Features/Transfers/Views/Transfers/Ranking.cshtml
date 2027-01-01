@@ -14,7 +14,7 @@
 @if (Model is null)
 {
     <partial name="K/_PageHeader" model='new KPageHeaderVm(title)' />
-    <partial name="K/_Empty" model='new KEmptyVm(L["Transfers.NoneYet"].Value, null, null, null)' />
+    <partial name="K/_Empty" model='new KEmptyVm(L["Transfers.NoneYet"].Value, null, "/kingdoms", L["Transfers.BrowseKingdoms"].Value)' />
     return;
 }
 

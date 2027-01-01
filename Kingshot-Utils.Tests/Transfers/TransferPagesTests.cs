@@ -181,6 +181,19 @@ public sealed class TransferPagesTests : IDisposable
         Assert.DoesNotContain("href=\"/players/1011\"", closed);
     }
 
+    [Theory]
+    [InlineData("en", "in", "out", "See who left")]
+    [InlineData("ar", "out", "in", "عرض القادمين")]
+    public async Task An_empty_list_points_at_the_other_one(string culture, string show, string other, string label)
+    {
+        await SeedAsync(Live(Six));
+        await SaveGroupAsync(Six, Month, show == "in" ? Player(11, Kid, 1600, 5) : Player(11, 1505, Kid, 5));
+
+        var html = await Html($"{TransfersPage}?show={show}", culture);
+
+        Assert.Contains($"<a class=\"k-empty__action\" href=\"{TransfersPage}?month={Month}&show={other}\">{label}</a>", html);
+    }
+
     [Fact]
     public async Task The_ranking_puts_the_highest_net_power_first()
     {
@@ -532,7 +545,9 @@ public sealed class TransferPagesTests : IDisposable
     {
         await SeedAsync(Window(Future, Now.AddDays(30), Now.AddDays(35)));
 
-        Assert.Contains(text, await Html("/transfers", culture));
+        var ranking = await Html("/transfers", culture);
+        Assert.Contains(text, ranking);
+        Assert.Contains("class=\"k-empty__action\" href=\"/kingdoms\"", ranking);
         Assert.Equal("", Section(await Html(KingdomPage, culture)));
         Assert.Equal(HttpStatusCode.NotFound, (await Get(TransfersPage)).Status);
     }

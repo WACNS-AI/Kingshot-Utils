@@ -7297,6 +7297,9 @@ After it works you can change your name back.</value></data>
   <data name="Transfers.NotLoaded" xml:space="preserve"><value>This transfer is not loaded yet.</value></data>
   <data name="Transfers.NoRanking" xml:space="preserve"><value>There is no ranking for this transfer. Open a kingdom to see its moves.</value></data>
   <data name="Transfers.NoneYet" xml:space="preserve"><value>No transfer has started yet.</value></data>
+  <data name="Transfers.BrowseKingdoms" xml:space="preserve"><value>Browse kingdoms</value></data>
+  <data name="Transfers.SeeCameIn" xml:space="preserve"><value>See who came in</value></data>
+  <data name="Transfers.SeeLeft" xml:space="preserve"><value>See who left</value></data>
   <data name="Transfers.AsOf" xml:space="preserve"><value>As of {0}</value></data>
   <data name="Transfers.SomeGroups.One" xml:space="preserve"><value>Only {0} of {1} groups are loaded. Kingdoms in the other groups are not listed.</value></data>
   <data name="Transfers.SomeGroups.Two" xml:space="preserve"><value>Only {0} of {1} groups are loaded. Kingdoms in the other groups are not listed.</value></data>

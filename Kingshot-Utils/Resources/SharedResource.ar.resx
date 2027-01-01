@@ -7297,6 +7297,9 @@
   <data name="Transfers.NotLoaded" xml:space="preserve"><value>لم تُحمَّل بيانات هذا الانتقال بعد.</value></data>
   <data name="Transfers.NoRanking" xml:space="preserve"><value>لا يوجد ترتيب لهذا الانتقال. افتح أي مملكة لترى المنتقلين منها وإليها.</value></data>
   <data name="Transfers.NoneYet" xml:space="preserve"><value>لم يبدأ أي انتقال بعد.</value></data>
+  <data name="Transfers.BrowseKingdoms" xml:space="preserve"><value>تصفّح الممالك</value></data>
+  <data name="Transfers.SeeCameIn" xml:space="preserve"><value>عرض القادمين</value></data>
+  <data name="Transfers.SeeLeft" xml:space="preserve"><value>عرض المغادرين</value></data>
   <data name="Transfers.AsOf" xml:space="preserve"><value>حتى {0}</value></data>
   <data name="Transfers.SomeGroups.One" xml:space="preserve"><value>حُمِّلت {0} فقط من مجموعة واحدة. ممالك المجموعات الأخرى غير مدرجة.</value></data>
   <data name="Transfers.SomeGroups.Two" xml:space="preserve"><value>لم يُحمَّل من المجموعتين سوى {0}. ممالك المجموعة الأخرى غير مدرجة.</value></data>

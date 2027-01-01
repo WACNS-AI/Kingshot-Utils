@@ -47,7 +47,8 @@
     <partial name="K/_Tabs" model='new KTabsVm(L["Transfers.Lists"].Value, lists)' />
     @if (Model.Rows.IsEmpty)
     {
-        <partial name="K/_Empty" model='new KEmptyVm(L[Model.Departed ? "Transfers.NoneLeft" : "Transfers.NoneCameIn"].Value, null, null, null)' />
+        @* The lists show only when one of the two has rows, so the other one is the next step. *@
+        <partial name="K/_Empty" model='new KEmptyVm(L[Model.Departed ? "Transfers.NoneLeft" : "Transfers.NoneCameIn"].Value, null, $"/kingdoms/{kid}/transfers?month={month}&show={(Model.Departed ? "in" : "out")}", L[Model.Departed ? "Transfers.SeeCameIn" : "Transfers.SeeLeft"].Value)' />
     }
     else
     {
