@@ -68,7 +68,7 @@ public sealed class TransferFeedReader(
     }
 
     /// <summary>An entry without a month, or a group without a number or a range, cannot be asked for: it is skipped.</summary>
-    private static IReadOnlyList<TransferWindow> Windows(TransferIndexDto index) =>
+    internal static IReadOnlyList<TransferWindow> Windows(TransferIndexDto index) =>
         [
             .. (index.Transfers ?? [])
                 .Where(t => DateOnly.TryParseExact(t?.Month, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))

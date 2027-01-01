@@ -63,6 +63,7 @@ public static class AdminNavigation
             new("keys", "/admin/keys", "Admin.Tab.Keys"),
             new("usage", "/admin/usage", "Admin.Tab.Usage", true),
             new("quota", "/admin/quota", "Admin.Tab.Quota", true),
+            new("kingdomfeeds", "/admin/kingdom-feeds", "Admin.Tab.KingdomFeeds", true),
             new("crawler", "/admin/crawler", "Admin.Tab.Crawler", true),
             new("data", "/admin/data", "Admin.Tab.Data", true),
             new("datareset", "/admin/data/reset", "Admin.Tab.DataReset"),

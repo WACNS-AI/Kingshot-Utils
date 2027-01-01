@@ -218,6 +218,7 @@ public static class RouteCatalog
         new("admin/trace/{traceId}", PageKind.Html, PageAccess.Owner),
         new("admin/traffic", PageKind.Html, PageAccess.Owner),
         new("admin/usage", PageKind.Html, PageAccess.Owner),
+        new("admin/kingdom-feeds", PageKind.Html, PageAccess.Owner),
         new("admin/quota", PageKind.Html, PageAccess.Owner),
         new("admin/game-data", PageKind.Html, PageAccess.Owner),
         new("admin/game-data/{slug}", PageKind.Html, PageAccess.Owner),

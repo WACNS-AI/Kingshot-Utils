@@ -213,6 +213,10 @@ Kingshot_Utils.Features.Feedback.VerdictFeedbackStore
     Singleton Kingshot_Utils.Features.Feedback.VerdictFeedbackStore
 Kingshot_Utils.Features.Feeds.FeedPageLoader
     Singleton Kingshot_Utils.Features.Feeds.FeedPageLoader
+Kingshot_Utils.Features.Feeds.FeedProbe
+    Singleton Kingshot_Utils.Features.Feeds.FeedProbe
+Kingshot_Utils.Features.Feeds.IFeedPanel
+    Singleton Kingshot_Utils.Features.Transfers.TransferFeedPanel
 Kingshot_Utils.Features.GiftCodes.CodesBadge
     Singleton Kingshot_Utils.Features.GiftCodes.CodesBadge
 Kingshot_Utils.Features.GiftCodes.GiftCodeCheckService

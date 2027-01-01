@@ -7303,4 +7303,38 @@ After it works you can change your name back.</value></data>
   <data name="Transfers.MayBeIncomplete.Few" xml:space="preserve"><value>This list may be incomplete: moves are noticed up to {0} days after the transfer.</value></data>
   <data name="Transfers.MayBeIncomplete.Many" xml:space="preserve"><value>This list may be incomplete: moves are noticed up to {0} days after the transfer.</value></data>
   <data name="Transfers.MayBeIncomplete.Other" xml:space="preserve"><value>This list may be incomplete: moves are noticed up to {0} days after the transfer.</value></data>
+  <data name="Admin.Tab.KingdomFeeds" xml:space="preserve"><value>Kingdom feeds</value></data>
+  <data name="Admin.Feeds.Title" xml:space="preserve"><value>Kingdom feeds</value></data>
+  <data name="Admin.Feeds.Help" xml:space="preserve"><value>Data about whole kingdoms, read from MightPulse: each feed’s state, settings and a test read.</value></data>
+  <data name="Admin.Feeds.Transfers.Title" xml:space="preserve"><value>Kingdom transfers</value></data>
+  <data name="Admin.Feeds.On" xml:space="preserve"><value>On</value></data>
+  <data name="Admin.Feeds.Off" xml:space="preserve"><value>Off</value></data>
+  <data name="Admin.Feeds.Never" xml:space="preserve"><value>Never</value></data>
+  <data name="Admin.Feeds.NoCheck" xml:space="preserve"><value>Not scheduled</value></data>
+  <data name="Admin.Feeds.NoError" xml:space="preserve"><value>No error</value></data>
+  <data name="Admin.Feeds.Capped" xml:space="preserve"><value>{0} of at most {1}</value></data>
+  <data name="Admin.Feeds.Fact.State" xml:space="preserve"><value>State</value></data>
+  <data name="Admin.Feeds.Fact.LastRead" xml:space="preserve"><value>Last read</value></data>
+  <data name="Admin.Feeds.Fact.NextCheck" xml:space="preserve"><value>Job’s next check</value></data>
+  <data name="Admin.Feeds.Fact.LastError" xml:space="preserve"><value>Last error</value></data>
+  <data name="Admin.Feeds.Fact.JobToday" xml:space="preserve"><value>Job requests today</value></data>
+  <data name="Admin.Feeds.Fact.PageToday" xml:space="preserve"><value>Page load requests today</value></data>
+  <data name="Admin.Feeds.Transfers.Months" xml:space="preserve"><value>Months stored</value></data>
+  <data name="Admin.Feeds.Transfers.Groups" xml:space="preserve"><value>Groups stored</value></data>
+  <data name="Admin.Feeds.Transfers.Moves" xml:space="preserve"><value>Moves stored</value></data>
+  <data name="Admin.Feeds.Transfers.Month" xml:space="preserve"><value>Month</value></data>
+  <data name="Admin.Feeds.Transfers.MonthGroups" xml:space="preserve"><value>{0}: groups: {1}</value></data>
+  <data name="Admin.Feeds.Transfers.MonthNoGroups" xml:space="preserve"><value>{0}: no groups</value></data>
+  <data name="Admin.Feeds.Test.Button" xml:space="preserve"><value>Test read</value></data>
+  <data name="Admin.Feeds.Test.Help" xml:space="preserve"><value>Makes real calls to MightPulse, also while the feed is off, and saves nothing. The calls are billed.</value></data>
+  <data name="Admin.Feeds.Test.Result" xml:space="preserve"><value>Test read result</value></data>
+  <data name="Admin.Feeds.Test.Understood" xml:space="preserve"><value>The answer was understood.</value></data>
+  <data name="Admin.Feeds.Test.Refused" xml:space="preserve"><value>No usable answer: {0}</value></data>
+  <data name="Admin.Feeds.Test.Billed" xml:space="preserve"><value>Billed: about {0}</value></data>
+  <data name="Admin.Feeds.Test.BilledUnknown" xml:space="preserve"><value>Billed: not known</value></data>
+  <data name="Admin.Feeds.Test.Rows" xml:space="preserve"><value>Rows: {0}</value></data>
+  <data name="Admin.Feeds.Test.Unknown" xml:space="preserve"><value>Fields we do not know</value></data>
+  <data name="Admin.Feeds.Test.NoUnknown" xml:space="preserve"><value>No unknown fields</value></data>
+  <data name="Admin.Feeds.Test.Missing" xml:space="preserve"><value>Fields not sent</value></data>
+  <data name="Admin.Feeds.Test.NoMissing" xml:space="preserve"><value>Every known field was sent</value></data>
 </root>

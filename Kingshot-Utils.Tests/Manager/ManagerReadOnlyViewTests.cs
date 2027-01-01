@@ -30,6 +30,7 @@ public partial class ManagerReadOnlyViewTests
         "/admin/gift-redeem/limits",
         "/admin/usage",
         "/admin/quota",
+        "/admin/kingdom-feeds",
         "/admin/game-data",
         "/admin/game-data/building-costs",
         "/admin/crawler",

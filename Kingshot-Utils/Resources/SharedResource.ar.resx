@@ -7303,4 +7303,38 @@
   <data name="Transfers.MayBeIncomplete.Few" xml:space="preserve"><value>قد لا تكون هذه القائمة مكتملة: يستمر رصد المنتقلين حتى {0} أيام بعد انتهاء الانتقال.</value></data>
   <data name="Transfers.MayBeIncomplete.Many" xml:space="preserve"><value>قد لا تكون هذه القائمة مكتملة: يستمر رصد المنتقلين حتى {0} يومًا بعد انتهاء الانتقال.</value></data>
   <data name="Transfers.MayBeIncomplete.Other" xml:space="preserve"><value>قد لا تكون هذه القائمة مكتملة: يستمر رصد المنتقلين حتى {0} يوم بعد انتهاء الانتقال.</value></data>
+  <data name="Admin.Tab.KingdomFeeds" xml:space="preserve"><value>بيانات الممالك</value></data>
+  <data name="Admin.Feeds.Title" xml:space="preserve"><value>بيانات الممالك</value></data>
+  <data name="Admin.Feeds.Help" xml:space="preserve"><value>بيانات على مستوى الممالك تُقرأ من MightPulse: حالة كل مصدر وإعداداته وقراءة تجريبية.</value></data>
+  <data name="Admin.Feeds.Transfers.Title" xml:space="preserve"><value>انتقالات الممالك</value></data>
+  <data name="Admin.Feeds.On" xml:space="preserve"><value>مفعّل</value></data>
+  <data name="Admin.Feeds.Off" xml:space="preserve"><value>متوقف</value></data>
+  <data name="Admin.Feeds.Never" xml:space="preserve"><value>لم تتم أي قراءة</value></data>
+  <data name="Admin.Feeds.NoCheck" xml:space="preserve"><value>غير مجدول</value></data>
+  <data name="Admin.Feeds.NoError" xml:space="preserve"><value>لا يوجد خطأ</value></data>
+  <data name="Admin.Feeds.Capped" xml:space="preserve"><value>{0} من أصل {1} كحد أقصى</value></data>
+  <data name="Admin.Feeds.Fact.State" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Admin.Feeds.Fact.LastRead" xml:space="preserve"><value>آخر قراءة</value></data>
+  <data name="Admin.Feeds.Fact.NextCheck" xml:space="preserve"><value>الفحص التالي للمهمة</value></data>
+  <data name="Admin.Feeds.Fact.LastError" xml:space="preserve"><value>آخر خطأ</value></data>
+  <data name="Admin.Feeds.Fact.JobToday" xml:space="preserve"><value>طلبات المهمة اليوم</value></data>
+  <data name="Admin.Feeds.Fact.PageToday" xml:space="preserve"><value>طلبات تحميل الصفحات اليوم</value></data>
+  <data name="Admin.Feeds.Transfers.Months" xml:space="preserve"><value>الأشهر المحفوظة</value></data>
+  <data name="Admin.Feeds.Transfers.Groups" xml:space="preserve"><value>المجموعات المحفوظة</value></data>
+  <data name="Admin.Feeds.Transfers.Moves" xml:space="preserve"><value>الانتقالات المحفوظة</value></data>
+  <data name="Admin.Feeds.Transfers.Month" xml:space="preserve"><value>الشهر</value></data>
+  <data name="Admin.Feeds.Transfers.MonthGroups" xml:space="preserve"><value>{0}: عدد المجموعات: {1}</value></data>
+  <data name="Admin.Feeds.Transfers.MonthNoGroups" xml:space="preserve"><value>{0}: بلا مجموعات</value></data>
+  <data name="Admin.Feeds.Test.Button" xml:space="preserve"><value>قراءة تجريبية</value></data>
+  <data name="Admin.Feeds.Test.Help" xml:space="preserve"><value>ترسل طلبات حقيقية إلى MightPulse، حتى والمصدر متوقف، ولا تحفظ شيئًا. تُحتسب هذه الطلبات من الحصة.</value></data>
+  <data name="Admin.Feeds.Test.Result" xml:space="preserve"><value>نتيجة القراءة التجريبية</value></data>
+  <data name="Admin.Feeds.Test.Understood" xml:space="preserve"><value>فُهمت الإجابة.</value></data>
+  <data name="Admin.Feeds.Test.Refused" xml:space="preserve"><value>لا توجد إجابة صالحة: {0}</value></data>
+  <data name="Admin.Feeds.Test.Billed" xml:space="preserve"><value>المحتسب: نحو {0}</value></data>
+  <data name="Admin.Feeds.Test.BilledUnknown" xml:space="preserve"><value>المحتسب: غير معروف</value></data>
+  <data name="Admin.Feeds.Test.Rows" xml:space="preserve"><value>عدد الصفوف: {0}</value></data>
+  <data name="Admin.Feeds.Test.Unknown" xml:space="preserve"><value>حقول لا نعرفها</value></data>
+  <data name="Admin.Feeds.Test.NoUnknown" xml:space="preserve"><value>لا توجد حقول غير معروفة</value></data>
+  <data name="Admin.Feeds.Test.Missing" xml:space="preserve"><value>حقول لم تُرسل</value></data>
+  <data name="Admin.Feeds.Test.NoMissing" xml:space="preserve"><value>أُرسلت جميع الحقول المعروفة</value></data>
 </root>

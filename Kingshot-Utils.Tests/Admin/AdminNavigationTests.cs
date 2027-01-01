@@ -21,7 +21,7 @@ public class AdminNavigationTests
     {
         var ids = AdminNavigation.Categories.SelectMany(c => c.Sections).Select(s => s.Id).ToList();
         Assert.Equal(ids.Count, ids.Distinct().Count());
-        Assert.Equal(47, ids.Count); // the feedback votes and notes, the feature-use counts, the switch-on ledger, S8-a's 31, the quota planner, all settings, eligibility, the schedule mapping, targets and feeds, the five notification pages (Web push: S6-4), the changelog, the game-data tables and languages
+        Assert.Equal(48, ids.Count); // the kingdom feeds, the feedback votes and notes, the feature-use counts, the switch-on ledger, S8-a's 31, the quota planner, all settings, eligibility, the schedule mapping, targets and feeds, the five notification pages (Web push: S6-4), the changelog, the game-data tables and languages
     }
 
     [Theory]
@@ -41,6 +41,7 @@ public class AdminNavigationTests
     [InlineData("plans", "members")]
     [InlineData("removals", "members")]
     [InlineData("crawler", "datasources")]
+    [InlineData("kingdomfeeds", "datasources")]
     [InlineData("history", "datasources")]
     [InlineData("settings", "site")]
     [InlineData("controls", "site")]
