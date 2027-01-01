@@ -7281,9 +7281,13 @@
   <data name="Transfers.Lists" xml:space="preserve"><value>القادمون والمغادرون</value></data>
   <data name="Transfers.CameIn" xml:space="preserve"><value>القادمون</value></data>
   <data name="Transfers.Left" xml:space="preserve"><value>المغادرون</value></data>
-  <data name="Transfers.PlayersIn" xml:space="preserve"><value>اللاعبون القادمون</value></data>
-  <data name="Transfers.PlayersOut" xml:space="preserve"><value>اللاعبون المغادرون</value></data>
   <data name="Transfers.NetPower" xml:space="preserve"><value>صافي القوة</value></data>
+  <data name="Transfers.PowerUnknown.One" xml:space="preserve"><value>صافي القوة لا يشمل لاعبًا واحدًا قوته غير معروفة.</value></data>
+  <data name="Transfers.PowerUnknown.Two" xml:space="preserve"><value>صافي القوة لا يشمل لاعبين اثنين قوتهما غير معروفة.</value></data>
+  <data name="Transfers.PowerUnknown.Few" xml:space="preserve"><value>صافي القوة لا يشمل {0} لاعبين قوتهم غير معروفة.</value></data>
+  <data name="Transfers.PowerUnknown.Many" xml:space="preserve"><value>صافي القوة لا يشمل {0} لاعبًا قوتهم غير معروفة.</value></data>
+  <data name="Transfers.PowerUnknown.Other" xml:space="preserve"><value>صافي القوة لا يشمل {0} لاعب قوتهم غير معروفة.</value></data>
+  <data name="Transfers.PowerUnknownRanking" xml:space="preserve"><value>صافي القوة لا يشمل اللاعبين الذين قوتهم غير معروفة.</value></data>
   <data name="Transfers.From" xml:space="preserve"><value>من</value></data>
   <data name="Transfers.To" xml:space="preserve"><value>إلى</value></data>
   <data name="Transfers.Strongest" xml:space="preserve"><value>أقوى القادمين</value></data>
@@ -7300,7 +7304,7 @@
   <data name="Transfers.BrowseKingdoms" xml:space="preserve"><value>تصفّح الممالك</value></data>
   <data name="Transfers.SeeCameIn" xml:space="preserve"><value>عرض القادمين</value></data>
   <data name="Transfers.SeeLeft" xml:space="preserve"><value>عرض المغادرين</value></data>
-  <data name="Transfers.AsOf" xml:space="preserve"><value>حتى {0}</value></data>
+  <data name="Transfers.AsOf" xml:space="preserve"><value>بيانات بتاريخ {0}</value></data>
   <data name="Transfers.SomeGroups.One" xml:space="preserve"><value>حُمِّلت {0} فقط من مجموعة واحدة. ممالك المجموعات الأخرى غير مدرجة.</value></data>
   <data name="Transfers.SomeGroups.Two" xml:space="preserve"><value>لم يُحمَّل من المجموعتين سوى {0}. ممالك المجموعة الأخرى غير مدرجة.</value></data>
   <data name="Transfers.SomeGroups.Few" xml:space="preserve"><value>حُمِّلت {0} فقط من أصل {1} مجموعات. ممالك المجموعات الأخرى غير مدرجة.</value></data>

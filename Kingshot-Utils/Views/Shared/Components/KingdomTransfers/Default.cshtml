@@ -8,7 +8,7 @@
 <section class="k-kingdom-block" aria-labelledby="transfers-title" data-block="transfers">
     <h2 id="transfers-title" class="k-kingdom-section">@L["Transfers.Title"]</h2>
     <p class="k-kingdom-lede">@TransferMonth.Name(t.Window.Month)</p>
-    <partial name="_TransferNotice" model="t" />
+    <partial name="_TransferNotice" model="(t, true)" />
     @if (t.ShowsLists)
     {
         <partial name="_TransferStats" model="t" />

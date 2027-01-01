@@ -239,8 +239,8 @@ public sealed class SeededSite : IAsyncDisposable
     }
 
     /// <summary>
-    /// The transfers feed on, with one settled transfer whose group holds the home kingdom: the pages show it from the store and
-    /// never ask the source.
+    /// The transfers feed on, with two settled transfers and in the newer one two groups, so the pages have both pickers. The newer
+    /// one's first group holds the home kingdom and its one arrival: the pages show it from the store and never ask the source.
     /// </summary>
     private async Task SeedTransfersAsync()
     {
@@ -250,7 +250,17 @@ public sealed class SeededSite : IAsyncDisposable
         var store = Get<TransferStore>();
         var now = DateTime.UtcNow;
         var group = new TransferGroupRow(6, 1200, 1300, null);
-        await store.SaveIndexAsync([new TransferWindow(TransfersMonth, null, now.AddDays(-15), now.AddDays(-10), false, [group])], now, default);
+        var second = new TransferGroupRow(7, 1301, 1400, null);
+        await store.SaveIndexAsync(
+            [
+                new TransferWindow(TransfersMonth, null, now.AddDays(-15), now.AddDays(-10), false, [group, second]),
+                new TransferWindow("2026-09", null, now.AddDays(-75), now.AddDays(-70), false, [group]),
+            ],
+            now,
+            default
+        );
+        await store.SaveGroupAsync(TransfersMonth, second, [], null, now, default);
+        await store.SaveGroupAsync("2026-09", group, [], null, now, default);
         await store.SaveGroupAsync(
             TransfersMonth,
             group,

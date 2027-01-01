@@ -7,8 +7,8 @@ namespace Kingshot_Utils.Journeys.Journeys;
 
 /// <summary>
 /// A visitor reads the transfer pages (kingdom feeds spec §4): the kingdom page's section, the kingdom's list of who came and left,
-/// and the ranking, and the owner opens the feeds' admin page on a phone. The seeded site has the feed on, one settled month with one
-/// group that holds the home kingdom, and one arrival there. Opening a page checks it (<see cref="JourneyPage.GotoAsync"/>): no
+/// and the ranking, and the owner opens the feeds' admin page on a phone. The seeded site has the feed on, two settled months, the newer with two
+/// groups, the first holding the home kingdom and one arrival there. Opening a page checks it (<see cref="JourneyPage.GotoAsync"/>): no
 /// console error, no failed response, no sideways scroll and the right text direction.
 /// </summary>
 public sealed class TransfersJourney(JourneySite site, Browser browser) : IJourney

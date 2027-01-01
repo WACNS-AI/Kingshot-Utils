@@ -5,7 +5,7 @@
 @{
     var (read, incomplete, days) = Model;
     using var time = new System.IO.StringWriter();
-    Html.LocalTime(UtcTime.Iso(read)).WriteTo(time, System.Text.Encodings.Web.HtmlEncoder.Default);
+    Html.LocalTime(UtcTime.Iso(read), "both").WriteTo(time, System.Text.Encodings.Web.HtmlEncoder.Default);
 }
 <p class="k-transfer-note" data-transfer-asof>@Html.Raw(string.Format(CultureInfo.CurrentCulture, WebUtility.HtmlEncode(L["Transfers.AsOf"].Value), time.ToString()))</p>
 @if (incomplete)

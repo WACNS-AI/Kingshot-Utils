@@ -13,7 +13,8 @@
     ViewData["Title"] = $"{L["Transfers.Title"].Value} - {kingdom}";
 
     var lead = new HtmlContentBuilder();
-    lead.AppendHtml("<a href=\"/kingdoms/" + kid + "\">").Append(kingdom).AppendHtml("</a> · ").Append(TransferMonth.Name(month));
+    lead.Append(kingdom).AppendHtml(" · ").Append(TransferMonth.Name(month));
+    Func<object?, IHtmlContent> back = @<k-button kind="glass" size="sm" href="/kingdoms/@kid">@L["Kingdoms.BackToKingdom", kid]</k-button>;
     if (t.Window.StartsUtc is { } starts && t.Window.EndsUtc is { } ends)
     {
         lead.AppendHtml(" · ").AppendHtml(Html.LocalTime(UtcTime.Iso(starts), "date")).AppendHtml(" – ").AppendHtml(Html.LocalTime(UtcTime.Iso(ends), "date"));
@@ -36,10 +37,13 @@
     }
 }
 
-<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Transfers.Title"].Value, LeadContent: lead)' />
-<partial name="K/_Tabs" model='new KTabsVm(L["Transfers.Months"].Value, months)' />
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Transfers.Title"].Value, LeadContent: lead, Actions: back(null))' />
+@if (months.Count > 1)
+{
+    <partial name="K/_Tabs" model='new KTabsVm(L["Transfers.Months"].Value, months)' />
+}
 
-<partial name="_TransferNotice" model="t" />
+<partial name="_TransferNotice" model="(t, false)" />
 
 @if (t.ShowsLists)
 {
@@ -57,4 +61,8 @@
     }
 }
 
-<p><a href="/transfers/@month">@L["Transfers.Ranking"]</a></p>
+@* The empty states of the notice already lead to the ranking. *@
+@if (t.Text is not (TransferText.NobodyMoved or TransferText.NotRecorded or TransferText.NotLoaded))
+{
+    <p><a href="/transfers/@month">@L["Transfers.Ranking"]</a></p>
+}

@@ -3664,6 +3664,12 @@
     display: none;
   }
 
+  /* For a bar with more tabs than a row holds: they wrap, so none is out of sight. */
+  .k-tabs--wrap .k-tabs-list {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+
   /* Scoped to .k-tabs: the phone tab bar scopes its own .k-tab to .k-tabbar (10-shell.css). */
   .k-tabs .k-tab {
     position: relative;
@@ -10234,10 +10240,17 @@
     }
   }
 }
-/* Transfers pages and the kingdom page's section: only the spacing of the shared parts (tabs, stats, table, pager). */
+/* Transfers pages and the kingdom page's section: only the layout of the shared parts (tabs, stats, table, pager). */
 @layer k-pages {
   .k-transfer-stats {
     margin-block: var(--k-space-4);
+  }
+
+  /* On a phone the net power, which answers the page's question, has a row of its own. */
+  @media (max-width: 639.98px) {
+    .k-transfer-stats > .k-transfer-stats__net {
+      grid-column: 1 / -1;
+    }
   }
 
   .k-transfer-text {

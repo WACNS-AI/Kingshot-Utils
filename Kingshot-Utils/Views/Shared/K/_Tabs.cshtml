@@ -1,7 +1,7 @@
 @* In-page tabs: each tab is a link to a view of the same page, so the address says which one is open and no script is needed.
-   Model: KTabsVm. The active tab carries aria-current="page". *@
+   Model: KTabsVm; Wrap lets the tabs take more rows instead of scrolling. The active tab carries aria-current="page". *@
 @model KTabsVm
-<nav class="k-tabs" aria-label="@Model.Label">
+<nav class="k-tabs@(Model.Wrap ? " k-tabs--wrap" : "")" aria-label="@Model.Label">
     <ul class="k-tabs-list">
         @foreach (var tab in Model.Items)
         {

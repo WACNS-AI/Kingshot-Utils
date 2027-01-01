@@ -44,6 +44,9 @@ public sealed record KingdomTransfersVm(
     /// <summary>There are moves to show: the numbers and the lists, and with them the note that they may still grow.</summary>
     public bool ShowsLists => ReadUtc is not null && In.Count + Out.Count > 0;
 
+    /// <summary>The listed moves without a known power: <see cref="NetPower"/> leaves them out.</summary>
+    public int UnknownPower => In.Count(m => m.Power is null) + Out.Count(m => m.Power is null);
+
     /// <summary>
     /// The page and the kingdom page's section both ask this. A stored copy wins over a later failure; without one, a running
     /// read says it all.

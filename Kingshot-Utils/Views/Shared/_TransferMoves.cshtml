@@ -37,8 +37,8 @@
                         @Html.AllianceTag(move.Tag)
                     }
                 </td>
-                <td class="k-num" dir="ltr">@Html.CompactNumber(move.Power, nullMark: true)</td>
-                <td class="k-num" dir="ltr">@Html.Number(move.TownCenter, nullMark: true)</td>
+                <td class="k-num"><bdi dir="ltr">@Html.CompactNumber(move.Power, nullMark: true)</bdi></td>
+                <td class="k-num"><bdi dir="ltr">@Html.Number(move.TownCenter, nullMark: true)</bdi></td>
                 <td><a href="/kingdoms/@other/transfers?month=@Model.Month">@L["Players.KingdomLink", other]</a></td>
             </tr>
         }

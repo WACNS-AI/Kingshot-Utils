@@ -19,7 +19,7 @@ public static class TransferLoadOutcome
 /// </summary>
 public sealed record TransferCoverage(DateTime? ReadUtc, DateTime? TriedUtc, int? Group, string? Outcome);
 
-public sealed record KingdomTransferTotals(int Kid, int In, int Out, long PowerIn, long PowerOut)
+public sealed record KingdomTransferTotals(int Kid, int In, int Out, long PowerIn, long PowerOut, int UnknownPower = 0)
 {
     public int Net => In - Out;
 
@@ -97,6 +97,7 @@ public sealed class TransferStore(IMySqlDb db)
         public int MovedOut { get; set; }
         public long PowerIn { get; set; }
         public long PowerOut { get; set; }
+        public int UnknownPower { get; set; }
     }
 
     private sealed class RangeRow
@@ -330,7 +331,7 @@ public sealed class TransferStore(IMySqlDb db)
         }
 
         var rows = await db.QueryAsync<TotalsRow>(RankingSql(ranges.Count, removed.Count > 0), param, ct: ct);
-        return [.. rows.Select(r => new KingdomTransferTotals(r.Kid, r.MovedIn, r.MovedOut, r.PowerIn, r.PowerOut))];
+        return [.. rows.Select(r => new KingdomTransferTotals(r.Kid, r.MovedIn, r.MovedOut, r.PowerIn, r.PowerOut, r.UnknownPower))];
     }
 
     /// <summary>
@@ -344,12 +345,14 @@ public sealed class TransferStore(IMySqlDb db)
         string Within(string column) => string.Join(" OR ", Enumerable.Range(0, ranges).Select(i => $"{column} BETWEEN @first{i} AND @last{i}"));
         return $"""
             SELECT x.kid AS Kid, CAST(SUM(x.moved_in) AS SIGNED) AS MovedIn, CAST(SUM(x.moved_out) AS SIGNED) AS MovedOut,
-                   CAST(SUM(x.power_in) AS SIGNED) AS PowerIn, CAST(SUM(x.power_out) AS SIGNED) AS PowerOut
+                   CAST(SUM(x.power_in) AS SIGNED) AS PowerIn, CAST(SUM(x.power_out) AS SIGNED) AS PowerOut,
+                   CAST(SUM(x.unknown_power) AS SIGNED) AS UnknownPower
             FROM (
-                SELECT to_kid AS kid, COUNT(*) AS moved_in, 0 AS moved_out, SUM(COALESCE(power, 0)) AS power_in, 0 AS power_out
+                SELECT to_kid AS kid, COUNT(*) AS moved_in, 0 AS moved_out, SUM(COALESCE(power, 0)) AS power_in, 0 AS power_out,
+                    SUM(power IS NULL) AS unknown_power
                 FROM transfer_moves WHERE month = @month AND ({Within("to_kid")}){kept} GROUP BY to_kid
                 UNION ALL
-                SELECT from_kid, 0, COUNT(*), 0, SUM(COALESCE(power, 0))
+                SELECT from_kid, 0, COUNT(*), 0, SUM(COALESCE(power, 0)), SUM(power IS NULL)
                 FROM transfer_moves WHERE month = @month AND ({Within("from_kid")}){kept} GROUP BY from_kid
             ) x
             GROUP BY x.kid

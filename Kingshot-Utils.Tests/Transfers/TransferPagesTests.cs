@@ -48,7 +48,7 @@ public sealed class TransferPagesTests : IDisposable
 
     private static KingdomTransfersDto Answer() => new() { Ok = true, In = [Player(11, 1505, Kid, 512)], Out = [Player(12, Kid, 1600, 100)] };
 
-    private static TransferMoveDto Player(long uid, int from, int to, long power) =>
+    private static TransferMoveDto Player(long uid, int from, int to, long? power) =>
         new()
         {
             Uid = uid,
@@ -114,6 +114,9 @@ public sealed class TransferPagesTests : IDisposable
         return start < 0 ? "" : html[start..html.IndexOf("</section>", start, StringComparison.Ordinal)];
     }
 
+    /// <summary>A transfers page's own markup: no cell carries a direction, the value inside it does.</summary>
+    private static void NoCellSetsDirection(string html) => Assert.DoesNotMatch(@"<(td|th|dd|dt)\b[^>]*\sdir=", html);
+
     private static int[] RankedKids(string html) =>
         [.. Regex.Matches(html, "data-transfer-kid=\"(\\d+)\"").Select(m => int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture))];
 
@@ -169,6 +172,9 @@ public sealed class TransferPagesTests : IDisposable
         Assert.Contains("+20M", came);
         Assert.Contains("data-transfer-asof", came);
 
+        NoCellSetsDirection(came);
+        Assert.Contains("<bdi dir=\"ltr\"><data", came);
+
         var left = await Html(TransfersPage + "?show=out");
         Assert.Contains("Mover 12", left);
         Assert.DoesNotContain("Mover 11", left);
@@ -209,6 +215,10 @@ public sealed class TransferPagesTests : IDisposable
         Assert.Contains("href=\"/kingdoms/1220/transfers?month=2026-11\"", all);
         Assert.Contains("data-transfer-asof", all);
         Assert.Contains("data-transfer-incomplete", all);
+        NoCellSetsDirection(all);
+        Assert.Contains("<bdi dir=\"ltr\">+<data", all);
+        Assert.Contains("k-tabs k-tabs--wrap\" aria-label=\"Transfer group\"", all);
+        Assert.DoesNotContain("aria-label=\"Transfer month\"", all); // one month: nothing to choose
         var six = await Html("/transfers/2026-11?group=6");
         Assert.Equal([1220, 1230, 1210], RankedKids(six));
         Assert.Contains("data-transfer-text=\"not-loaded\"", await Html("/transfers/2026-11?group=7"));
@@ -227,6 +237,8 @@ public sealed class TransferPagesTests : IDisposable
         var html = await Html("/transfers/" + Older, culture);
 
         Assert.Contains(text, html);
+        Assert.Contains("class=\"k-empty__action\" href=\"/kingdoms\"", html);
+        Assert.Contains("data-transfer-text=\"no-ranking\"", html);
         Assert.DoesNotContain("<table", html);
         Assert.Contains("2026", html[html.IndexOf("<header class=\"k-page-header", StringComparison.Ordinal)..html.IndexOf("</header>", html.IndexOf("<header class=\"k-page-header", StringComparison.Ordinal), StringComparison.Ordinal)]);
     }
@@ -367,6 +379,21 @@ public sealed class TransferPagesTests : IDisposable
         var section = Section(await Html(KingdomPage, culture));
         held.TrySetResult();
 
+        // Could not be loaded is a warning; the others are empty states on the page and one line in the section.
+        if (state == "failed")
+        {
+            foreach (var shown in new[] { page, section })
+                Assert.Matches(@"data-transfer-text=""failed"">\s*<div class=""k-notice k-notice--warn""", shown);
+        }
+        else if (state != "loading")
+        {
+            Assert.Matches($@"data-transfer-text=""{state}"">\s*<div class=""k-empty"">", page);
+            Assert.Contains($"class=\"k-empty__action\" href=\"/transfers/{Older}\"", page);
+            Assert.DoesNotContain($"<a href=\"/transfers/{Older}\">", page); // one link to the ranking, not two
+            Assert.Matches($@"<p class=""k-transfer-text"" data-transfer-text=""{state}"">", section);
+            Assert.DoesNotContain("k-empty", section);
+        }
+
         foreach (var (name, (marker, en, ar)) in States)
         {
             var text = culture == "en" ? en : ar;
@@ -418,6 +445,60 @@ public sealed class TransferPagesTests : IDisposable
         Assert.Contains(text, await Html(TransfersPage, culture));
         Assert.Contains(text, Section(await Html(KingdomPage, culture)));
         Assert.DoesNotContain(text, await Html(TransfersPage + "?month=" + Older, culture)); // read long after it settled
+    }
+
+    [Theory]
+    [InlineData("en", 1, "Net power leaves out 1 player whose power is not known.", "Players whose power is not known are left out of net power.")]
+    [InlineData("en", 3, "Net power leaves out 3 players whose power is not known.", "Players whose power is not known are left out of net power.")]
+    [InlineData("ar", 2, "صافي القوة لا يشمل لاعبين اثنين قوتهما غير معروفة.", "صافي القوة لا يشمل اللاعبين الذين قوتهم غير معروفة.")]
+    [InlineData("ar", 3, "صافي القوة لا يشمل 3 لاعبين قوتهم غير معروفة.", "صافي القوة لا يشمل اللاعبين الذين قوتهم غير معروفة.")]
+    public async Task Players_without_a_known_power_are_said_to_be_left_out(string culture, int unknown, string kingdom, string ranking)
+    {
+        await SeedAsync(Live(Six));
+        await SaveGroupAsync(Six, Month, [.. Enumerable.Range(1, unknown).Select(i => Player(i, 1505, Kid, null)), Player(20, Kid, 1600, 5)]);
+
+        Assert.Contains(kingdom, await Html(TransfersPage, culture));
+        Assert.Contains(kingdom, Section(await Html(KingdomPage, culture)));
+        Assert.Contains(ranking, await Html("/transfers/" + Month, culture));
+        Assert.Contains(ranking, await Html("/transfers/2026-11?group=6", culture));
+
+        await SaveGroupAsync(Six, Month, Player(20, Kid, 1600, 5));
+        foreach (var html in new[] { await Html(TransfersPage, culture), await Html("/transfers/" + Month, culture) })
+            Assert.DoesNotContain("data-transfer-unknown-power", html);
+    }
+
+    [Theory]
+    [InlineData("en", "Net power", "Came in", "Left", "As of ")]
+    [InlineData("ar", "صافي القوة", "القادمون", "المغادرون", "بيانات بتاريخ ")]
+    public async Task The_numbers_lead_with_net_power_and_name_the_lists(string culture, string net, string came, string left, string asOf)
+    {
+        await SeedAsync(Live(Six));
+        await SaveGroupAsync(Six, Month, Player(11, 1505, Kid, 512));
+
+        var page = await Html(TransfersPage, culture);
+
+        var labels = Regex.Matches(page, "k-stat__label\">([^<]*)<").Select(m => m.Groups[1].Value).ToArray();
+        Assert.Equal([net, came, left], labels);
+        Assert.Contains("class=\"k-transfer-stats__net\"", page);
+        Assert.Matches($@"data-transfer-asof>{asOf}<time data-local=""both""", page);
+        Assert.Matches($@"<th[^>]*>{came}</th>\s*<th[^>]*>{left}</th>", await Html("/transfers/" + Month, culture));
+    }
+
+    [Fact]
+    public async Task The_way_back_is_in_the_header_and_one_month_has_no_picker()
+    {
+        await SeedAsync(Live(Six));
+
+        var html = await Html(TransfersPage);
+
+        var start = html.IndexOf("<header class=\"k-page-header", StringComparison.Ordinal);
+        var header = html[start..html.IndexOf("</header>", start, StringComparison.Ordinal)];
+        Assert.Matches($@"<a[^>]*href=""{KingdomPage}""[^>]*>\s*Back to kingdom 1241\s*</a>", header);
+        Assert.Single(Regex.Matches(header, $"href=\"{KingdomPage}\""));
+        Assert.DoesNotContain("aria-label=\"Transfer month\"", html);
+
+        await SeedAsync(Live(Six), Ended(Six));
+        Assert.Contains("aria-label=\"Transfer month\"", await Html(TransfersPage));
     }
 
     [Fact]
@@ -514,6 +595,9 @@ public sealed class TransferPagesTests : IDisposable
         var html = await Html("/transfers/" + Month + "?group=6");
 
         Assert.Contains("href=\"/transfers/" + Older + "\"", html);
+        Assert.Contains("aria-label=\"Transfer month\"", html);
+        Assert.DoesNotContain("k-tabs--wrap\" aria-label=\"Transfer month\"", html);
+        Assert.DoesNotContain("aria-label=\"Transfer group\"", html); // one group: nothing to choose
         Assert.DoesNotContain("/transfers/" + Older + "?", html);
     }
 
@@ -524,7 +608,7 @@ public sealed class TransferPagesTests : IDisposable
         await SaveGroupAsync(Six, Month, Player(11, Kid, 1210, 30_000_000));
 
         Assert.Contains(">-30M<", Section(await Html(KingdomPage)));
-        Assert.Matches(@"data-transfer-kid=""1241"">(?:\s*<td[^>]*>.*?</td>){4}\s*<td[^>]*><data[^>]*>-30M<", await Html("/transfers/" + Month));
+        Assert.Matches(@"data-transfer-kid=""1241"">(?:\s*<td[^>]*>.*?</td>){4}\s*<td[^>]*><bdi dir=""ltr""><data[^>]*>-30M<", await Html("/transfers/" + Month));
     }
 
     [Fact]
@@ -582,7 +666,7 @@ public sealed class TransferPagesTests : IDisposable
         Assert.Contains("Mover 12", page);
         Assert.Contains("Mover 12", section);
         // The ranking prints no names: the removed player must not be counted either.
-        Assert.Matches(@"data-transfer-kid=""1241"">(?:\s*<td[^>]*>.*?</td>){2}\s*<td[^>]*><data[^>]*value=""1""", ranking);
+        Assert.Matches(@"data-transfer-kid=""1241"">(?:\s*<td[^>]*>.*?</td>){2}\s*<td[^>]*><bdi dir=""ltr""><data[^>]*value=""1""", ranking);
         foreach (var html in new[] { page, section, ranking })
         {
             Assert.DoesNotContain("Mover 11", html);

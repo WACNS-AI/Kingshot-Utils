@@ -40,15 +40,24 @@
 }
 
 <partial name="K/_PageHeader" model='new KPageHeaderVm(title, LeadContent: lead)' />
-<partial name="K/_Tabs" model='new KTabsVm(L["Transfers.Months"].Value, months)' />
+@if (months.Count > 1)
+{
+    <partial name="K/_Tabs" model='new KTabsVm(L["Transfers.Months"].Value, months)' />
+}
 
 @if (r.Window.Groups.Count == 0)
 {
-    <p class="k-transfer-text" data-transfer-text="no-ranking">@L["Transfers.NoRanking"]</p>
+    <div data-transfer-text="no-ranking">
+        <partial name="K/_Empty" model='new KEmptyVm(L["Transfers.NoRanking"].Value, null, "/kingdoms", L["Transfers.BrowseKingdoms"].Value)' />
+    </div>
     return;
 }
 
-<partial name="K/_Tabs" model='new KTabsVm(L["Transfers.Groups"].Value, groups)' />
+@* "All groups" and one group are the same list. *@
+@if (r.Window.Groups.Count > 1)
+{
+    <partial name="K/_Tabs" model='new KTabsVm(L["Transfers.Groups"].Value, groups, Wrap: true)' />
+}
 
 @if (r.OldestReadUtc is not { } read)
 {
@@ -60,6 +69,11 @@
 @if (r.GroupsRead < r.GroupsShown)
 {
     <p class="k-transfer-note" data-transfer-text="some-groups">@L[Plural.Key("Transfers.SomeGroups", r.GroupsShown), r.GroupsRead, r.GroupsShown]</p>
+}
+
+@if (r.Rows.Any(row => row.UnknownPower > 0))
+{
+    <p class="k-transfer-note" data-transfer-unknown-power>@L["Transfers.PowerUnknownRanking"]</p>
 }
 
 @if (Model.Rows.IsEmpty)
@@ -78,8 +92,8 @@ else
             <tr>
                 <th class="k-num">@L["Kingdoms.Rank"]</th>
                 <th>@L["Players.Kingdom"]</th>
-                <th class="k-num">@L["Transfers.PlayersIn"]</th>
-                <th class="k-num">@L["Transfers.PlayersOut"]</th>
+                <th class="k-num">@L["Transfers.CameIn"]</th>
+                <th class="k-num">@L["Transfers.Left"]</th>
                 <th class="k-num">@L["Transfers.NetPower"]</th>
             </tr>
         </thead>
@@ -88,11 +102,11 @@ else
             {
                 var kid = row.Kid.ToString(inv);
                 <tr data-transfer-kid="@kid">
-                    <td class="k-num" dir="ltr">@((++rank).ToString(inv))</td>
+                    <td class="k-num"><bdi dir="ltr">@((++rank).ToString(inv))</bdi></td>
                     <td><a href="/kingdoms/@kid/transfers?month=@month">@L["Players.KingdomLink", kid]</a></td>
-                    <td class="k-num" dir="ltr">@Html.Number(row.In)</td>
-                    <td class="k-num" dir="ltr">@Html.Number(row.Out)</td>
-                    <td class="k-num" dir="ltr">@(row.NetPower > 0 ? "+" : "")@Html.CompactNumber(row.NetPower)</td>
+                    <td class="k-num"><bdi dir="ltr">@Html.Number(row.In)</bdi></td>
+                    <td class="k-num"><bdi dir="ltr">@Html.Number(row.Out)</bdi></td>
+                    <td class="k-num"><bdi dir="ltr">@(row.NetPower > 0 ? "+" : "")@Html.CompactNumber(row.NetPower)</bdi></td>
                 </tr>
             }
         </tbody>

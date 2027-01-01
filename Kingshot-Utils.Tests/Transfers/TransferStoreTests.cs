@@ -339,6 +339,17 @@ public class TransferStoreTests : IClassFixture<SiteFactory>
     }
 
     [Fact]
+    public async Task The_ranking_says_how_many_counted_moves_have_no_known_power()
+    {
+        await _store.SaveIndexAsync([Window(Month, G6)], T0, CancellationToken.None);
+        await Save(G6, [Move(1, 1605, 1601, power: null), Move(2, 1605, 1601, power: null), Move(3, 1601, 1500, power: 2)]);
+
+        var all = await _store.RankingAsync(Month, null, [1002], CancellationToken.None);
+
+        Assert.Equal([(1500, 0), (1601, 1), (1605, 1)], all.OrderBy(t => t.Kid).Select(t => (t.Kid, t.UnknownPower)));
+    }
+
+    [Fact]
     public async Task Only_the_kingdoms_of_a_group_that_was_read_are_ranked()
     {
         // Group 1 is listed and unread; a page load stored one kingdom of it, and one kingdom of no group.

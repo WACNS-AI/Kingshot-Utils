@@ -7281,9 +7281,13 @@ After it works you can change your name back.</value></data>
   <data name="Transfers.Lists" xml:space="preserve"><value>Came in or left</value></data>
   <data name="Transfers.CameIn" xml:space="preserve"><value>Came in</value></data>
   <data name="Transfers.Left" xml:space="preserve"><value>Left</value></data>
-  <data name="Transfers.PlayersIn" xml:space="preserve"><value>Players in</value></data>
-  <data name="Transfers.PlayersOut" xml:space="preserve"><value>Players out</value></data>
   <data name="Transfers.NetPower" xml:space="preserve"><value>Net power</value></data>
+  <data name="Transfers.PowerUnknown.One" xml:space="preserve"><value>Net power leaves out 1 player whose power is not known.</value></data>
+  <data name="Transfers.PowerUnknown.Two" xml:space="preserve"><value>Net power leaves out {0} players whose power is not known.</value></data>
+  <data name="Transfers.PowerUnknown.Few" xml:space="preserve"><value>Net power leaves out {0} players whose power is not known.</value></data>
+  <data name="Transfers.PowerUnknown.Many" xml:space="preserve"><value>Net power leaves out {0} players whose power is not known.</value></data>
+  <data name="Transfers.PowerUnknown.Other" xml:space="preserve"><value>Net power leaves out {0} players whose power is not known.</value></data>
+  <data name="Transfers.PowerUnknownRanking" xml:space="preserve"><value>Players whose power is not known are left out of net power.</value></data>
   <data name="Transfers.From" xml:space="preserve"><value>From</value></data>
   <data name="Transfers.To" xml:space="preserve"><value>To</value></data>
   <data name="Transfers.Strongest" xml:space="preserve"><value>Strongest arrivals</value></data>
