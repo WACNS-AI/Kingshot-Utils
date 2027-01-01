@@ -142,6 +142,10 @@ public sealed class TransferPagesTests : IDisposable
 
         Assert.DoesNotContain("href=\"/transfers\"", await Html("/kingdoms"));
         Assert.Equal("", Section(await Html(KingdomPage)));
+        // The spotlight keeps the row of a locked page, which says how to get in; only a hidden feature loses it.
+        Assert.Contains("href=\"/transfers\"", await Html("/intel/suggest?q=transfer"));
+        await _e.Get<FeatureAccessStore>().SaveAsync("kingdom.transfers", "off");
+        Assert.DoesNotContain("href=\"/transfers\"", await Html("/intel/suggest?q=transfer"));
         Assert.Equal(0, _e.Fake.KingdomTransfers.Calls);
     }
 
@@ -346,6 +350,113 @@ public sealed class TransferPagesTests : IDisposable
         Assert.Contains(text, await Html(TransfersPage, culture));
         Assert.Contains(text, Section(await Html(KingdomPage, culture)));
         Assert.DoesNotContain(text, await Html(TransfersPage + "?month=" + Older, culture)); // read long after it settled
+    }
+
+    [Fact]
+    public async Task Nobody_moved_has_its_time_and_no_incomplete_note()
+    {
+        await SeedAsync(Live(Six));
+        await SaveGroupAsync(Six, Month);
+
+        var page = await Html(TransfersPage);
+        var section = Section(await Html(KingdomPage));
+        var ranking = await Html("/transfers/" + Month);
+
+        foreach (var html in new[] { page, section, ranking })
+        {
+            Assert.Contains("data-transfer-text=\"nobody\"", html);
+            Assert.Contains("data-transfer-asof", html);
+            Assert.DoesNotContain("data-transfer-incomplete", html);
+        }
+    }
+
+    [Theory]
+    [InlineData("en", "This list may still grow until the transfer ends.")]
+    [InlineData("ar", "قد تزيد هذه القائمة حتى انتهاء الانتقال.")]
+    public async Task Without_settle_days_the_note_counts_no_days(string culture, string text)
+    {
+        await SeedAsync(Live(Six));
+        await SaveGroupAsync(Six, Month, Player(11, 1505, Kid, 512));
+        await _e.SetAsync(TransferSettings.SettleDays.Key, "0");
+
+        Assert.Contains(text, await Html(TransfersPage, culture));
+        Assert.Contains(text, Section(await Html(KingdomPage, culture)));
+        Assert.Contains(text, await Html("/transfers/" + Month, culture));
+    }
+
+    [Fact]
+    public async Task A_reload_over_an_empty_copy_shows_the_notice_beside_nobody_moved()
+    {
+        await SeedAsync(Live());
+        _e.Fake.KingdomTransfers.Returns(new KingdomTransfersDto { Ok = true, In = [], Out = [] });
+        await Html(TransfersPage);
+        _e.Clock.Advance(TimeSpan.FromHours(2));
+        var held = FeedTestSite.Gate();
+        _e.Fake.KingdomTransfers.Gate = held.Task;
+
+        var html = await HtmlWhileLoading(TransfersPage);
+        held.SetResult();
+
+        Assert.Contains("data-problem=\"Pending\"", html);
+        Assert.Contains("data-transfer-text=\"nobody\"", html);
+    }
+
+    private static string[] PagerLinks(string html) => [.. Regex.Matches(html, "href=\"([^\"]*[?&]page=\\d+[^\"]*)\"").Select(m => m.Groups[1].Value)];
+
+    [Fact]
+    public async Task The_kingdom_lists_keep_month_and_list_across_pages()
+    {
+        await SeedAsync(Live(Six));
+        await SaveGroupAsync(Six, Month, [.. Enumerable.Range(1, 7).Select(i => Player(i, Kid, 1600, i))]);
+        await _e.SetSiteAsync(s => s with { ListPageSize = 5 });
+        const string Query = "?month=2026-11&show=out";
+
+        var links = PagerLinks(await Html(TransfersPage + Query));
+        Assert.NotEmpty(links);
+        Assert.All(links, link => Assert.StartsWith(TransfersPage + Query + "&page=", link));
+
+        var (status, _, location) = await Get(TransfersPage + Query + "&page=9");
+        Assert.Equal((HttpStatusCode.Found, TransfersPage + Query + "&page=2"), (status, location));
+    }
+
+    [Theory]
+    [InlineData("?group=6")]
+    [InlineData("")]
+    public async Task The_ranking_keeps_its_group_across_pages(string query)
+    {
+        await SeedAsync(Live(Six));
+        await SaveGroupAsync(Six, Month, [.. Enumerable.Range(1, 7).Select(i => Player(i, 1200 + i, Kid, i))]);
+        await _e.SetSiteAsync(s => s with { ListPageSize = 5 });
+        var url = "/transfers/" + Month + query;
+        var joined = url + (query.Length == 0 ? "?" : "&") + "page=";
+
+        var links = PagerLinks(await Html(url));
+        Assert.NotEmpty(links);
+        Assert.All(links, link => Assert.StartsWith(joined, link));
+
+        var (status, _, location) = await Get(joined + "9");
+        Assert.Equal((HttpStatusCode.Found, joined + "2"), (status, location));
+    }
+
+    [Fact]
+    public async Task A_month_link_drops_the_group()
+    {
+        await SeedAsync(Live(Six), Ended(Six));
+
+        var html = await Html("/transfers/" + Month + "?group=6");
+
+        Assert.Contains("href=\"/transfers/" + Older + "\"", html);
+        Assert.DoesNotContain("/transfers/" + Older + "?", html);
+    }
+
+    [Fact]
+    public async Task A_kingdom_that_lost_power_shows_the_minus()
+    {
+        await SeedAsync(Live(Six));
+        await SaveGroupAsync(Six, Month, Player(11, Kid, 1210, 30_000_000));
+
+        Assert.Contains(">-30M<", Section(await Html(KingdomPage)));
+        Assert.Matches(@"data-transfer-kid=""1241"">(?:\s*<td[^>]*>.*?</td>){4}\s*<td[^>]*><data[^>]*>-30M<", await Html("/transfers/" + Month));
     }
 
     [Fact]

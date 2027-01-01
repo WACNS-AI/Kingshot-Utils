@@ -4,13 +4,12 @@
 @{
     var t = Model.Transfers;
     var kid = t.Kid.ToString(CultureInfo.InvariantCulture);
-    var moved = t.ReadUtc is not null && t.Text != TransferText.NobodyMoved;
 }
 <section class="k-kingdom-block" aria-labelledby="transfers-title" data-block="transfers">
     <h2 id="transfers-title" class="k-kingdom-section">@L["Transfers.Title"]</h2>
     <p class="k-kingdom-lede">@TransferMonth.Name(t.Window.Month)</p>
     <partial name="_TransferNotice" model="t" />
-    @if (moved)
+    @if (t.ShowsLists)
     {
         <partial name="_TransferStats" model="t" />
         @if (Model.Top.Count > 0)

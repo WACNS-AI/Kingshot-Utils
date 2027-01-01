@@ -41,7 +41,7 @@
 
 <partial name="_TransferNotice" model="t" />
 
-@if (t.ReadUtc is not null && t.Text != TransferText.NobodyMoved)
+@if (t.ShowsLists)
 {
     <partial name="_TransferStats" model="t" />
     <partial name="K/_Tabs" model='new KTabsVm(L["Transfers.Lists"].Value, lists)' />

@@ -26,5 +26,5 @@
 }
 @if (Model.ReadUtc is { } read)
 {
-    <partial name="_TransferAsOf" model="(read, Model.Final, Model.SettleDays)" />
+    <partial name="_TransferAsOf" model="(read, Model.ShowsLists && !Model.Final, Model.SettleDays)" />
 }

@@ -55,7 +55,7 @@
     return;
 }
 
-<partial name="_TransferAsOf" model="(read, r.Final, r.SettleDays)" />
+<partial name="_TransferAsOf" model="(read, !Model.Rows.IsEmpty && !r.Final, r.SettleDays)" />
 
 @if (Model.Rows.IsEmpty)
 {

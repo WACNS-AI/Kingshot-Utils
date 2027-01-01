@@ -69,9 +69,10 @@ public sealed class TransfersController(
 
         var rows = ListSlice.Page(vm.Rows, PageRequest.From(page, (await site.GetAsync(ct)).ListPageSize));
         if (rows.IsEmpty && rows.Total > 0 && rows.Page > 1)
-            return Redirect(
-                string.Create(CultureInfo.InvariantCulture, $"/transfers/{vm.Window.Month}?group={number}&page={rows.Pages}")
-            );
+        {
+            var chosen = number is { } g ? string.Create(CultureInfo.InvariantCulture, $"group={g}&") : "";
+            return Redirect(string.Create(CultureInfo.InvariantCulture, $"/transfers/{vm.Window.Month}?{chosen}page={rows.Pages}"));
+        }
         return View("Ranking", new TransferRankingPageVm(vm, rows));
     }
 }

@@ -7297,6 +7297,7 @@
   <data name="Transfers.NoRanking" xml:space="preserve"><value>لا يوجد ترتيب لهذا الانتقال. افتح أي مملكة لترى المنتقلين منها وإليها.</value></data>
   <data name="Transfers.NoneYet" xml:space="preserve"><value>لم يبدأ أي انتقال بعد.</value></data>
   <data name="Transfers.AsOf" xml:space="preserve"><value>حتى {0}</value></data>
+  <data name="Transfers.MayStillGrow" xml:space="preserve"><value>قد تزيد هذه القائمة حتى انتهاء الانتقال.</value></data>
   <data name="Transfers.MayBeIncomplete.One" xml:space="preserve"><value>قد لا تكون هذه القائمة مكتملة: يستمر رصد المنتقلين حتى يوم واحد بعد انتهاء الانتقال.</value></data>
   <data name="Transfers.MayBeIncomplete.Two" xml:space="preserve"><value>قد لا تكون هذه القائمة مكتملة: يستمر رصد المنتقلين حتى يومين بعد انتهاء الانتقال.</value></data>
   <data name="Transfers.MayBeIncomplete.Few" xml:space="preserve"><value>قد لا تكون هذه القائمة مكتملة: يستمر رصد المنتقلين حتى {0} أيام بعد انتهاء الانتقال.</value></data>

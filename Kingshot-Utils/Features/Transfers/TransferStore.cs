@@ -66,22 +66,19 @@ public sealed class TransferStore(IMySqlDb db)
         public DateTime? StartsUtc { get; set; }
         public DateTime? EndsUtc { get; set; }
         public bool Live { get; set; }
-    }
-
-    private sealed class GroupRow
-    {
-        public string Month { get; set; } = "";
-        public int GroupNo { get; set; }
-        public int FirstKid { get; set; }
-        public int LastKid { get; set; }
+        public int? GroupNo { get; set; }
+        public int? FirstKid { get; set; }
+        public int? LastKid { get; set; }
         public DateTime? ReadUtc { get; set; }
     }
 
-    private sealed class LoadRow
+    private sealed class CoverageRow
     {
+        public int? GroupNo { get; set; }
+        public DateTime? GroupReadUtc { get; set; }
         public DateTime? ReadUtc { get; set; }
         public DateTime? TriedUtc { get; set; }
-        public string Outcome { get; set; } = "";
+        public string? Outcome { get; set; }
     }
 
     private sealed class TotalsRow
@@ -161,15 +158,28 @@ public sealed class TransferStore(IMySqlDb db)
     /// <summary>Newest month first, groups by number.</summary>
     public async Task<IReadOnlyList<TransferWindow>> WindowsAsync(CancellationToken ct)
     {
-        var windows = await db.QueryAsync<WindowRow>(
-            "SELECT month AS Month, name AS Name, starts_utc AS StartsUtc, ends_utc AS EndsUtc, live AS Live FROM transfer_windows ORDER BY month DESC",
+        // One row per month and group; a month without groups has one row with no group.
+        var rows = await db.QueryAsync<WindowRow>(
+            """
+            SELECT w.month AS Month, w.name AS Name, w.starts_utc AS StartsUtc, w.ends_utc AS EndsUtc, w.live AS Live,
+                   g.group_no AS GroupNo, g.first_kid AS FirstKid, g.last_kid AS LastKid, g.read_utc AS ReadUtc
+            FROM transfer_windows w LEFT JOIN transfer_groups g ON g.month = w.month
+            ORDER BY w.month DESC, g.group_no
+            """,
             ct: ct
         );
-        var groups = (await db.QueryAsync<GroupRow>(
-            "SELECT month AS Month, group_no AS GroupNo, first_kid AS FirstKid, last_kid AS LastKid, read_utc AS ReadUtc FROM transfer_groups ORDER BY month, group_no",
-            ct: ct
-        )).ToLookup(g => g.Month, g => new TransferGroupRow(g.GroupNo, g.FirstKid, g.LastKid, AsUtc(g.ReadUtc)));
-        return [.. windows.Select(w => new TransferWindow(w.Month, w.Name, AsUtc(w.StartsUtc), AsUtc(w.EndsUtc), w.Live, [.. groups[w.Month]]))];
+        return
+        [
+            .. rows.GroupBy(r => r.Month).Select(month =>
+            {
+                var w = month.First();
+                TransferGroupRow[] groups =
+                [
+                    .. from g in month where g.GroupNo is not null select new TransferGroupRow(g.GroupNo!.Value, g.FirstKid!.Value, g.LastKid!.Value, AsUtc(g.ReadUtc)),
+                ];
+                return new TransferWindow(w.Month, w.Name, AsUtc(w.StartsUtc), AsUtc(w.EndsUtc), w.Live, groups);
+            }),
+        ];
     }
 
     /// <summary>Saves a group's answer over the stored moves of its kingdoms; returns the rows written or deleted.</summary>
@@ -238,19 +248,22 @@ public sealed class TransferStore(IMySqlDb db)
 
     public async Task<TransferCoverage> CoverageAsync(string month, int kid, CancellationToken ct)
     {
-        var group = await db.QuerySingleOrDefaultAsync<GroupRow>(
-            "SELECT group_no AS GroupNo, read_utc AS ReadUtc FROM transfer_groups WHERE month = @month AND @kid BETWEEN first_kid AND last_kid "
-                + "ORDER BY read_utc DESC LIMIT 1",
-            new { month, kid },
-            ct: ct
-        );
-        var load = await db.QuerySingleOrDefaultAsync<LoadRow>(
-            "SELECT read_utc AS ReadUtc, tried_utc AS TriedUtc, outcome AS Outcome FROM transfer_loads WHERE month = @month AND kid = @kid",
+        // The kingdom's group (the one read last) and its own load, either of which may be missing.
+        var r = await db.QuerySingleOrDefaultAsync<CoverageRow>(
+            """
+            SELECT g.group_no AS GroupNo, g.read_utc AS GroupReadUtc, l.read_utc AS ReadUtc, l.tried_utc AS TriedUtc, l.outcome AS Outcome
+            FROM (SELECT 1) one
+            LEFT JOIN (
+                SELECT group_no, read_utc FROM transfer_groups WHERE month = @month AND @kid BETWEEN first_kid AND last_kid
+                ORDER BY read_utc DESC LIMIT 1
+            ) g ON TRUE
+            LEFT JOIN transfer_loads l ON l.month = @month AND l.kid = @kid
+            """,
             new { month, kid },
             ct: ct
         );
         return new TransferCoverage(
-            AsUtc(Later(group?.ReadUtc, load?.ReadUtc)), AsUtc(Later(group?.ReadUtc, load?.TriedUtc)), group?.GroupNo, load?.Outcome
+            AsUtc(Later(r!.GroupReadUtc, r.ReadUtc)), AsUtc(Later(r.GroupReadUtc, r.TriedUtc)), r.GroupNo, r.Outcome
         );
     }
 

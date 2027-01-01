@@ -41,12 +41,15 @@ public sealed record KingdomTransfersVm(
     /// <summary>A read is running: the pending notice shows, above the stored copy when there is one.</summary>
     public bool Pending => Load?.State == FeedLoadState.Loading;
 
+    /// <summary>There are moves to show: the numbers and the lists, and with them the note that they may still grow.</summary>
+    public bool ShowsLists => ReadUtc is not null && In.Count + Out.Count > 0;
+
     /// <summary>
     /// The page and the kingdom page's section both ask this. A stored copy wins over a later failure; without one, a running
     /// read says it all.
     /// </summary>
     public TransferText Text =>
-        ReadUtc is not null ? (In.Count + Out.Count == 0 ? TransferText.NobodyMoved : TransferText.None)
+        ReadUtc is not null ? (ShowsLists ? TransferText.None : TransferText.NobodyMoved)
         : Pending ? TransferText.None
         : Outcome == TransferLoadOutcome.NotFound ? TransferText.NotRecorded
         : Outcome == TransferLoadOutcome.Failed || Load?.State == FeedLoadState.Failed ? TransferText.Failed
