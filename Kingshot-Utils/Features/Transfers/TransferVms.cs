@@ -1,9 +1,22 @@
+using System.Globalization;
 using Kingshot_Utils.Features.Feeds;
+using Kingshot_Utils.Localization;
+using Kingshot_Utils.Paging;
 
 namespace Kingshot_Utils.Features.Transfers;
 
 /// <summary>One player who moved; <see cref="OtherKid"/> is where they came from (in) or went to (out).</summary>
 public sealed record TransferMoveVm(string GovernorId, string? Name, string? Tag, long? Power, int? TownCenter, int OtherKid, DateTime? SeenUtc);
+
+/// <summary>The one text a kingdom's transfer shows instead of, or besides, its lists.</summary>
+public enum TransferText
+{
+    None,
+    NobodyMoved,
+    NotRecorded,
+    Failed,
+    NotLoaded,
+}
 
 /// <summary>
 /// A kingdom's transfer in one month. <see cref="ReadUtc"/> is the last good read (null: never), <see cref="Final"/> that it will not
@@ -21,8 +34,24 @@ public sealed record KingdomTransfersVm(
     DateTime? ReadUtc,
     bool Final,
     string? Outcome,
-    FeedLoad? Load
-);
+    FeedLoad? Load,
+    int SettleDays
+)
+{
+    /// <summary>A read is running: the pending notice shows, above the stored copy when there is one.</summary>
+    public bool Pending => Load?.State == FeedLoadState.Loading;
+
+    /// <summary>
+    /// The page and the kingdom page's section both ask this. A stored copy wins over a later failure; without one, a running
+    /// read says it all.
+    /// </summary>
+    public TransferText Text =>
+        ReadUtc is not null ? (In.Count + Out.Count == 0 ? TransferText.NobodyMoved : TransferText.None)
+        : Pending ? TransferText.None
+        : Outcome == TransferLoadOutcome.NotFound ? TransferText.NotRecorded
+        : Outcome == TransferLoadOutcome.Failed || Load?.State == FeedLoadState.Failed ? TransferText.Failed
+        : TransferText.NotLoaded;
+}
 
 /// <summary>The kingdoms of one month by net power, for one group or all of them.</summary>
 public sealed record TransferRankingVm(
@@ -31,5 +60,27 @@ public sealed record TransferRankingVm(
     int? Group,
     IReadOnlyList<KingdomTransferTotals> Rows,
     DateTime? OldestReadUtc,
-    bool Final
+    bool Final,
+    int SettleDays
 );
+
+/// <summary>The transfers page of one kingdom: one of the two lists, a page of it.</summary>
+public sealed record KingdomTransfersPageVm(KingdomTransfersVm Transfers, bool Departed, Paged<TransferMoveVm> Rows, bool CanLookup);
+
+/// <summary>The ranking page of one month, a page of its rows.</summary>
+public sealed record TransferRankingPageVm(TransferRankingVm Ranking, Paged<KingdomTransferTotals> Rows);
+
+/// <summary>The kingdom page's section: the strongest arrivals under the three numbers.</summary>
+public sealed record KingdomTransfersSectionVm(KingdomTransfersVm Transfers, IReadOnlyList<TransferMoveVm> Top, bool CanLookup);
+
+public static class TransferMonth
+{
+    /// <summary>"November 2026" in the page's language; the source's own name is English only.</summary>
+    public static string Name(string month)
+    {
+        var culture = SiteCultures.TryParse(CultureInfo.CurrentUICulture.Name) ?? CultureInfo.CurrentCulture;
+        return DateTime.TryParseExact(month, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out var first)
+            ? first.ToString("MMMM yyyy", culture)
+            : month;
+    }
+}

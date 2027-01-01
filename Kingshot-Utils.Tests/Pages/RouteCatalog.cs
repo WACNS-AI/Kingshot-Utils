@@ -85,6 +85,10 @@ public static class RouteCatalog
         new("kingdoms/{kid:int}", PageKind.Html, PageAccess.Anyone),
         new("kingdoms/{kid:int}/boards", PageKind.Redirect, PageAccess.Anyone),
         new("kingdoms/{kid:int}/boards/{slug}", PageKind.Html, PageAccess.Anyone),
+        new("kingdoms/{kid:int}/transfers", PageKind.Html, PageAccess.Anyone),
+        // The seeded site has a started transfer, so /transfers goes to its month.
+        new("transfers", PageKind.Redirect, PageAccess.Anyone),
+        new("transfers/{month}", PageKind.Html, PageAccess.Anyone),
         // The seeded site has a home kingdom, so /kvk goes to its page (without one it renders the kingdom form).
         new("kvk", PageKind.Redirect, PageAccess.Anyone),
         new("kvk/{kid:int}", PageKind.Html, PageAccess.Anyone),

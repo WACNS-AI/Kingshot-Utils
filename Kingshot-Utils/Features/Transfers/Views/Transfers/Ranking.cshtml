@@ -1,0 +1,92 @@
+@using System.Globalization
+@using Kingshot_Utils.Features
+@using Kingshot_Utils.Features.Transfers
+@using Kingshot_Utils.Paging
+@using Microsoft.AspNetCore.Html
+@model TransferRankingPageVm?
+@{
+    var inv = CultureInfo.InvariantCulture;
+    var title = L["Transfers.Ranking"].Value;
+    ViewData["Title"] = title;
+}
+
+@if (Model is null)
+{
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(title)' />
+    <partial name="K/_Empty" model='new KEmptyVm(L["Transfers.NoneYet"].Value, null, null, null)' />
+    return;
+}
+
+@{
+    var r = Model.Ranking;
+    var month = r.Window.Month;
+    var lead = new HtmlContentBuilder();
+    lead.Append(TransferMonth.Name(month));
+    if (r.Window.StartsUtc is { } starts && r.Window.EndsUtc is { } ends)
+    {
+        lead.AppendHtml(" · ").AppendHtml(Html.LocalTime(UtcTime.Iso(starts), "date")).AppendHtml(" – ").AppendHtml(Html.LocalTime(UtcTime.Iso(ends), "date"));
+    }
+
+    // A month link drops the group: groups differ from month to month.
+    var months = r.Months.Select(w => new KTabVm(TransferMonth.Name(w.Month), "/transfers/" + w.Month, w.Month == month)).ToList();
+    var groups = r.Window.Groups
+        .Select(g => new KTabVm(
+            L["Transfers.Group", g.Group.ToString(inv), "\u2066" + g.FirstKid.ToString(inv) + "–" + g.LastKid.ToString(inv) + "\u2069"].Value,
+            "/transfers/" + month + "?group=" + g.Group.ToString(inv),
+            r.Group == g.Group))
+        .Prepend(new KTabVm(L["Transfers.AllGroups"].Value, "/transfers/" + month, r.Group is null))
+        .ToList();
+}
+
+<partial name="K/_PageHeader" model='new KPageHeaderVm(title, LeadContent: lead)' />
+<partial name="K/_Tabs" model='new KTabsVm(L["Transfers.Months"].Value, months)' />
+
+@if (r.Window.Groups.Count == 0)
+{
+    <p class="k-transfer-text" data-transfer-text="no-ranking">@L["Transfers.NoRanking"]</p>
+    return;
+}
+
+<partial name="K/_Tabs" model='new KTabsVm(L["Transfers.Groups"].Value, groups)' />
+
+@if (r.OldestReadUtc is not { } read)
+{
+    <p class="k-transfer-text" data-transfer-text="not-loaded">@L["Transfers.NotLoaded"]</p>
+    return;
+}
+
+<partial name="_TransferAsOf" model="(read, r.Final, r.SettleDays)" />
+
+@if (Model.Rows.IsEmpty)
+{
+    <p class="k-transfer-text" data-transfer-text="nobody">@L["Transfers.NobodyMovedAtAll"]</p>
+}
+else
+{
+    var rank = (Model.Rows.Page - 1) * Model.Rows.Size;
+    <k-table caption="@title" caption-hidden="true">
+        <thead>
+            <tr>
+                <th class="k-num">@L["Kingdoms.Rank"]</th>
+                <th>@L["Players.Kingdom"]</th>
+                <th class="k-num">@L["Transfers.PlayersIn"]</th>
+                <th class="k-num">@L["Transfers.PlayersOut"]</th>
+                <th class="k-num">@L["Transfers.NetPower"]</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var row in Model.Rows.Items)
+            {
+                var kid = row.Kid.ToString(inv);
+                <tr data-transfer-kid="@kid">
+                    <td class="k-num" dir="ltr">@((++rank).ToString(inv))</td>
+                    <td><a href="/kingdoms/@kid/transfers?month=@month">@L["Players.KingdomLink", kid]</a></td>
+                    <td class="k-num" dir="ltr">@Html.Number(row.In)</td>
+                    <td class="k-num" dir="ltr">@Html.Number(row.Out)</td>
+                    <td class="k-num" dir="ltr">@(row.NetPower > 0 ? "+" : "")@Html.CompactNumber(row.NetPower)</td>
+                </tr>
+            }
+        </tbody>
+    </k-table>
+    <partial name="K/_Pager" model="PagerVm.For(Model.Rows)" />
+}

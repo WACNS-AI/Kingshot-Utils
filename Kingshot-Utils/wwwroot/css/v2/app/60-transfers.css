@@ -1,0 +1,19 @@
+/* Transfers pages and the kingdom page's section: only the spacing of the shared parts (tabs, stats, table, pager). */
+@layer k-pages {
+  .k-transfer-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: var(--k-space-5);
+    margin-block: var(--k-space-4);
+  }
+
+  .k-transfer-text {
+    margin-block: var(--k-space-4);
+  }
+
+  .k-transfer-note {
+    margin-block: var(--k-space-2);
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+}

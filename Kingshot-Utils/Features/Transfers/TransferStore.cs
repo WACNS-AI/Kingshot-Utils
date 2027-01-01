@@ -265,7 +265,10 @@ public sealed class TransferStore(IMySqlDb db)
         return [.. rows.Select(r => r.ToMove())];
     }
 
-    /// <summary>The kingdoms with a move, by net power, highest first; <paramref name="group"/> keeps the kingdoms of one group.</summary>
+    /// <summary>
+    /// The kingdoms with a move that lie in a group that was read, by net power, highest first; <paramref name="group"/> keeps the
+    /// kingdoms of one group. Elsewhere only single kingdoms are loaded, so their counterparts' totals would be wrong.
+    /// </summary>
     public async Task<IReadOnlyList<KingdomTransferTotals>> RankingAsync(string month, int? group, CancellationToken ct)
     {
         var rows = await db.QueryAsync<TotalsRow>(
@@ -277,8 +280,10 @@ public sealed class TransferStore(IMySqlDb db)
                 UNION ALL
                 SELECT from_kid, 0, 1, 0, COALESCE(power, 0) FROM transfer_moves WHERE month = @month
             ) x
-            WHERE @group IS NULL
-               OR EXISTS (SELECT 1 FROM transfer_groups g WHERE g.month = @month AND g.group_no = @group AND x.kid BETWEEN g.first_kid AND g.last_kid)
+            WHERE EXISTS (
+                SELECT 1 FROM transfer_groups g
+                WHERE g.month = @month AND g.read_utc IS NOT NULL AND (@group IS NULL OR g.group_no = @group) AND x.kid BETWEEN g.first_kid AND g.last_kid
+            )
             GROUP BY x.kid
             ORDER BY SUM(x.power_in) - SUM(x.power_out) DESC, x.kid
             """,

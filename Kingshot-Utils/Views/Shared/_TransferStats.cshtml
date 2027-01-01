@@ -1,0 +1,11 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Transfers
+@model KingdomTransfersVm
+@{
+    var net = (Model.NetPower > 0 ? "+" : "") + Html.CompactPlain(Model.NetPower);
+}
+<div class="k-transfer-stats">
+    <div><partial name="K/_Stat" model='new KStatVm(L["Transfers.PlayersIn"].Value, NumberHtmlExtensions.Exact(Model.In.Count), null, 0, null)' /></div>
+    <div><partial name="K/_Stat" model='new KStatVm(L["Transfers.PlayersOut"].Value, NumberHtmlExtensions.Exact(Model.Out.Count), null, 0, null)' /></div>
+    <div title="@NumberHtmlExtensions.Exact(Model.NetPower)"><partial name="K/_Stat" model='new KStatVm(L["Transfers.NetPower"].Value, net, null, 0, null)' /></div>
+</div>

@@ -3936,6 +3936,7 @@
   <data name="Page.gift-codes.Words" xml:space="preserve"><value>كود, رمز, رموز, هدية, هدايا, استرداد</value></data>
   <data name="Page.watchlist.Words" xml:space="preserve"><value>متابعة, قائمة, مفضلة, حفظ</value></data>
   <data name="Page.history.Words" xml:space="preserve"><value>هادئ, خامل, غير نشط, تاريخ, سجل</value></data>
+  <data name="Page.transfers.Words" xml:space="preserve"><value>انتقال, انتقالات, نقل, هجرة, مهاجرين</value></data>
   <data name="Page.plans.Words" xml:space="preserve"><value>خطط, خطة, اشتراك, مميز</value></data>
   <data name="Page.privacy.Words" xml:space="preserve"><value>خصوصية, بيانات, حذف, سياسة</value></data>
   <data name="Page.account.Words" xml:space="preserve"><value>حساب, ملف, تسجيل خروج, ربط, مطالبة</value></data>
@@ -7270,4 +7271,35 @@
   <data name="Settings.Transfers.PageRetryMinutes.Help" xml:space="preserve"><value>لا يُعاد طلب مملكة فشل تحميلها قبل مرور هذه المدة.</value></data>
   <data name="Settings.Transfers.TopShown.Label" xml:space="preserve"><value>القادمون المعروضون في صفحة المملكة</value></data>
   <data name="Settings.Transfers.TopShown.Help" xml:space="preserve"><value>عدد أقوى القادمين الذين تعرضهم صفحة المملكة. القيمة 0 لا تعرض أحداً.</value></data>
+  <data name="Transfers.Title" xml:space="preserve"><value>الانتقالات</value></data>
+  <data name="Transfers.Ranking" xml:space="preserve"><value>ترتيب الانتقالات</value></data>
+  <data name="Transfers.Months" xml:space="preserve"><value>شهر الانتقال</value></data>
+  <data name="Transfers.Groups" xml:space="preserve"><value>مجموعة الانتقال</value></data>
+  <data name="Transfers.AllGroups" xml:space="preserve"><value>كل المجموعات</value></data>
+  <data name="Transfers.Group" xml:space="preserve"><value>المجموعة {0} ({1})</value></data>
+  <data name="Transfers.Lists" xml:space="preserve"><value>القادمون والمغادرون</value></data>
+  <data name="Transfers.CameIn" xml:space="preserve"><value>القادمون</value></data>
+  <data name="Transfers.Left" xml:space="preserve"><value>المغادرون</value></data>
+  <data name="Transfers.PlayersIn" xml:space="preserve"><value>اللاعبون القادمون</value></data>
+  <data name="Transfers.PlayersOut" xml:space="preserve"><value>اللاعبون المغادرون</value></data>
+  <data name="Transfers.NetPower" xml:space="preserve"><value>صافي القوة</value></data>
+  <data name="Transfers.From" xml:space="preserve"><value>من</value></data>
+  <data name="Transfers.To" xml:space="preserve"><value>إلى</value></data>
+  <data name="Transfers.Strongest" xml:space="preserve"><value>أقوى القادمين</value></data>
+  <data name="Transfers.SeeAll" xml:space="preserve"><value>عرض كل المنتقلين</value></data>
+  <data name="Transfers.NobodyMoved" xml:space="preserve"><value>لم ينتقل أي لاعب إلى هذه المملكة أو منها.</value></data>
+  <data name="Transfers.NobodyMovedAtAll" xml:space="preserve"><value>لم ينتقل أي لاعب.</value></data>
+  <data name="Transfers.NoneCameIn" xml:space="preserve"><value>لم ينضم أي لاعب إلى المملكة.</value></data>
+  <data name="Transfers.NoneLeft" xml:space="preserve"><value>لم يغادر أي لاعب المملكة.</value></data>
+  <data name="Transfers.NotRecorded" xml:space="preserve"><value>لا يوجد انتقال مسجّل لهذه المملكة.</value></data>
+  <data name="Transfers.Failed" xml:space="preserve"><value>تعذّر تحميل الانتقال. حاول مرة أخرى لاحقًا.</value></data>
+  <data name="Transfers.NotLoaded" xml:space="preserve"><value>لم تُحمَّل بيانات هذا الانتقال بعد.</value></data>
+  <data name="Transfers.NoRanking" xml:space="preserve"><value>لا يوجد ترتيب لهذا الانتقال. افتح أي مملكة لترى المنتقلين منها وإليها.</value></data>
+  <data name="Transfers.NoneYet" xml:space="preserve"><value>لم يبدأ أي انتقال بعد.</value></data>
+  <data name="Transfers.AsOf" xml:space="preserve"><value>حتى {0}</value></data>
+  <data name="Transfers.MayBeIncomplete.One" xml:space="preserve"><value>قد لا تكون هذه القائمة مكتملة: يستمر رصد المنتقلين حتى يوم واحد بعد انتهاء الانتقال.</value></data>
+  <data name="Transfers.MayBeIncomplete.Two" xml:space="preserve"><value>قد لا تكون هذه القائمة مكتملة: يستمر رصد المنتقلين حتى يومين بعد انتهاء الانتقال.</value></data>
+  <data name="Transfers.MayBeIncomplete.Few" xml:space="preserve"><value>قد لا تكون هذه القائمة مكتملة: يستمر رصد المنتقلين حتى {0} أيام بعد انتهاء الانتقال.</value></data>
+  <data name="Transfers.MayBeIncomplete.Many" xml:space="preserve"><value>قد لا تكون هذه القائمة مكتملة: يستمر رصد المنتقلين حتى {0} يومًا بعد انتهاء الانتقال.</value></data>
+  <data name="Transfers.MayBeIncomplete.Other" xml:space="preserve"><value>قد لا تكون هذه القائمة مكتملة: يستمر رصد المنتقلين حتى {0} يوم بعد انتهاء الانتقال.</value></data>
 </root>

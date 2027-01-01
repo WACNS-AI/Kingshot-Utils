@@ -26,7 +26,8 @@ public sealed class TransferService(
     public const string Feature = "kingdom.transfers";
 
     /// <summary>
-    /// Null when the feed is off or there is no such month (<paramref name="month"/> null: the newest that has started).
+    /// Null when the feed is off or there is no such month (<paramref name="month"/> null: the newest that has started). A
+    /// transfer that has not started is no month of the pages.
     /// <paramref name="wait"/>: whether this page waits for a load it causes.
     /// </summary>
     public async Task<KingdomTransfersVm?> KingdomAsync(int kid, string? month, bool wait, CancellationToken ct)
@@ -43,8 +44,7 @@ public sealed class TransferService(
         FeedLoad? load = null;
         // The cheap checks first: the selected kingdoms are looked up only when a load is otherwise due.
         if (
-            TransferSchedule.HasStarted(window, now)
-            && IsDue(window, coverage, now, o.SettleDays)
+            IsDue(window, coverage, now, o.SettleDays)
             && !TransferSchedule.Covers(windows, window.Month, kid, now, o, await kingdoms.SelectedAsync(o, ct))
         )
         {
@@ -67,7 +67,7 @@ public sealed class TransferService(
         return new KingdomTransfersVm(
             kid,
             window,
-            windows,
+            Started(windows, now),
             arrivals,
             departures,
             arrivals.Count - departures.Count,
@@ -75,36 +75,44 @@ public sealed class TransferService(
             coverage.ReadUtc,
             IsFinal(window, coverage, o.SettleDays),
             coverage.Outcome,
-            load
+            load,
+            o.SettleDays
         );
     }
 
-    /// <summary>Stored data only. Null when the feed is off or there is no such month.</summary>
+    /// <summary>The newest month that has started; null when there is none.</summary>
+    public async Task<string?> NewestMonthAsync(CancellationToken ct) =>
+        Pick(await store.WindowsAsync(ct), null, time.GetUtcNow().UtcDateTime)?.Month;
+
+    /// <summary>Stored data only. Null when the feed is off or there is no such month or group.</summary>
     public async Task<TransferRankingVm?> RankingAsync(string? month, int? group, CancellationToken ct)
     {
         var o = TransferOptions.From(settings);
         if (!o.Enabled)
             return null;
         var windows = await store.WindowsAsync(ct);
-        if (Pick(windows, month, time.GetUtcNow().UtcDateTime) is not { } window)
+        var now = time.GetUtcNow().UtcDateTime;
+        if (Pick(windows, month, now) is not { } window || group is not null && !window.Groups.Any(g => g.Group == group))
             return null;
 
         var rows = await store.RankingAsync(window.Month, group, ct);
         var shown = window.Groups.Where(g => group is null || g.Group == group).ToList();
         return new TransferRankingVm(
             window,
-            windows,
+            Started(windows, now),
             group,
             rows,
             shown.Min(g => g.ReadUtc),
-            shown.Count > 0 && shown.All(g => g.ReadUtc is { } read && TransferSchedule.IsFinal(window, read, o.SettleDays))
+            shown.Count > 0 && shown.All(g => g.ReadUtc is { } read && TransferSchedule.IsFinal(window, read, o.SettleDays)),
+            o.SettleDays
         );
     }
 
+    private static List<TransferWindow> Started(IReadOnlyList<TransferWindow> windows, DateTime now) =>
+        [.. windows.Where(w => TransferSchedule.HasStarted(w, now))]; // newest first, as given
+
     private static TransferWindow? Pick(IReadOnlyList<TransferWindow> windows, string? month, DateTime now) =>
-        month is null
-            ? windows.FirstOrDefault(w => TransferSchedule.HasStarted(w, now)) // newest first
-            : windows.FirstOrDefault(w => w.Month == month);
+        Started(windows, now).FirstOrDefault(w => month is null || w.Month == month);
 
     /// <summary>A final answer, or "not recorded" said when the transfer had settled: never asked again.</summary>
     private static bool IsFinal(TransferWindow window, TransferCoverage c, int settleDays) =>

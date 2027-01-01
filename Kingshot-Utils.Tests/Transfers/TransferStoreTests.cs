@@ -208,6 +208,19 @@ public class TransferStoreTests : IClassFixture<SiteFactory>
     }
 
     [Fact]
+    public async Task Only_the_kingdoms_of_a_group_that_was_read_are_ranked()
+    {
+        // Group 1 is listed and unread; a page load stored one kingdom of it, and one kingdom of no group.
+        await _store.SaveIndexAsync([Window(Month, G1, G6)], T0, CancellationToken.None);
+        await Save(G6, [Move(1, 1605, 1601)]);
+        await _store.SaveKingdomAsync(Month, 100, [Move(2, 100, 900)], null, T0, CancellationToken.None);
+
+        Assert.Equal([1601, 1605], (await _store.RankingAsync(Month, null, CancellationToken.None)).Select(t => t.Kid));
+        Assert.Empty(await _store.RankingAsync(Month, 1, CancellationToken.None));
+        Assert.Equal([1601, 1605], (await _store.RankingAsync(Month, 6, CancellationToken.None)).Select(t => t.Kid));
+    }
+
+    [Fact]
     public async Task The_moves_of_a_kingdom_are_strongest_first()
     {
         await Save(G6, [Move(1, 1605, 1601, power: 5), Move(2, 1601, 1500, power: 9), Move(3, 1500, 1427), Move(4, 1430, 1601, power: null)]);

@@ -316,11 +316,15 @@
     "ms": 250
   },
   "kingdoms/{kid:int}": {
-    "queries": 5,
+    "queries": 10,
     "ms": 250
   },
   "kingdoms/{kid:int}/boards/{slug}": {
     "queries": 3,
+    "ms": 250
+  },
+  "kingdoms/{kid:int}/transfers": {
+    "queries": 9,
     "ms": 250
   },
   "kvk/matchups": {
@@ -413,6 +417,10 @@
   },
   "status/{code:int}": {
     "queries": 3,
+    "ms": 250
+  },
+  "transfers/{month}": {
+    "queries": 6,
     "ms": 250
   },
   "watchlist/featured": {

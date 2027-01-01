@@ -3936,6 +3936,7 @@
   <data name="Page.gift-codes.Words" xml:space="preserve"><value>code, codes, gift, redeem, rewards</value></data>
   <data name="Page.watchlist.Words" xml:space="preserve"><value>watchlist, watch, follow, saved, favourites</value></data>
   <data name="Page.history.Words" xml:space="preserve"><value>history, quiet, inactive, idle, members</value></data>
+  <data name="Page.transfers.Words" xml:space="preserve"><value>transfer, transfers, migration, moved, net power</value></data>
   <data name="Page.plans.Words" xml:space="preserve"><value>plans, plan, subscription, premium, tier</value></data>
   <data name="Page.privacy.Words" xml:space="preserve"><value>privacy, data, delete, remove, policy</value></data>
   <data name="Page.account.Words" xml:space="preserve"><value>account, profile, sign out, claim, link, home kingdom</value></data>
@@ -7270,4 +7271,35 @@ After it works you can change your name back.</value></data>
   <data name="Settings.Transfers.PageRetryMinutes.Help" xml:space="preserve"><value>A kingdom whose load failed is not asked for again before this time has passed.</value></data>
   <data name="Settings.Transfers.TopShown.Label" xml:space="preserve"><value>Arrivals shown on the kingdom page</value></data>
   <data name="Settings.Transfers.TopShown.Help" xml:space="preserve"><value>How many of the strongest arrivals the kingdom page lists. 0 lists none.</value></data>
+  <data name="Transfers.Title" xml:space="preserve"><value>Transfers</value></data>
+  <data name="Transfers.Ranking" xml:space="preserve"><value>Transfer ranking</value></data>
+  <data name="Transfers.Months" xml:space="preserve"><value>Transfer month</value></data>
+  <data name="Transfers.Groups" xml:space="preserve"><value>Transfer group</value></data>
+  <data name="Transfers.AllGroups" xml:space="preserve"><value>All groups</value></data>
+  <data name="Transfers.Group" xml:space="preserve"><value>Group {0} ({1})</value></data>
+  <data name="Transfers.Lists" xml:space="preserve"><value>Came in or left</value></data>
+  <data name="Transfers.CameIn" xml:space="preserve"><value>Came in</value></data>
+  <data name="Transfers.Left" xml:space="preserve"><value>Left</value></data>
+  <data name="Transfers.PlayersIn" xml:space="preserve"><value>Players in</value></data>
+  <data name="Transfers.PlayersOut" xml:space="preserve"><value>Players out</value></data>
+  <data name="Transfers.NetPower" xml:space="preserve"><value>Net power</value></data>
+  <data name="Transfers.From" xml:space="preserve"><value>From</value></data>
+  <data name="Transfers.To" xml:space="preserve"><value>To</value></data>
+  <data name="Transfers.Strongest" xml:space="preserve"><value>Strongest arrivals</value></data>
+  <data name="Transfers.SeeAll" xml:space="preserve"><value>See everyone who moved</value></data>
+  <data name="Transfers.NobodyMoved" xml:space="preserve"><value>Nobody moved into or out of this kingdom.</value></data>
+  <data name="Transfers.NobodyMovedAtAll" xml:space="preserve"><value>Nobody moved.</value></data>
+  <data name="Transfers.NoneCameIn" xml:space="preserve"><value>Nobody came in.</value></data>
+  <data name="Transfers.NoneLeft" xml:space="preserve"><value>Nobody left.</value></data>
+  <data name="Transfers.NotRecorded" xml:space="preserve"><value>No transfer is recorded for this kingdom.</value></data>
+  <data name="Transfers.Failed" xml:space="preserve"><value>The transfer could not be loaded. Try again later.</value></data>
+  <data name="Transfers.NotLoaded" xml:space="preserve"><value>This transfer is not loaded yet.</value></data>
+  <data name="Transfers.NoRanking" xml:space="preserve"><value>There is no ranking for this transfer. Open a kingdom to see its moves.</value></data>
+  <data name="Transfers.NoneYet" xml:space="preserve"><value>No transfer has started yet.</value></data>
+  <data name="Transfers.AsOf" xml:space="preserve"><value>As of {0}</value></data>
+  <data name="Transfers.MayBeIncomplete.One" xml:space="preserve"><value>This list may be incomplete: moves are noticed up to {0} day after the transfer.</value></data>
+  <data name="Transfers.MayBeIncomplete.Two" xml:space="preserve"><value>This list may be incomplete: moves are noticed up to {0} days after the transfer.</value></data>
+  <data name="Transfers.MayBeIncomplete.Few" xml:space="preserve"><value>This list may be incomplete: moves are noticed up to {0} days after the transfer.</value></data>
+  <data name="Transfers.MayBeIncomplete.Many" xml:space="preserve"><value>This list may be incomplete: moves are noticed up to {0} days after the transfer.</value></data>
+  <data name="Transfers.MayBeIncomplete.Other" xml:space="preserve"><value>This list may be incomplete: moves are noticed up to {0} days after the transfer.</value></data>
 </root>

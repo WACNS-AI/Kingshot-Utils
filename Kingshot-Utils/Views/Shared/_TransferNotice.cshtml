@@ -1,0 +1,30 @@
+@using System.Globalization
+@using Kingshot_Utils.Features
+@using Kingshot_Utils.Features.Transfers
+@using Kingshot_Utils.MightPulse
+@model KingdomTransfersVm
+@* What a kingdom's transfer says before its numbers and lists: the pending notice, the one state text, how old the copy is and
+   whether it may still grow. The transfers page and the kingdom page's section both render it. *@
+@if (Model.Pending)
+{
+    <partial name="K/_ApiProblem" model="MightPulseStatus.Pending" view-data="@FetchingViewData.For(ViewData, Model.Load!.FetchingKey)" />
+}
+@switch (Model.Text)
+{
+    case TransferText.NobodyMoved:
+        <p class="k-transfer-text" data-transfer-text="nobody">@L["Transfers.NobodyMoved"]</p>
+        break;
+    case TransferText.NotRecorded:
+        <p class="k-transfer-text" data-transfer-text="not-recorded">@L["Transfers.NotRecorded"]</p>
+        break;
+    case TransferText.Failed:
+        <p class="k-transfer-text" data-transfer-text="failed">@L["Transfers.Failed"]</p>
+        break;
+    case TransferText.NotLoaded:
+        <p class="k-transfer-text" data-transfer-text="not-loaded">@L["Transfers.NotLoaded"]</p>
+        break;
+}
+@if (Model.ReadUtc is { } read)
+{
+    <partial name="_TransferAsOf" model="(read, Model.Final, Model.SettleDays)" />
+}

@@ -1,0 +1,46 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Transfers
+@model (string Caption, IReadOnlyList<TransferMoveVm> Rows, bool Departed, string Month, bool CanLookup)
+@* A list of players who moved; stacks on phones like the roster. *@
+<k-table caption="@Model.Caption" caption-hidden="true">
+    <thead>
+        <tr>
+            <th>@L["Players.Player"]</th>
+            <th>@L["Players.Alliance"]</th>
+            <th class="k-num">@L["Players.Power"]</th>
+            <th class="k-num">@L["Players.TownCenter"]</th>
+            <th>@L[Model.Departed ? "Transfers.To" : "Transfers.From"]</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var move in Model.Rows)
+        {
+            var other = move.OtherKid.ToString(CultureInfo.InvariantCulture);
+            <tr data-transfer-row>
+                <td>
+                    @if (Model.CanLookup)
+                    {
+                        <a class="k-board-name" href="/players/@move.GovernorId">@Html.PlayerName(move.Name ?? move.GovernorId)</a>
+                    }
+                    else
+                    {
+                        <span class="k-board-name">@Html.PlayerName(move.Name ?? L["NotAvailable"].Value)</span>
+                    }
+                </td>
+                <td>
+                    @if (string.IsNullOrWhiteSpace(move.Tag))
+                    {
+                        @Html.NotAvailable(mark: true)
+                    }
+                    else
+                    {
+                        @Html.AllianceTag(move.Tag)
+                    }
+                </td>
+                <td class="k-num" dir="ltr">@Html.CompactNumber(move.Power, nullMark: true)</td>
+                <td class="k-num" dir="ltr">@Html.Number(move.TownCenter, nullMark: true)</td>
+                <td><a href="/kingdoms/@other/transfers?month=@Model.Month">@L["Players.KingdomLink", other]</a></td>
+            </tr>
+        }
+    </tbody>
+</k-table>

@@ -106,7 +106,9 @@ public sealed class TransferServiceTests : IDisposable
         var vm = await Kingdom(null);
 
         Assert.Equal(Month, vm!.Window.Month);
-        Assert.Equal(["2027-01", Month, Older], vm.Months.Select(w => w.Month));
+        Assert.Equal([Month, Older], vm.Months.Select(w => w.Month)); // 2027-01 has not started
+        Assert.Null(await Kingdom("2027-01"));
+        Assert.Null(await Ranking("2027-01"));
         Assert.Equal(Month, (await Ranking(null))!.Window.Month);
     }
 
@@ -115,9 +117,7 @@ public sealed class TransferServiceTests : IDisposable
     {
         await SeedAsync(Window(Month, Now.AddDays(1), Now.AddDays(3)));
 
-        var vm = await Kingdom();
-
-        Assert.Null(vm!.Load);
+        Assert.Null(await Kingdom());
         Assert.Equal(0, _e.Fake.TotalCalls);
     }
 
