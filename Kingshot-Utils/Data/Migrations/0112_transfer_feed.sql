@@ -2,7 +2,7 @@
 -- transfer_windows and transfer_groups are game data (the transfers and their kingdom ranges); transfer_moves holds one row per month
 -- and player (listed on the privacy page, deleted on an opt-out); transfer_loads remembers the kingdoms read on page view, and with
 -- what result, so the next view does not ask again.
-CREATE TABLE transfer_windows (
+CREATE TABLE IF NOT EXISTS transfer_windows (
     month      CHAR(7)      NOT NULL PRIMARY KEY,
     name       VARCHAR(60)  NULL,
     starts_utc DATETIME(6)  NULL,
@@ -11,7 +11,7 @@ CREATE TABLE transfer_windows (
     seen_utc   DATETIME(6)  NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-CREATE TABLE transfer_groups (
+CREATE TABLE IF NOT EXISTS transfer_groups (
     month              CHAR(7)     NOT NULL,
     group_no           INT         NOT NULL,
     first_kid          INT         NOT NULL,
@@ -22,7 +22,7 @@ CREATE TABLE transfer_groups (
     PRIMARY KEY (month, group_no)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-CREATE TABLE transfer_moves (
+CREATE TABLE IF NOT EXISTS transfer_moves (
     month        CHAR(7)      NOT NULL,
     uid          BIGINT       NOT NULL,
     governor_id  BIGINT       NOT NULL,
@@ -34,13 +34,13 @@ CREATE TABLE transfer_moves (
     to_kid       INT          NOT NULL,
     seen_utc     DATETIME(6)  NULL,
     PRIMARY KEY (month, uid),
-    INDEX ix_transfer_moves_to (month, to_kid),
-    INDEX ix_transfer_moves_from (month, from_kid),
+    INDEX ix_transfer_moves_to (month, to_kid, power, governor_id),
+    INDEX ix_transfer_moves_from (month, from_kid, power, governor_id),
     INDEX ix_transfer_moves_governor (governor_id),
     INDEX ix_transfer_moves_uid (uid)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-CREATE TABLE transfer_loads (
+CREATE TABLE IF NOT EXISTS transfer_loads (
     month              CHAR(7)     NOT NULL,
     kid                INT         NOT NULL,
     read_utc           DATETIME(6) NULL,     -- the last good answer

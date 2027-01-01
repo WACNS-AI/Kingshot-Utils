@@ -44,6 +44,14 @@ public sealed class TransferStore(IMySqlDb db)
         "uid AS Uid, governor_id AS GovernorId, nick_name AS Name, alliance_tag AS Tag, power AS Power, town_center AS TownCenter, "
         + "from_kid AS FromKid, to_kid AS ToKid, seen_utc AS SeenUtc";
 
+    internal const string MovesOfSql =
+        $"""
+        SELECT {MoveColumns} FROM transfer_moves WHERE month = @month AND to_kid = @kid
+        UNION ALL
+        SELECT {MoveColumns} FROM transfer_moves WHERE month = @month AND from_kid = @kid AND to_kid <> @kid
+        ORDER BY Power DESC, Uid
+        """;
+
     private sealed class MoveRow
     {
         public long Uid { get; set; }
@@ -88,6 +96,12 @@ public sealed class TransferStore(IMySqlDb db)
         public int MovedOut { get; set; }
         public long PowerIn { get; set; }
         public long PowerOut { get; set; }
+    }
+
+    private sealed class RangeRow
+    {
+        public int First { get; set; }
+        public int Last { get; set; }
     }
 
     private sealed class CountsRow
@@ -270,11 +284,7 @@ public sealed class TransferStore(IMySqlDb db)
     /// <summary>Everyone who moved into or out of the kingdom, strongest first.</summary>
     public async Task<IReadOnlyList<TransferMove>> MovesOfAsync(string month, int kid, CancellationToken ct)
     {
-        var rows = await db.QueryAsync<MoveRow>(
-            $"SELECT {MoveColumns} FROM transfer_moves WHERE month = @month AND (from_kid = @kid OR to_kid = @kid) ORDER BY power DESC, uid",
-            new { month, kid },
-            ct: ct
-        );
+        var rows = await db.QueryAsync<MoveRow>(MovesOfSql, new { month, kid }, ct: ct);
         return [.. rows.Select(r => r.ToMove())];
     }
 
@@ -287,26 +297,67 @@ public sealed class TransferStore(IMySqlDb db)
         string month, int? group, IReadOnlyCollection<long> removed, CancellationToken ct
     )
     {
-        var rows = await db.QueryAsync<TotalsRow>(
-            """
+        var read = await db.QueryAsync<RangeRow>(
+            "SELECT first_kid AS First, last_kid AS Last FROM transfer_groups "
+                + "WHERE month = @month AND read_utc IS NOT NULL AND (@group IS NULL OR group_no = @group) ORDER BY first_kid",
+            new { month, group },
+            ct: ct
+        );
+        var ranges = Merge(read);
+        if (ranges.Count == 0)
+            return [];
+
+        var param = new DynamicParameters();
+        param.Add("month", month);
+        if (removed.Count > 0)
+            param.Add("removed", removed);
+        for (var i = 0; i < ranges.Count; i++)
+        {
+            param.Add($"first{i}", ranges[i].First);
+            param.Add($"last{i}", ranges[i].Last);
+        }
+
+        var rows = await db.QueryAsync<TotalsRow>(RankingSql(ranges.Count, removed.Count > 0), param, ct: ct);
+        return [.. rows.Select(r => new KingdomTransferTotals(r.Kid, r.MovedIn, r.MovedOut, r.PowerIn, r.PowerOut))];
+    }
+
+    /// <summary>
+    /// Each side is kept to the kingdoms of the read ranges and added up by kingdom before the two are put together, and reads no
+    /// more than its index on <c>transfer_moves</c>. <paramref name="ranges"/> pairs of <c>@first0</c>, <c>@last0</c> and so on.
+    /// </summary>
+    private static string RankingSql(int ranges, bool anyRemoved)
+    {
+        // Left out when nobody is removed: Dapper writes an empty list as a subquery that MySQL runs for every row.
+        var kept = anyRemoved ? " AND governor_id NOT IN @removed" : "";
+        string Within(string column) => string.Join(" OR ", Enumerable.Range(0, ranges).Select(i => $"{column} BETWEEN @first{i} AND @last{i}"));
+        return $"""
             SELECT x.kid AS Kid, CAST(SUM(x.moved_in) AS SIGNED) AS MovedIn, CAST(SUM(x.moved_out) AS SIGNED) AS MovedOut,
                    CAST(SUM(x.power_in) AS SIGNED) AS PowerIn, CAST(SUM(x.power_out) AS SIGNED) AS PowerOut
             FROM (
-                SELECT to_kid AS kid, 1 AS moved_in, 0 AS moved_out, COALESCE(power, 0) AS power_in, 0 AS power_out FROM transfer_moves WHERE month = @month AND governor_id NOT IN @removed
+                SELECT to_kid AS kid, COUNT(*) AS moved_in, 0 AS moved_out, SUM(COALESCE(power, 0)) AS power_in, 0 AS power_out
+                FROM transfer_moves WHERE month = @month AND ({Within("to_kid")}){kept} GROUP BY to_kid
                 UNION ALL
-                SELECT from_kid, 0, 1, 0, COALESCE(power, 0) FROM transfer_moves WHERE month = @month AND governor_id NOT IN @removed
+                SELECT from_kid, 0, COUNT(*), 0, SUM(COALESCE(power, 0))
+                FROM transfer_moves WHERE month = @month AND ({Within("from_kid")}){kept} GROUP BY from_kid
             ) x
-            WHERE EXISTS (
-                SELECT 1 FROM transfer_groups g
-                WHERE g.month = @month AND g.read_utc IS NOT NULL AND (@group IS NULL OR g.group_no = @group) AND x.kid BETWEEN g.first_kid AND g.last_kid
-            )
             GROUP BY x.kid
             ORDER BY SUM(x.power_in) - SUM(x.power_out) DESC, x.kid
-            """,
-            new { month, group, removed },
-            ct: ct
-        );
-        return [.. rows.Select(r => new KingdomTransferTotals(r.Kid, r.MovedIn, r.MovedOut, r.PowerIn, r.PowerOut))];
+            """;
+    }
+
+    /// <summary>Ranges ordered by their first kingdom, with those that overlap or touch made one.</summary>
+    private static List<(int First, int Last)> Merge(IEnumerable<RangeRow> ordered)
+    {
+        var merged = new List<(int First, int Last)>();
+        foreach (var r in ordered)
+        {
+            if (merged.Count > 0 && r.First <= (long)merged[^1].Last + 1)
+                merged[^1] = (merged[^1].First, Math.Max(merged[^1].Last, r.Last));
+            else
+                merged.Add((r.First, r.Last));
+        }
+
+        return merged;
     }
 
     /// <summary>Removes a player's moves from every month (opt-out).</summary>

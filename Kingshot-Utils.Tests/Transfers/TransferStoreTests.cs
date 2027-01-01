@@ -228,6 +228,67 @@ public class TransferStoreTests : IClassFixture<SiteFactory>
     }
 
     [Fact]
+    public async Task A_move_within_one_kingdom_is_listed_once()
+    {
+        await Save(G6, [Move(1, 1601, 1601, power: 5), Move(2, 1601, 1500, power: 5), Move(3, 1500, 1601, power: 5)]);
+        Assert.Equal([1L, 2L, 3L], (await _store.MovesOfAsync(Month, 1601, CancellationToken.None)).Select(m => m.Uid));
+    }
+
+    [Fact]
+    public async Task The_ranking_does_not_count_removed_players()
+    {
+        await _store.SaveIndexAsync([Window(Month, G6)], T0, CancellationToken.None);
+        await Save(G6, [Move(1, 1605, 1601, power: 7), Move(2, 1605, 1601, power: 100), Move(3, 1601, 1500, power: 2)]);
+
+        var all = await _store.RankingAsync(Month, null, [1002], CancellationToken.None);
+
+        Assert.Equal(
+            [new(1601, 1, 1, 7, 2), new(1500, 1, 0, 2, 0), new KingdomTransferTotals(1605, 0, 1, 0, 7)],
+            all.OrderByDescending(t => t.NetPower).ThenBy(t => t.Kid).ToList()
+        );
+        Assert.Equal([1601, 1500, 1605], all.Select(t => t.Kid));
+    }
+
+    [Fact]
+    public async Task Overlapping_ranges_never_count_a_move_twice()
+    {
+        // As after the source regrouped: kingdoms 150 to 200 lie in both read ranges.
+        var low = new TransferGroupRow(1, 1, 200, null);
+        var high = new TransferGroupRow(2, 150, 300, null);
+        var apart = new TransferGroupRow(3, 400, 500, null);
+        await _store.SaveIndexAsync([Window(Month, low, high, apart)], T0, CancellationToken.None);
+        await Save(low, [Move(1, 160, 170)]);
+        await Save(high, [Move(1, 160, 170), Move(2, 250, 290)]);
+        await Save(apart, [Move(3, 450, 460)]);
+        await _store.SaveKingdomAsync(Month, 350, [Move(4, 350, 900)], null, T0, CancellationToken.None);
+
+        var all = await _store.RankingAsync(Month, null, [], CancellationToken.None);
+
+        Assert.Equal([170, 290, 460, 160, 250, 450], all.Select(t => t.Kid));
+        Assert.Equal(new KingdomTransferTotals(170, 1, 0, 100, 0), all[0]);
+        Assert.Equal(new KingdomTransferTotals(160, 0, 1, 0, 100), all[3]);
+    }
+
+    [Fact]
+    public async Task The_moves_of_a_kingdom_are_not_found_by_reading_the_month()
+    {
+        foreach (var month in new[] { "2026-09", Month })
+            await Save(G6, [.. Enumerable.Range(1, 3000).Select(i => Move(i, 1427 + i % 260, 1427 + (i + 7) % 260))], month: month);
+        await _db.QueryAsync<string>("ANALYZE TABLE transfer_moves");
+
+        var plan = await _db.QueryAsync<ExplainRow>("EXPLAIN " + TransferStore.MovesOfSql, new { month = Month, kid = 1601 });
+        var read = plan.Where(r => r.Table == "transfer_moves").Select(r => r.Key).ToList();
+
+        Assert.Equal(["ix_transfer_moves_to", "ix_transfer_moves_from"], read);
+    }
+
+    private sealed class ExplainRow
+    {
+        public string? Table { get; set; }
+        public string? Key { get; set; }
+    }
+
+    [Fact]
     public async Task An_opt_out_deletes_by_governor_id_and_by_uid()
     {
         // uid 1 has governor id 1001 and so on; the third row is matched by uid alone.

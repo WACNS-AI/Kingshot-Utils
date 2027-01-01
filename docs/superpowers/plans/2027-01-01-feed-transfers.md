@@ -96,7 +96,7 @@ Setting keys, defaults and meanings: spec section 4's table. Ranges: `index_hour
 ### Task 2: Tables, store, privacy, clean-up
 
 **Files:**
-- Create: `Kingshot-Utils/Data/Migrations/0111_transfer_feed.sql`, `Features/Transfers/TransferStore.cs`, `Features/Transfers/TransferRows.cs` (DTO to row mapping), `Features/Transfers/TransferOptOutHandler.cs`, `Features/Transfers/TransfersServiceCollectionExtensions.cs` (`AddTransfers()`, called in `Program.cs` right after `AddProfile()`)
+- Create: `Kingshot-Utils/Data/Migrations/0112_transfer_feed.sql`, `Features/Transfers/TransferStore.cs`, `Features/Transfers/TransferRows.cs` (DTO to row mapping), `Features/Transfers/TransferOptOutHandler.cs`, `Features/Transfers/TransfersServiceCollectionExtensions.cs` (`AddTransfers()`, called in `Program.cs` right after `AddProfile()`)
 - Modify: `Features/Privacy/PrivacyCatalog.cs`, `Features/Quota/QuotaFactsService.cs`, both resx, `Kingshot-Utils.Tests/Data/MigrationRunnerTests.cs`, `Fixtures/service-registrations.txt` (run `ServiceRegistrationOrderTests` once with `KS_WRITE_SNAPSHOT=1`)
 - Test: `Kingshot-Utils.Tests/Transfers/TransferStoreTests.cs`, `TransferRowsTests.cs`
 

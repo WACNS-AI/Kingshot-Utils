@@ -224,7 +224,7 @@ public class MigrationRunnerTests
                 "0108_verdict_feedback",
                 "0109_user_feedback",
                 "0110_removal_hidden_name",
-                "0111_transfer_feed",
+                "0112_transfer_feed",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );
