@@ -340,6 +340,20 @@ public sealed class TransferFeedJobTests : IDisposable
     }
 
     [Fact]
+    public async Task A_list_of_transfers_without_its_list_is_a_failure()
+    {
+        On();
+        _api.TransferIndex.Returns(new TransferIndexDto { Ok = true });
+
+        await Run(Job());
+
+        Assert.Empty(await _store.WindowsAsync(CancellationToken.None));
+        var status = await Status();
+        Assert.Equal(JobState.Failed, status.State);
+        Assert.Equal("transfer list: no_transfers_list", status.LastError);
+    }
+
+    [Fact]
     public async Task A_call_that_times_out_is_a_failure_and_waits_for_its_interval()
     {
         On();

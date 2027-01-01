@@ -24,6 +24,12 @@ public sealed class TransferFeedReader(
     /// </summary>
     public const string NoMovesCode = "no_moves_list";
 
+    /// <summary>The error code of a list of transfers without its list. An empty list is a good answer.</summary>
+    public const string NoTransfersCode = "no_transfers_list";
+
+    /// <summary>Why a list of transfers cannot be saved, null when it can.</summary>
+    internal static string? Reject(TransferIndexDto answer) => answer.Transfers is null ? NoTransfersCode : null;
+
     /// <summary>Why a group answer cannot be saved, null when it can.</summary>
     internal static string? Reject(TransferGroupDto answer) => answer.Transfers is null && answer.Count != 0 ? NoMovesCode : null;
 
@@ -32,16 +38,23 @@ public sealed class TransferFeedReader(
     {
         var started = time.GetUtcNow().UtcDateTime;
         var result = await refresher.RefreshAsync(new TransfersResource(), CallPriority.Background, null, ct).ConfigureAwait(false);
-        if (result is { Status: MightPulseStatus.Ok, Value: TransferIndexDto index })
-            await store
-                .SaveIndexAsync(
-                    [.. Windows(index).Where(w => keptFrom is null || string.CompareOrdinal(w.Month, keptFrom) >= 0)],
-                    started,
-                    ct
-                )
-                .ConfigureAwait(false);
+        if (result is not { Status: MightPulseStatus.Ok, Value: TransferIndexDto index })
+            return result;
+        if (Reject(index) is { } rejected)
+            return Unusable(result, rejected);
+
+        await store
+            .SaveIndexAsync(
+                [.. Windows(index).Where(w => keptFrom is null || string.CompareOrdinal(w.Month, keptFrom) >= 0)],
+                started,
+                ct
+            )
+            .ConfigureAwait(false);
         return result;
     }
+
+    private static MightPulseResult<object> Unusable(MightPulseResult<object> result, string code) =>
+        result with { Status = MightPulseStatus.Unavailable, Value = null, ErrorCode = code };
 
     public async Task<MightPulseResult<object>> ReadGroupAsync(string month, TransferGroupRow group, CancellationToken ct)
     {
@@ -52,7 +65,7 @@ public sealed class TransferFeedReader(
         if (result is not { Status: MightPulseStatus.Ok, Value: TransferGroupDto answer })
             return result;
         if (Reject(answer) is { } rejected)
-            return result with { Status = MightPulseStatus.Unavailable, Value = null, ErrorCode = rejected };
+            return Unusable(result, rejected);
 
         var moves = await privacy
             .FilterAsync(TransferRows.From(answer.Transfers), m => TransferRows.Ref(m), PrivacySurface.Feed, ct)

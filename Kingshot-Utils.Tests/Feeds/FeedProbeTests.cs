@@ -207,6 +207,17 @@ public sealed class FeedProbeTests : IDisposable
         Assert.Equal(1, _e.Fake.TransferIndex.Calls);
     }
 
+    [Fact]
+    public async Task A_list_of_transfers_without_its_list_is_rejected_and_the_read_stops()
+    {
+        _e.Fake.TransferIndex.Returns(new TransferIndexDto { Ok = true });
+
+        var step = Assert.Single(await RunAsync());
+
+        Assert.Equal("no_transfers_list", step.Rejected);
+        Assert.False(step.Usable);
+    }
+
     [Theory]
     [InlineData(null, "no_moves_list")]
     [InlineData(3, "no_moves_list")]

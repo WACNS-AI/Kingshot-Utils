@@ -56,7 +56,12 @@ public sealed class TransferFeedPanel(
     }
 
     public string? Reject(FeedProbeAnswer answer) =>
-        answer.Result.Value is TransferGroupDto group ? TransferFeedReader.Reject(group) : null;
+        answer.Result.Value switch
+        {
+            TransferIndexDto index => TransferFeedReader.Reject(index),
+            TransferGroupDto group => TransferFeedReader.Reject(group),
+            _ => null,
+        };
 
     /// <summary>The list of transfers, then one group of the newest one that is over: the home kingdom's, else its first.</summary>
     public async Task<MightPulseResource?> NextProbeAsync(IReadOnlyList<FeedProbeAnswer> done, CancellationToken ct)
