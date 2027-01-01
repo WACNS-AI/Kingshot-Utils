@@ -22,7 +22,7 @@
                 @foreach (var fact in feed.Facts)
                 {
                     <dt>@L[fact.LabelKey]</dt>
-                    <dd data-feed-fact="@fact.LabelKey" dir="auto">@fact.Value</dd>
+                    <dd data-feed-fact="@fact.LabelKey"><bdi>@fact.Value</bdi></dd>
                 }
             </dl>
 
@@ -37,11 +37,11 @@
 
             @if (feed.Test is { } steps)
             {
-                <h3>@L["Admin.Feeds.Test.Result"]</h3>
+                <h3 class="k-adm-row-title">@L["Admin.Feeds.Test.Result"]</h3>
                 <p role="status">@Fmt("Admin.Feeds.Test.Summary", steps.Count, steps.Count(s => s.Usable))</p>
                 @foreach (var step in steps)
                 {
-                    <div data-probe-step="@step.Call" data-probe-status="@step.Status">
+                    <div class="k-ad-step" data-probe-step="@step.Call" data-probe-status="@step.Status">
                         <p><code dir="ltr">@step.Call</code></p>
                         @if (step.Usable)
                         {
@@ -49,7 +49,8 @@
                         }
                         else
                         {
-                            <p role="alert">@L["Admin.Feeds.Test.Refused"] <bdi dir="ltr">@(step.Rejected ?? Code(step))</bdi></p>
+                            @* The code is Latin whatever the page's language: isolated, so it keeps its order. *@
+                            <partial name="K/_Notice" model='new KNoticeVm("error", L["Admin.Feeds.Test.Refused"].Value + " \u2066" + (step.Rejected ?? Code(step)) + "\u2069", null)' />
                         }
                         <p>@(step.Billed is { } billed ? Fmt("Admin.Feeds.Test.Billed", billed) : L["Admin.Feeds.Test.BilledUnknown"].Value)</p>
                         @if (step.Rows is { } rows)

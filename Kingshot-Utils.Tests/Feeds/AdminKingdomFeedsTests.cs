@@ -36,7 +36,7 @@ public sealed class AdminKingdomFeedsTests : IDisposable
 
     private static string Fact(string html, string key)
     {
-        var m = Regex.Match(html, $"data-feed-fact=\"{Regex.Escape(key)}\"[^>]*>(.*?)</dd>", RegexOptions.Singleline);
+        var m = Regex.Match(html, $"data-feed-fact=\"{Regex.Escape(key)}\"[^>]*><bdi>(.*?)</bdi></dd>", RegexOptions.Singleline);
         Assert.True(m.Success, key);
         return m.Groups[1].Value.Trim();
     }
@@ -214,7 +214,8 @@ public sealed class AdminKingdomFeedsTests : IDisposable
         var html = await Html(await owner.PostFormAsync(Page, Test, []));
 
         var group = Step(html, "transfergroup:2026-09:6");
-        Assert.Contains("No usable answer: <bdi dir=\"ltr\">no_moves_list</bdi>", group);
+        Assert.Matches("k-notice--error\" role=\"alert\"", group);
+        Assert.Contains("No usable answer: \u2066no_moves_list\u2069", group);
         Assert.DoesNotContain("The answer was understood.", group);
         Assert.Contains("Fields not sent", group);
         Assert.Contains("Billed: not known", group);
@@ -238,6 +239,9 @@ public sealed class AdminKingdomFeedsTests : IDisposable
         Assert.Contains(">2026-07: no groups field sent<", list);
         Assert.Contains(">2026-05: empty list of groups<", list);
         Assert.DoesNotContain("Month:", list);
+        Assert.Contains("<h3 class=\"k-adm-row-title\">Test read result</h3>", html);
+        Assert.Contains("<div class=\"k-ad-step\" data-probe-step=\"transfers\"", html);
+        Assert.DoesNotMatch(@"<(td|th|dd|dt)\b[^>]*\sdir=", html[html.IndexOf("data-feed=\"transfers\"", StringComparison.Ordinal)..html.IndexOf("</dl>", StringComparison.Ordinal)]);
         Assert.Matches("role=\"status\"[^>]*>\\s*Test read done: 2 of 2 answers were usable\\.", html);
         Assert.Contains("data-probe-status=\"Ok\"", Step(html, "transfergroup:2026-09:6"));
         Assert.DoesNotContain("Private Mover", html);
@@ -300,7 +304,7 @@ public sealed class AdminKingdomFeedsTests : IDisposable
         var step = Step(await Html(await owner.PostFormAsync(Page, Test, [])), "transfers");
 
         Assert.Contains("data-probe-status=\"InvalidRequest\"", step);
-        Assert.Contains("No usable answer: <bdi dir=\"ltr\">InvalidRequest (bad_thing)</bdi>", step);
+        Assert.Contains("No usable answer: \u2066InvalidRequest (bad_thing)\u2069", step);
         Assert.Equal(0, _e.Fake.TransferGroup.Calls);
     }
 
