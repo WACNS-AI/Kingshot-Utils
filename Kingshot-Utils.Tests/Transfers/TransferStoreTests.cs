@@ -1,3 +1,4 @@
+using Dapper;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.DomainEvents;
 using Kingshot_Utils.Features.Quota;
@@ -135,6 +136,136 @@ public class TransferStoreTests : IClassFixture<SiteFactory>
         await Save(G6, [Move(1, 1605, 1601), Move(2, 1601, 1500), Move(3, 1500, 1427)]);
         await _store.SaveKingdomAsync(Month, 1601, [Move(4, 1430, 1601)], T0, T0.AddHours(1), CancellationToken.None);
         Assert.Equal([3L, 4L], await Uids());
+    }
+
+    private Task SaveKingdom(int kid, DateTime started, params TransferMove[] moves) =>
+        _store.SaveKingdomAsync(Month, kid, moves, started, started, CancellationToken.None);
+
+    private async Task<TransferMove> Single(int kid) => (await _store.MovesOfAsync(Month, kid, CancellationToken.None)).Single();
+
+    // Two kingdoms without a group load at the same time: the answer whose read started earlier may finish after the later one.
+
+    [Fact]
+    public async Task An_older_answer_finishing_later_does_not_delete()
+    {
+        await SaveKingdom(2001, T0.AddHours(1), Move(1, 2000, 2001));
+
+        await SaveKingdom(2000, T0);
+
+        Assert.Equal([1L], await Uids());
+    }
+
+    [Fact]
+    public async Task An_older_answer_finishing_later_does_not_bring_back_a_dropped_move()
+    {
+        await SaveKingdom(2000, T0.AddHours(-1), Move(1, 2000, 2001));
+        await SaveKingdom(2001, T0.AddHours(1));
+
+        await SaveKingdom(2000, T0, Move(1, 2000, 2001), Move(2, 2000, 2001), Move(3, 2000, 2002));
+
+        Assert.Equal([3L], await Uids()); // only what no newer read covers is added
+    }
+
+    [Fact]
+    public async Task An_older_answer_finishing_later_does_not_overwrite()
+    {
+        await SaveKingdom(2001, T0.AddHours(1), Move(1, 2000, 2001, power: 200), Move(2, 3000, 2001));
+
+        // The first has an end in the newer kingdom, the second moved on from it in what the older answer saw.
+        await SaveKingdom(2000, T0, Move(1, 2000, 2001, power: 100), Move(2, 2000, 2002));
+
+        Assert.Equal(200, (await _store.MovesOfAsync(Month, 2001, CancellationToken.None)).Single(m => m.Uid == 1).Power);
+        Assert.Equal(3000, (await _store.MovesOfAsync(Month, 2001, CancellationToken.None)).Single(m => m.Uid == 2).FromKid);
+    }
+
+    [Fact]
+    public async Task An_answer_that_started_later_still_deletes_adds_and_overwrites()
+    {
+        await SaveKingdom(2001, T0, Move(1, 2000, 2001), Move(2, 2000, 2001));
+
+        await SaveKingdom(2000, T0.AddHours(1), Move(2, 2000, 2001, power: 200), Move(3, 2000, 2001));
+
+        Assert.Equal([2L, 3L], await Uids());
+        Assert.Equal(200, (await _store.MovesOfAsync(Month, 2000, CancellationToken.None)).Single(m => m.Uid == 2).Power);
+    }
+
+    [Fact]
+    public async Task A_kingdom_read_time_and_outcome_never_move_back()
+    {
+        await _store.SaveKingdomAsync(Month, 2000, [Move(1, 2000, 2001)], T0.AddHours(1), T0.AddHours(1), CancellationToken.None);
+
+        await SaveKingdom(2000, T0);
+        await _store.SaveLoadResultAsync(Month, 2000, TransferLoadOutcome.Failed, T0, CancellationToken.None);
+
+        Assert.Equal([1L], await Uids());
+        Assert.Equal(new TransferCoverage(T0.AddHours(1), T0.AddHours(1), null, TransferLoadOutcome.Ok), await Coverage(2000));
+        Assert.Equal(T0.AddHours(1), await _db.ExecuteScalarAsync<DateTime>("SELECT source_updated_utc FROM transfer_loads WHERE kid = 2000"));
+    }
+
+    [Fact]
+    public async Task A_read_that_finishes_after_a_later_failure_keeps_the_failure_as_the_last_attempt()
+    {
+        await _store.SaveLoadResultAsync(Month, 2000, TransferLoadOutcome.Failed, T0.AddHours(1), CancellationToken.None);
+
+        await SaveKingdom(2000, T0, Move(1, 2000, 2001));
+
+        Assert.Equal(new TransferCoverage(T0, T0.AddHours(1), null, TransferLoadOutcome.Failed), await Coverage(2000));
+        Assert.Equal([1L], await Uids());
+    }
+
+    [Fact]
+    public async Task A_group_read_counts_as_newer_for_its_whole_range()
+    {
+        await _store.SaveIndexAsync([Window(Month, G6)], T0, CancellationToken.None);
+        await Save(G6, [Move(1, 1605, 1601)], now: T0.AddHours(1));
+
+        await SaveKingdom(1601, T0);
+        Assert.Equal([1L], await Uids());
+
+        await Save(G6, [], now: T0.AddMinutes(30), sourceUpdated: T0);
+        Assert.Equal([1L], await Uids());
+        var group = (await _store.WindowsAsync(CancellationToken.None))[0].Groups.Single();
+        Assert.Equal(T0.AddHours(1), group.ReadUtc);
+        Assert.Equal(1, await _db.ExecuteScalarAsync<int>("SELECT moves FROM transfer_groups WHERE month = @Month", new { Month }));
+        Assert.Null(await _db.ExecuteScalarAsync<DateTime?>("SELECT source_updated_utc FROM transfer_groups WHERE month = @Month", new { Month }));
+    }
+
+    [Fact]
+    public async Task An_older_group_answer_leaves_what_a_newer_kingdom_load_covers()
+    {
+        await _store.SaveIndexAsync([Window(Month, G6)], T0, CancellationToken.None);
+        await SaveKingdom(1601, T0.AddHours(1), Move(1, 1605, 1601));
+
+        await Save(G6, [Move(2, 1605, 1601), Move(3, 1500, 1427)]);
+
+        Assert.Equal([1L, 3L], await Uids());
+    }
+
+    [Fact]
+    public async Task Two_saves_at_the_same_time_wait_for_each_other_and_end_with_the_newer_state()
+    {
+        await _store.SaveIndexAsync([Window(Month)], T0, CancellationToken.None);
+
+        Task older, newer;
+        await using (var other = await _db.OpenAsync())
+        {
+            // Another writer holds the month: neither save may read or write before it is done.
+            await using var held = await other.BeginTransactionAsync();
+            await other.ExecuteAsync("SELECT month FROM transfer_windows WHERE month = @Month FOR UPDATE", new { Month }, held);
+
+            newer = SaveKingdom(2001, T0.AddHours(1), Move(1, 2000, 2001, power: 200));
+            older = SaveKingdom(2000, T0, Move(2, 2000, 2001));
+            await Task.Delay(500);
+            Assert.False(newer.IsCompleted);
+            Assert.False(older.IsCompleted);
+            await held.CommitAsync();
+        }
+
+        await Task.WhenAll(older, newer);
+
+        // Either order of the two ends the same: the older answer's move has an end in the newer kingdom, whose answer lacks it.
+        Assert.Equal([1L], await Uids());
+        Assert.Equal(T0.AddHours(1), (await Coverage(2001)).ReadUtc);
     }
 
     [Fact]

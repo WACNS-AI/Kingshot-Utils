@@ -31,6 +31,7 @@ public sealed record TransferStoreCounts(int Months, int Groups, long Moves, Dat
 /// <summary>
 /// The transfer tables. Never reads <c>PlayerRemovals</c>: callers leave removed players out before saving and filter again when reading,
 /// through <c>IPlayerPrivacy</c>.
+/// <para>Saves may finish in another order than their reads started (<c>now</c>): per kingdom the read that started later wins.</para>
 /// </summary>
 public sealed class TransferStore(IMySqlDb db)
 {
@@ -205,7 +206,8 @@ public sealed class TransferStore(IMySqlDb db)
         await db.InTransactionAsync(
             async (conn, tx) =>
             {
-                changed = await ReplaceAsync(conn, tx, month, group.FirstKid, group.LastKid, moves, ct);
+                await LockMonthAsync(conn, tx, month, ct);
+                changed = await ReplaceAsync(conn, tx, month, group.FirstKid, group.LastKid, moves, now, ct);
                 var values = new { month, group.Group, group.FirstKid, group.LastKid, now, sourceUpdated, count = moves.Count };
                 await conn.ExecuteAsync(new CommandDefinition(
                     "INSERT IGNORE INTO transfer_groups (month, group_no, first_kid, last_kid) VALUES (@month, @Group, @FirstKid, @LastKid)",
@@ -213,10 +215,11 @@ public sealed class TransferStore(IMySqlDb db)
                     tx,
                     cancellationToken: ct
                 ));
-                // A range that changed since the answer was asked for stays unread.
+                // A range that changed since the answer was asked for stays unread, and an older read leaves a newer one's values.
                 await conn.ExecuteAsync(new CommandDefinition(
                     "UPDATE transfer_groups SET read_utc = @now, source_updated_utc = @sourceUpdated, moves = @count "
-                        + "WHERE month = @month AND group_no = @Group AND first_kid = @FirstKid AND last_kid = @LastKid",
+                        + "WHERE month = @month AND group_no = @Group AND first_kid = @FirstKid AND last_kid = @LastKid "
+                        + "AND (read_utc IS NULL OR read_utc <= @now)",
                     values,
                     tx,
                     cancellationToken: ct
@@ -232,13 +235,17 @@ public sealed class TransferStore(IMySqlDb db)
         db.InTransactionAsync(
             async (conn, tx) =>
             {
-                await ReplaceAsync(conn, tx, month, kid, kid, moves, ct);
+                await LockMonthAsync(conn, tx, month, ct);
+                await ReplaceAsync(conn, tx, month, kid, kid, moves, now, ct);
                 await conn.ExecuteAsync(new CommandDefinition(
                     """
                     INSERT INTO transfer_loads (month, kid, read_utc, outcome, source_updated_utc, tried_utc)
                     VALUES (@month, @kid, @now, @outcome, @sourceUpdated, @now) AS new
-                    ON DUPLICATE KEY UPDATE read_utc = new.read_utc, outcome = new.outcome, source_updated_utc = new.source_updated_utc,
-                        tried_utc = new.tried_utc
+                    ON DUPLICATE KEY UPDATE
+                        outcome = IF(new.tried_utc >= transfer_loads.tried_utc, new.outcome, transfer_loads.outcome),
+                        tried_utc = GREATEST(transfer_loads.tried_utc, new.tried_utc),
+                        source_updated_utc = IF(transfer_loads.read_utc > new.read_utc, transfer_loads.source_updated_utc, new.source_updated_utc),
+                        read_utc = IF(transfer_loads.read_utc > new.read_utc, transfer_loads.read_utc, new.read_utc)
                     """,
                     new { month, kid, now, outcome = TransferLoadOutcome.Ok, sourceUpdated },
                     tx,
@@ -248,13 +255,18 @@ public sealed class TransferStore(IMySqlDb db)
             ct
         );
 
-    /// <summary>Remembers a load that brought no moves (not recorded, or failed). The stored moves and the last good answer's times stay.</summary>
+    /// <summary>
+    /// Remembers a load that brought no moves (not recorded, or failed). The stored moves and the last good answer's times stay, and an
+    /// attempt that started before the last one changes nothing.
+    /// </summary>
     public Task SaveLoadResultAsync(string month, int kid, string outcome, DateTime now, CancellationToken ct) =>
         db.ExecuteAsync(
             """
             INSERT INTO transfer_loads (month, kid, outcome, tried_utc)
             VALUES (@month, @kid, @outcome, @now) AS new
-            ON DUPLICATE KEY UPDATE outcome = new.outcome, tried_utc = new.tried_utc
+            ON DUPLICATE KEY UPDATE
+                outcome = IF(new.tried_utc >= transfer_loads.tried_utc, new.outcome, transfer_loads.outcome),
+                tried_utc = GREATEST(transfer_loads.tried_utc, new.tried_utc)
             """,
             new { month, kid, now, outcome },
             ct
@@ -427,11 +439,40 @@ public sealed class TransferStore(IMySqlDb db)
     }
 
     /// <summary>
+    /// Makes the saves of one month run one after the other, so each sees what the one before it wrote. It must be the transaction's
+    /// first statement. Every writer that takes this row takes it before the other transfer tables (<see cref="SaveIndexAsync"/> too),
+    /// so no two wait for each other. A month without its row is not held.
+    /// </summary>
+    private static Task LockMonthAsync(MySqlConnection conn, MySqlTransaction tx, string month, CancellationToken ct) =>
+        conn.ExecuteAsync(new CommandDefinition(
+            "SELECT month FROM transfer_windows WHERE month = @month FOR UPDATE", new { month }, tx, cancellationToken: ct
+        ));
+
+    /// <summary>The month's kingdoms whose stored answer comes from a read that started after <paramref name="started"/>.</summary>
+    private static async Task<List<RangeRow>> NewerReadAsync(
+        MySqlConnection conn, MySqlTransaction tx, string month, DateTime started, CancellationToken ct
+    ) =>
+        [
+            .. await conn.QueryAsync<RangeRow>(new CommandDefinition(
+                """
+                SELECT kid AS First, kid AS Last FROM transfer_loads WHERE month = @month AND read_utc > @started
+                UNION ALL
+                SELECT first_kid, last_kid FROM transfer_groups WHERE month = @month AND read_utc > @started
+                """,
+                new { month, started },
+                tx,
+                cancellationToken: ct
+            )),
+        ];
+
+    /// <summary>
     /// Makes the stored moves of the month's kingdoms <paramref name="firstKid"/> to <paramref name="lastKid"/> equal to the answer, writing only
-    /// what differs. A player of the answer who is stored under other kingdoms is updated in place.
+    /// what differs. A player of the answer who is stored under other kingdoms is updated in place. A move with either end in a kingdom
+    /// read later than <paramref name="started"/> is left as it is: not deleted, not overwritten, not added.
     /// </summary>
     private static async Task<int> ReplaceAsync(
-        MySqlConnection conn, MySqlTransaction tx, string month, int firstKid, int lastKid, IReadOnlyList<TransferMove> moves, CancellationToken ct
+        MySqlConnection conn, MySqlTransaction tx, string month, int firstKid, int lastKid, IReadOnlyList<TransferMove> moves, DateTime started,
+        CancellationToken ct
     )
     {
         var answer = new Dictionary<long, TransferMove>();
@@ -447,8 +488,11 @@ public sealed class TransferStore(IMySqlDb db)
             "(from_kid BETWEEN @firstKid AND @lastKid OR to_kid BETWEEN @firstKid AND @lastKid)", new { month, firstKid, lastKid }
         )).ToDictionary(m => m.Uid);
 
+        var newer = await NewerReadAsync(conn, tx, month, started, ct);
+        bool Newer(TransferMove m) => newer.Any(r => m.FromKid >= r.First && m.FromKid <= r.Last || m.ToKid >= r.First && m.ToKid <= r.Last);
+
         // A stored row of these kingdoms that the answer does not have is gone. In uid order, so two writers lock rows in the same order.
-        var gone = stored.Keys.Where(uid => !answer.ContainsKey(uid)).Order().ToList();
+        var gone = stored.Values.Where(m => !answer.ContainsKey(m.Uid) && !Newer(m)).Select(m => m.Uid).Order().ToList();
 
         // Players of the answer who are stored under other kingdoms, or not at all.
         foreach (var uids in answer.Keys.Where(uid => !stored.ContainsKey(uid)).Order().Chunk(WriteBatch))
@@ -457,7 +501,10 @@ public sealed class TransferStore(IMySqlDb db)
                 stored[m.Uid] = m;
         }
 
-        var changed = answer.Values.Where(m => !stored.TryGetValue(m.Uid, out var old) || old != m).OrderBy(m => m.Uid).ToList();
+        var changed = answer.Values
+            .Where(m => !Newer(m) && (!stored.TryGetValue(m.Uid, out var old) || old != m && !Newer(old)))
+            .OrderBy(m => m.Uid)
+            .ToList();
 
         foreach (var uids in gone.Chunk(WriteBatch))
         {
