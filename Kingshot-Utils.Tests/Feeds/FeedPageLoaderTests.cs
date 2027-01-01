@@ -336,6 +336,27 @@ public sealed class FeedPageLoaderTests : IDisposable
     }
 
     [Fact]
+    public async Task Reads_that_hang_still_fill_the_site_cap()
+    {
+        // The page waits longer than the read may take, so each view returns only when its read is over.
+        await _e.SetSiteAsync(s => s with { VisitorFetchSeconds = 5, LiveWaitSeconds = 30 });
+        var two = Rules with { MaxPerDay = 2 };
+        _e.Fake.KingdomTransfers.Gate = FeedTestSite.Gate().Task; // never answers
+        foreach (var (resource, call) in new[] { (Resource, 1), (Other, 2) })
+        {
+            var view = Load(resource, two);
+            Assert.True(await Eventually.UntilAsync(() => _e.Fake.KingdomTransfers.Calls == call));
+            _e.Clock.Advance(TimeSpan.FromSeconds(5));
+            Assert.Equal(FeedLoadState.Failed, (await view).State);
+        }
+
+        var third = await Load(new KingdomTransfersResource(1503, "2026-11"), two, wait: false);
+
+        Assert.Equal((FeedLoadState.Refused, "site_cap"), (third.State, third.Reason));
+        Assert.Equal(2, _e.Fake.KingdomTransfers.Calls);
+    }
+
+    [Fact]
     public async Task Only_a_read_the_visitor_started_counts_against_their_cap()
     {
         var one = Rules with { MaxPerVisitor = 1 };

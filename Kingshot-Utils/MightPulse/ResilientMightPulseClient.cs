@@ -540,6 +540,20 @@ public sealed class ResilientMightPulseClient(
         if (onDeadline)
             wait = null;
 
+        void Log(ApiKeyLease lease, MightPulseStatus status, string? error) =>
+            callLog?.Record(
+                new ApiCall(
+                    time.GetUtcNow().UtcDateTime,
+                    ApiCallSource.Now,
+                    key,
+                    status.ToString(),
+                    error,
+                    lease.KeyId,
+                    lease.Governor.Latest?.RemainingDay,
+                    maxAge
+                )
+            );
+
         // A Refresh press that is cut off is never simply lost: the update it asked for is picked up by a follow-up fetch on the
         // background queue (de-duplicated, with its usual cool-down). The same follow-up covers an answer with the update still queued.
         void FollowUp()
@@ -609,6 +623,10 @@ public sealed class ResilientMightPulseClient(
                     // The caller gave up, or the deadline passed: release both the local call slot and a half-open trial. Neither
                     // says anything about the key, so it is not reported as failed.
                     pool.Abort(lease);
+                    // A call cut off by the deadline was sent all the same, and the daily caps count the ledger: without this row a
+                    // source that hangs would never fill them.
+                    if (!ct.IsCancellationRequested && deadline is { IsCancellationRequested: true })
+                        Log(lease, MightPulseStatus.Unavailable, TimedOut<T>(key).ErrorCode);
                     throw;
                 }
                 catch
@@ -626,18 +644,7 @@ public sealed class ResilientMightPulseClient(
                     result.FreeCall,
                     resource.HasFreeFollowUp && (result.UpdateQueued || result.Status == MightPulseStatus.Pending)
                 );
-                callLog?.Record(
-                    new ApiCall(
-                        time.GetUtcNow().UtcDateTime,
-                        ApiCallSource.Now,
-                        key,
-                        result.Status.ToString(),
-                        result.ErrorCode,
-                        lease.KeyId,
-                        lease.Governor.Latest?.RemainingDay,
-                        maxAge
-                    )
-                );
+                Log(lease, result.Status, result.ErrorCode);
                 if (!IsRefusal(result.Status))
                     break;
             }

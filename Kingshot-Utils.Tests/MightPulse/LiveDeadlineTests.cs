@@ -55,16 +55,36 @@ public class LiveDeadlineTests : IClassFixture<SiteFactory>
     private readonly ApiKeyPool _pool;
     private readonly StoredResourceStore _stored;
     private readonly ResilientMightPulseClient _client;
+    private readonly IMySqlDb _db;
+    private readonly ApiCallLog _calls;
+
+    private sealed class CallRow
+    {
+        public string Source { get; set; } = "";
+        public string Status { get; set; } = "";
+        public string? Error { get; set; }
+        public int? KeyId { get; set; }
+    }
 
     public LiveDeadlineTests(SiteFactory site)
     {
-        var db = site.Services.GetRequiredService<IMySqlDb>();
+        var db = _db = site.Services.GetRequiredService<IMySqlDb>();
+        _calls = site.Services.GetRequiredService<ApiCallLog>();
         db.ExecuteAsync("DELETE FROM stored_resources").GetAwaiter().GetResult();
         _stored = new StoredResourceStore(db);
         _factory = new FakeMightPulseClientFactory(_api);
         _pool = new ApiKeyPool(new FakeApiKeyStore().Add(1), _time);
         _pool.ReloadAsync().GetAwaiter().GetResult();
-        _client = new ResilientMightPulseClient(_factory, _pool, new MightPulseCache(_time), _stored, _settings, _time, siteSource: _site);
+        _client = new ResilientMightPulseClient(_factory, _pool, new MightPulseCache(_time), _stored, _settings, _time, siteSource: _site, callLog: _calls);
+    }
+
+    private async Task<IEnumerable<CallRow>> LoggedAsync(string resourceKey)
+    {
+        await _calls.FlushAsync();
+        return await _db.QueryAsync<CallRow>(
+            "SELECT source AS Source, status AS Status, error AS Error, key_id AS KeyId FROM api_calls WHERE resource_key = @resourceKey",
+            new { resourceKey }
+        );
     }
 
     private static PlayerResource Player(string id) => new(id, PlayerIdType.GovernorId);
@@ -220,6 +240,25 @@ public class LiveDeadlineTests : IClassFixture<SiteFactory>
     }
 
     [Fact]
+    public async Task A_call_cut_off_by_the_deadline_is_counted()
+    {
+        _api.PlayerGate = new TaskCompletionSource().Task;
+        using var source = ApiCallSource.Use(ApiCallSource.TransfersPage);
+        using var deadline = LiveDeadline.Use(_time.GetUtcNow().AddSeconds(20));
+
+        var pending = Refresh("701");
+        Assert.True(await Eventually.UntilAsync(() => _api.Player.Calls > 0));
+        _time.Advance(TimeSpan.FromSeconds(20));
+        await pending;
+
+        var row = Assert.Single(await LoggedAsync(Player("701").Key));
+        Assert.Equal(
+            (ApiCallSource.TransfersPage, "Unavailable", "timeout", 1),
+            (row.Source, row.Status, row.Error, row.KeyId)
+        );
+    }
+
+    [Fact]
     public async Task A_passed_deadline_makes_no_call()
     {
         using var deadline = LiveDeadline.Use(_time.GetUtcNow().AddSeconds(-1));
@@ -240,11 +279,12 @@ public class LiveDeadlineTests : IClassFixture<SiteFactory>
         using var cts = new CancellationTokenSource();
         using var deadline = LiveDeadline.Use(_time.GetUtcNow().AddSeconds(20));
 
-        var pending = Refresh("1", cts.Token);
+        var pending = Refresh("702", cts.Token);
         Assert.True(await Eventually.UntilAsync(() => _api.Player.Calls > 0));
         cts.Cancel();
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pending);
+        Assert.Empty(await LoggedAsync(Player("702").Key));
     }
 
     private static readonly string KvkUrl = "https://mightpulse.com/api/kvk/scores/1";
