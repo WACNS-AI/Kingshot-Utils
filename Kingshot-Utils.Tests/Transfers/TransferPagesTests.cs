@@ -210,6 +210,7 @@ public sealed class TransferPagesTests : IDisposable
 
         Assert.Contains(text, html);
         Assert.DoesNotContain("<table", html);
+        Assert.Contains("2026", html[html.IndexOf("<header class=\"k-page-header", StringComparison.Ordinal)..html.IndexOf("</header>", html.IndexOf("<header class=\"k-page-header", StringComparison.Ordinal), StringComparison.Ordinal)]);
     }
 
     [Fact]
@@ -320,6 +321,7 @@ public sealed class TransferPagesTests : IDisposable
         var loading = await HtmlWhileLoading(TransfersPage);
 
         Assert.Contains("data-problem=\"Pending\"", loading);
+        Assert.Contains("name=\"retry-after\"", loading);
         Assert.Contains("Mover 11", loading);
         Assert.Contains("data-transfer-asof", loading);
 
@@ -398,6 +400,8 @@ public sealed class TransferPagesTests : IDisposable
 
         Assert.Contains("Mover 12", page);
         Assert.Contains("Mover 12", section);
+        // The ranking prints no names: the removed player must not be counted either.
+        Assert.Matches(@"data-transfer-kid=""1241"">(?:\s*<td[^>]*>.*?</td>){2}\s*<td[^>]*><data[^>]*value=""1""", ranking);
         foreach (var html in new[] { page, section, ranking })
         {
             Assert.DoesNotContain("Mover 11", html);

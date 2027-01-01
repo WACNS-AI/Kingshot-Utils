@@ -196,14 +196,14 @@ public class TransferStoreTests : IClassFixture<SiteFactory>
         await Save(G6, [Move(1, 1605, 1601, power: 512_000_000)]);
         await Save(G1, [Move(2, 100, 101, power: null)]);
 
-        var all = await _store.RankingAsync(Month, null, CancellationToken.None);
+        var all = await _store.RankingAsync(Month, null, [], CancellationToken.None);
         Assert.Equal([1601, 100, 101, 1605], all.Select(t => t.Kid));
         Assert.Equal(new KingdomTransferTotals(1601, 1, 0, 512_000_000, 0), all[0]);
         Assert.Equal((1, 512_000_000L), (all[0].Net, all[0].NetPower));
         Assert.Equal(new KingdomTransferTotals(1605, 0, 1, 0, 512_000_000), all[^1]);
         Assert.Equal((-1, -512_000_000L), (all[^1].Net, all[^1].NetPower));
 
-        var group = await _store.RankingAsync(Month, 6, CancellationToken.None);
+        var group = await _store.RankingAsync(Month, 6, [], CancellationToken.None);
         Assert.Equal([1601, 1605], group.Select(t => t.Kid));
     }
 
@@ -215,9 +215,9 @@ public class TransferStoreTests : IClassFixture<SiteFactory>
         await Save(G6, [Move(1, 1605, 1601)]);
         await _store.SaveKingdomAsync(Month, 100, [Move(2, 100, 900)], null, T0, CancellationToken.None);
 
-        Assert.Equal([1601, 1605], (await _store.RankingAsync(Month, null, CancellationToken.None)).Select(t => t.Kid));
-        Assert.Empty(await _store.RankingAsync(Month, 1, CancellationToken.None));
-        Assert.Equal([1601, 1605], (await _store.RankingAsync(Month, 6, CancellationToken.None)).Select(t => t.Kid));
+        Assert.Equal([1601, 1605], (await _store.RankingAsync(Month, null, [], CancellationToken.None)).Select(t => t.Kid));
+        Assert.Empty(await _store.RankingAsync(Month, 1, [], CancellationToken.None));
+        Assert.Equal([1601, 1605], (await _store.RankingAsync(Month, 6, [], CancellationToken.None)).Select(t => t.Kid));
     }
 
     [Fact]

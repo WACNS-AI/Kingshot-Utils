@@ -268,17 +268,20 @@ public sealed class TransferStore(IMySqlDb db)
     /// <summary>
     /// The kingdoms with a move that lie in a group that was read, by net power, highest first; <paramref name="group"/> keeps the
     /// kingdoms of one group. Elsewhere only single kingdoms are loaded, so their counterparts' totals would be wrong.
+    /// <paramref name="removed"/>: governor ids that are not counted (the removal list, which the caller reads).
     /// </summary>
-    public async Task<IReadOnlyList<KingdomTransferTotals>> RankingAsync(string month, int? group, CancellationToken ct)
+    public async Task<IReadOnlyList<KingdomTransferTotals>> RankingAsync(
+        string month, int? group, IReadOnlyCollection<long> removed, CancellationToken ct
+    )
     {
         var rows = await db.QueryAsync<TotalsRow>(
             """
             SELECT x.kid AS Kid, CAST(SUM(x.moved_in) AS SIGNED) AS MovedIn, CAST(SUM(x.moved_out) AS SIGNED) AS MovedOut,
                    CAST(SUM(x.power_in) AS SIGNED) AS PowerIn, CAST(SUM(x.power_out) AS SIGNED) AS PowerOut
             FROM (
-                SELECT to_kid AS kid, 1 AS moved_in, 0 AS moved_out, COALESCE(power, 0) AS power_in, 0 AS power_out FROM transfer_moves WHERE month = @month
+                SELECT to_kid AS kid, 1 AS moved_in, 0 AS moved_out, COALESCE(power, 0) AS power_in, 0 AS power_out FROM transfer_moves WHERE month = @month AND governor_id NOT IN @removed
                 UNION ALL
-                SELECT from_kid, 0, 1, 0, COALESCE(power, 0) FROM transfer_moves WHERE month = @month
+                SELECT from_kid, 0, 1, 0, COALESCE(power, 0) FROM transfer_moves WHERE month = @month AND governor_id NOT IN @removed
             ) x
             WHERE EXISTS (
                 SELECT 1 FROM transfer_groups g
@@ -287,7 +290,7 @@ public sealed class TransferStore(IMySqlDb db)
             GROUP BY x.kid
             ORDER BY SUM(x.power_in) - SUM(x.power_out) DESC, x.kid
             """,
-            new { month, group },
+            new { month, group, removed },
             ct: ct
         );
         return [.. rows.Select(r => new KingdomTransferTotals(r.Kid, r.MovedIn, r.MovedOut, r.PowerIn, r.PowerOut))];

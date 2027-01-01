@@ -95,7 +95,12 @@ public sealed class TransferService(
         if (Pick(windows, month, now) is not { } window || group is not null && !window.Groups.Any(g => g.Group == group))
             return null;
 
-        var rows = await store.RankingAsync(window.Month, group, ct);
+        // Totals carry no names, so the facade cannot filter the rows; a save that raced a removal must not be counted either.
+        var removed = (await privacy.OptedOutGovernorIdsAsync(ct))
+            .Select(id => long.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out var number) ? number : (long?)null)
+            .OfType<long>()
+            .ToList();
+        var rows = await store.RankingAsync(window.Month, group, removed, ct);
         var shown = window.Groups.Where(g => group is null || g.Group == group).ToList();
         return new TransferRankingVm(
             window,

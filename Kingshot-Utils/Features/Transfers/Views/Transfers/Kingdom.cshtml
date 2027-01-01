@@ -29,6 +29,13 @@
     };
 }
 
+@section Head {
+    @if (t.Pending)
+    {
+        <partial name="_RetryAfter" model="t.Load!.RetryAfterSeconds" />
+    }
+}
+
 <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Transfers.Title"].Value, LeadContent: lead)' />
 <partial name="K/_Tabs" model='new KTabsVm(L["Transfers.Months"].Value, months)' />
 
