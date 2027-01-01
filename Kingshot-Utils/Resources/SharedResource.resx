@@ -7298,6 +7298,11 @@ After it works you can change your name back.</value></data>
   <data name="Transfers.NoRanking" xml:space="preserve"><value>There is no ranking for this transfer. Open a kingdom to see its moves.</value></data>
   <data name="Transfers.NoneYet" xml:space="preserve"><value>No transfer has started yet.</value></data>
   <data name="Transfers.AsOf" xml:space="preserve"><value>As of {0}</value></data>
+  <data name="Transfers.SomeGroups.One" xml:space="preserve"><value>Only {0} of {1} groups are loaded. Kingdoms in the other groups are not listed.</value></data>
+  <data name="Transfers.SomeGroups.Two" xml:space="preserve"><value>Only {0} of {1} groups are loaded. Kingdoms in the other groups are not listed.</value></data>
+  <data name="Transfers.SomeGroups.Few" xml:space="preserve"><value>Only {0} of {1} groups are loaded. Kingdoms in the other groups are not listed.</value></data>
+  <data name="Transfers.SomeGroups.Many" xml:space="preserve"><value>Only {0} of {1} groups are loaded. Kingdoms in the other groups are not listed.</value></data>
+  <data name="Transfers.SomeGroups.Other" xml:space="preserve"><value>Only {0} of {1} groups are loaded. Kingdoms in the other groups are not listed.</value></data>
   <data name="Transfers.MayStillGrow" xml:space="preserve"><value>This list may still grow until the transfer ends.</value></data>
   <data name="Transfers.MayBeIncomplete.One" xml:space="preserve"><value>This list may be incomplete: moves are noticed up to 1 day after the transfer.</value></data>
   <data name="Transfers.MayBeIncomplete.Two" xml:space="preserve"><value>This list may be incomplete: moves are noticed up to {0} days after the transfer.</value></data>

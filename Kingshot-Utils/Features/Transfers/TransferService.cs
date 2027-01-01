@@ -102,13 +102,16 @@ public sealed class TransferService(
             .ToList();
         var rows = await store.RankingAsync(window.Month, group, removed, ct);
         var shown = window.Groups.Where(g => group is null || g.Group == group).ToList();
+        var read = shown.Where(g => g.ReadUtc is not null).Select(g => g.ReadUtc!.Value).ToList();
         return new TransferRankingVm(
             window,
             Started(windows, now),
             group,
             rows,
             shown.Min(g => g.ReadUtc),
-            shown.Count > 0 && shown.All(g => g.ReadUtc is { } read && TransferSchedule.IsFinal(window, read, o.SettleDays)),
+            read.Count,
+            shown.Count,
+            read.Count > 0 && read.All(at => TransferSchedule.IsFinal(window, at, o.SettleDays)),
             o.SettleDays
         );
     }

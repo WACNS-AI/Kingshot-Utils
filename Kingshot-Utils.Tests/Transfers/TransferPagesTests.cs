@@ -24,6 +24,7 @@ public sealed class TransferPagesTests : IDisposable
     private const string BotAgent = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
     private static readonly DateTime Now = FeedTestSite.T0.UtcDateTime;
     private static readonly TransferGroupRow Six = new(6, 1200, 1300, null);
+    private static readonly TransferGroupRow Seven = new(7, 1301, 1400, null);
 
     private readonly FeedTestSite _e = new();
     private readonly TransferStore _store;
@@ -229,6 +230,60 @@ public sealed class TransferPagesTests : IDisposable
         var empty = await Html("/transfers/" + Month);
         Assert.Contains("data-transfer-text=\"nobody\"", empty);
         Assert.Contains("data-transfer-asof", empty);
+    }
+
+    [Theory]
+    [InlineData("en", "Only 1 of 2 groups are loaded. Kingdoms in the other groups are not listed.")]
+    [InlineData("ar", "لم يُحمَّل من المجموعتين سوى 1. ممالك المجموعة الأخرى غير مدرجة.")]
+    public async Task A_ranking_with_unread_groups_says_how_many_are_loaded(string culture, string text)
+    {
+        await SeedAsync(Live(Six, Seven));
+        await SaveGroupAsync(Six, Month, Player(11, 1505, Kid, 512));
+
+        var all = await Html("/transfers/" + Month, culture);
+
+        Assert.Contains("data-transfer-text=\"some-groups\"", all);
+        Assert.Contains(text, all);
+        Assert.Contains("data-transfer-incomplete", all); // the group that was read may still grow
+        Assert.DoesNotContain("some-groups", await Html("/transfers/2026-11?group=6", culture));
+
+        await SaveGroupAsync(Seven, Month);
+        Assert.DoesNotContain("some-groups", await Html("/transfers/" + Month, culture));
+    }
+
+    [Theory]
+    [InlineData("en", "Only 1 of 3 groups are loaded.", "Nobody moved.")]
+    [InlineData("ar", "حُمِّلت 1 فقط من أصل 3 مجموعات.", "لم ينتقل أي لاعب.")]
+    public async Task Nobody_moved_is_not_said_while_a_group_is_unread(string culture, string some, string nobody)
+    {
+        var eight = new TransferGroupRow(8, 1801, 1900, null);
+        await SeedAsync(Live(Six, Seven, eight));
+        await SaveGroupAsync(Six, Month);
+
+        var all = await Html("/transfers/" + Month, culture);
+
+        Assert.Contains(some, all);
+        Assert.Contains("data-transfer-asof", all);
+        Assert.DoesNotContain(nobody, all);
+        Assert.DoesNotContain("data-transfer-text=\"nobody\"", all);
+        Assert.Contains(nobody, await Html("/transfers/2026-11?group=6", culture));
+
+        await SaveGroupAsync(Seven, Month);
+        await SaveGroupAsync(eight, Month);
+        Assert.Contains(nobody, await Html("/transfers/" + Month, culture));
+    }
+
+    [Fact]
+    public async Task A_settled_ranking_with_unread_groups_does_not_say_it_may_grow()
+    {
+        await SeedAsync(Ended(Six, Seven));
+        await _store.SaveGroupAsync(Older, Six, TransferRows.From([Player(11, 1505, Kid, 512)]), null, Now, default);
+        await _e.SetAsync(TransferSettings.SettleDays.Key, "0");
+
+        var html = await Html("/transfers/" + Older);
+
+        Assert.Contains("some-groups", html);
+        Assert.DoesNotContain("data-transfer-incomplete", html);
     }
 
     [Fact]

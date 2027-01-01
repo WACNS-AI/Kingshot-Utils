@@ -1,6 +1,7 @@
 @using System.Globalization
 @using Kingshot_Utils.Features
 @using Kingshot_Utils.Features.Transfers
+@using Kingshot_Utils.Localization
 @using Kingshot_Utils.Paging
 @using Microsoft.AspNetCore.Html
 @model TransferRankingPageVm?
@@ -56,10 +57,18 @@
 }
 
 <partial name="_TransferAsOf" model="(read, !Model.Rows.IsEmpty && !r.Final, r.SettleDays)" />
+@if (r.GroupsRead < r.GroupsShown)
+{
+    <p class="k-transfer-note" data-transfer-text="some-groups">@L[Plural.Key("Transfers.SomeGroups", r.GroupsShown), r.GroupsRead, r.GroupsShown]</p>
+}
 
 @if (Model.Rows.IsEmpty)
 {
-    <p class="k-transfer-text" data-transfer-text="nobody">@L["Transfers.NobodyMovedAtAll"]</p>
+    // With a group unread, nobody having moved in the read ones says nothing about the rest.
+    if (r.GroupsRead == r.GroupsShown)
+    {
+        <p class="k-transfer-text" data-transfer-text="nobody">@L["Transfers.NobodyMovedAtAll"]</p>
+    }
 }
 else
 {

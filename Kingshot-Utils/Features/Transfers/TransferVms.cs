@@ -56,13 +56,19 @@ public sealed record KingdomTransfersVm(
         : TransferText.NotLoaded;
 }
 
-/// <summary>The kingdoms of one month by net power, for one group or all of them.</summary>
+/// <summary>
+/// The kingdoms of one month by net power, for one group or all of them. <see cref="GroupsRead"/> of the <see cref="GroupsShown"/>
+/// groups have been read; the others' kingdoms are not ranked. <see cref="OldestReadUtc"/> and <see cref="Final"/> speak of the read
+/// ones only.
+/// </summary>
 public sealed record TransferRankingVm(
     TransferWindow Window,
     IReadOnlyList<TransferWindow> Months,
     int? Group,
     IReadOnlyList<KingdomTransferTotals> Rows,
     DateTime? OldestReadUtc,
+    int GroupsRead,
+    int GroupsShown,
     bool Final,
     int SettleDays
 );

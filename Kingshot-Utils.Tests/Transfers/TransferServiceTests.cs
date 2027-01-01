@@ -339,11 +339,12 @@ public sealed class TransferServiceTests : IDisposable
         var all = await Ranking();
 
         Assert.Equal(0, _e.Fake.TotalCalls);
-        Assert.False(part!.Final); // group 7 was not read
-        Assert.True(one!.Final);
+        // Final speaks of the groups that were read; that group 7 was not is said by the counts.
+        Assert.Equal((true, 1, 2), (part!.Final, part.GroupsRead, part.GroupsShown));
+        Assert.Equal((true, 1, 1), (one!.Final, one.GroupsRead, one.GroupsShown));
         Assert.Equal(6, one.Group);
         Assert.Equal([Kid, 1505], one.Rows.Select(r => r.Kid));
-        Assert.True(all!.Final);
+        Assert.Equal((true, 2, 2), (all!.Final, all.GroupsRead, all.GroupsShown));
         Assert.Equal(Now, all.OldestReadUtc);
         Assert.Equal([Kid, 1701, 1700, 1505], all.Rows.Select(r => r.Kid));
     }
